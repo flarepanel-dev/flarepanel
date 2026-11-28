@@ -3,10 +3,14 @@
 // a post is published by adding it here.
 
 import type { ComponentType } from 'react';
+import * as ownKey from '@/content/blog/ai-analytics-own-key';
+import * as aiAnswers from '@/content/blog/ai-answer-visibility';
 import * as cookieless from '@/content/blog/cookieless-visitor-counting';
 import * as architecture from '@/content/blog/how-flarepanel-runs-on-cloudflare';
 import * as introducing from '@/content/blog/introducing-flarepanel';
 import * as openpanel from '@/content/blog/moving-from-openpanel';
+import * as docker from '@/content/blog/self-host-analytics-docker';
+import * as crawlers from '@/content/blog/track-ai-crawlers';
 
 export type PostTag = 'Announcement' | 'Engineering' | 'Privacy' | 'Guides';
 
@@ -30,6 +34,10 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   architecture,
   cookieless,
   openpanel,
+  ownKey,
+  crawlers,
+  aiAnswers,
+  docker,
 ];
 
 /** Newest first. */

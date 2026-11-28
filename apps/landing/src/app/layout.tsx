@@ -15,6 +15,10 @@ export const metadata: Metadata = {
   title,
   description: site.description,
   applicationName: site.name,
+  // Bing Webmaster Tools site ownership. Keep it: removing it unverifies the site.
+  verification: {
+    other: { 'msvalidate.01': '0CFA9C83A5502DC0A643633BF9E23FD5' },
+  },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
     apple: '/apple-touch-icon.png',
