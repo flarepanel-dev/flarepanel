@@ -28,6 +28,10 @@ export default defineConfig({
     text: 'Edit this page on GitHub',
   },
   head: {
+    // Google Search Console ownership; keep it (removing it unverifies the docs).
+    meta: {
+      googleSiteVerification: 'MBsZpx-XaK66ZCLpJaer5NzSblCgpw5W9UsuBCXw24E',
+    },
     script: [{ innerHTML: ANALYTICS_SNIPPET }],
   },
   socials: [
