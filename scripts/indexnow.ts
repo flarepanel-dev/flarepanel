@@ -68,9 +68,17 @@ async function main() {
     const file = candidates
       .map((c) => join(outDir, c))
       .find((f) => existsSync(f));
-    // Strip build ids so a rebuild with identical content is not a change.
+    // Compare the visible content only: scripts, asset links and build ids
+    // change on every build even when the page did not.
     const html = file
-      ? readFileSync(file, 'utf8').replace(/[a-zA-Z0-9_-]{20,}/g, '')
+      ? readFileSync(file, 'utf8')
+          .replace(/<script[\s\S]*?<\/script>/g, '')
+          .replace(/<(link|meta)\b[^>]*>/g, '')
+          .replace(
+            /\s(src|href|srcset|class|id|style|data-[\w-]+)="[^"]*"/g,
+            ''
+          )
+          .replace(/[a-zA-Z0-9_-]{20,}/g, '')
       : url;
     const hash = createHash('sha256').update(html).digest('hex');
     next[url] = hash;
