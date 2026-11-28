@@ -232,3 +232,4 @@ docs/roadmap/
 
 # One-click deploy bundle (scripts/build-cloudflare-deploy.ts)
 /.cloudflare-deploy
+.indexnow/

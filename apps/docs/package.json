@@ -7,7 +7,7 @@
     "dev": "vocs dev --port 3200",
     "build": "vocs build && node scripts/copy-markdown.mjs",
     "preview": "vocs preview",
-    "deploy": "bun run build && wrangler deploy"
+    "deploy": "bun run build && wrangler deploy && bun ../../scripts/indexnow.ts docs.flarepanel.dev dist/public"
   },
   "dependencies": {
     "react": "19.3.1",
