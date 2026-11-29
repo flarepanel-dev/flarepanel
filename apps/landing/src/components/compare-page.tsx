@@ -183,6 +183,38 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
             </ul>
           </section>
 
+          {comparison.faq?.length ? (
+            <section className="mt-14 border-rule border-t pt-10">
+              <h2 className="font-semibold text-[24px] text-paper tracking-[-0.02em]">
+                Questions
+              </h2>
+              <dl className="mt-6 grid gap-6">
+                {comparison.faq.map(({ q, a }) => (
+                  <div key={q}>
+                    <dt className="font-medium text-[17px] text-paper">{q}</dt>
+                    <dd className="mt-2 max-w-[72ch] text-[15px] text-muted leading-[1.65]">
+                      {a}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <script
+                dangerouslySetInnerHTML={{
+                  __html: JSON.stringify({
+                    '@context': 'https://schema.org',
+                    '@type': 'FAQPage',
+                    mainEntity: comparison.faq.map(({ q, a }) => ({
+                      '@type': 'Question',
+                      name: q,
+                      acceptedAnswer: { '@type': 'Answer', text: a },
+                    })),
+                  }),
+                }}
+                type="application/ld+json"
+              />
+            </section>
+          ) : null}
+
           <nav
             aria-label="Other comparisons"
             className="mt-14 flex flex-wrap gap-2 border-rule border-t pt-10"

@@ -37,6 +37,8 @@ export interface Comparison {
   facts: Partial<Record<RowKey, Fact>>;
   chooseUs: string[];
   chooseThem: string[];
+  /** Short questions and answers, shown on the page and as FAQ structured data. */
+  faq?: { q: string; a: string }[];
 }
 
 /** FlarePanel's own facts, from our pricing page and docs. */
@@ -409,6 +411,134 @@ export const COMPARISONS: Comparison[] = [
       'You want a large free plan: 1M events and 10K replays a month.',
       'You need data residency in the US, EU or India.',
       'You want a built-in AI analyst without bringing your own AI key.',
+    ],
+  },
+  {
+    slug: 'openpanel',
+    name: 'OpenPanel',
+    summary:
+      'FlarePanel is a fork of OpenPanel rebuilt to run natively on Cloudflare: Workers, D1, Durable Objects and R2 instead of ClickHouse, Postgres and Redis. Same kind of product analytics (funnels, retention, session replay, MCP), with no database servers to run when you self-host.',
+    checked: '29 November 2026',
+    facts: {
+      price: {
+        value: '$2.50 a month',
+        note: '5K events; every Cloud plan has every feature',
+        source: 'https://openpanel.dev/pricing',
+      },
+      free: {
+        value: false,
+        note: '30-day trial, no card; free Cloud for open-source projects',
+        source: 'https://openpanel.dev/pricing',
+      },
+      cookies: {
+        value: 'None',
+        note: 'Cookieless by default',
+        source: 'https://openpanel.dev',
+      },
+      license: {
+        value: 'AGPL-3.0',
+        source: 'https://github.com/Openpanel-dev/openpanel',
+      },
+      selfHost: {
+        value: 'Yes, with Docker',
+        note: 'Postgres, ClickHouse, Redis and Redpanda; at least 4 GB of memory',
+        source: 'https://openpanel.dev/docs/self-hosting/self-hosting',
+      },
+      hosting: { value: 'EU', source: 'https://openpanel.dev/pricing' },
+      funnels: { value: true, source: 'https://openpanel.dev/pricing' },
+      retention: { value: true, source: 'https://openpanel.dev' },
+      replay: { value: true, source: 'https://openpanel.dev' },
+      revenue: {
+        value: true,
+        source: 'https://github.com/Openpanel-dev/openpanel',
+      },
+      ai: {
+        value: true,
+        note: 'Self-hosted installs use an OpenAI or Anthropic key',
+        source: 'https://openpanel.dev/docs/self-hosting/self-hosting',
+      },
+      mcp: {
+        value: true,
+        note: 'Hosted, 38 tools',
+        source: 'https://github.com/Openpanel-dev/openpanel',
+      },
+      gsc: { value: true, source: 'https://openpanel.dev' },
+    },
+    chooseUs: [
+      'You want to self-host on Cloudflare (Workers, D1, Durable Objects, R2) with no ClickHouse, Postgres or Redis to run.',
+      'You want to see AI crawlers like GPTBot and ClaudeBot, which a JavaScript tracker never sees, including a no-code import from your Cloudflare zone.',
+      'You want the cheapest paid plan: $1 a month for 5,000 events.',
+    ],
+    chooseThem: [
+      'You want the original project, with its own team and roadmap.',
+      'You need your Cloud data hosted in the EU.',
+      'You already run Docker servers and are happy to look after ClickHouse.',
+    ],
+    faq: [
+      {
+        q: 'Is there an OpenPanel alternative that runs on Cloudflare?',
+        a: 'Yes. FlarePanel is an open-source (AGPL-3.0) fork of OpenPanel that runs natively on Cloudflare: Workers for ingest and the API, D1 for accounts and projects, Durable Objects for events, sessions and realtime, and R2 for the raw event archive and session replays. It keeps funnels, retention, profiles, session replay and an MCP server, without ClickHouse, Postgres or Redis.',
+      },
+      {
+        q: 'Can I move from OpenPanel to FlarePanel?',
+        a: 'Yes. FlarePanel accepts the same SDK calls, so in most apps you change the client ID and the API address. The migration guide covers the details.',
+      },
+      {
+        q: 'Does FlarePanel also run on a normal server?',
+        a: 'Yes. Besides Cloudflare, it runs with Docker on one Linux machine (ClickHouse, Redis, Redpanda), much like OpenPanel.',
+      },
+    ],
+  },
+  {
+    slug: 'counterscale',
+    name: 'Counterscale',
+    summary:
+      'Counterscale and FlarePanel both run on your own Cloudflare account. Counterscale is a small, MIT-licensed pageview counter on Workers Analytics Engine. FlarePanel is full product analytics on Workers, D1, Durable Objects and R2: events, funnels, retention, profiles, session replay and AI crawler tracking.',
+    checked: '29 November 2026',
+    facts: {
+      price: {
+        value: 'Free, self-hosted',
+        note: 'You pay Cloudflare; the README says near-zero',
+        source: 'https://github.com/benvinegar/counterscale',
+      },
+      free: {
+        value: true,
+        note: 'Self-hosted on a free or paid Cloudflare account',
+        source: 'https://github.com/benvinegar/counterscale',
+      },
+      license: {
+        value: 'MIT',
+        source: 'https://github.com/benvinegar/counterscale',
+      },
+      selfHost: {
+        value: 'Yes, on Cloudflare Workers',
+        note: 'Workers Analytics Engine keeps 90 days; older data goes to R2',
+        source: 'https://github.com/benvinegar/counterscale',
+      },
+      hosting: {
+        value: 'Your own Cloudflare account',
+        source: 'https://github.com/benvinegar/counterscale',
+      },
+    },
+    chooseUs: [
+      'You want custom events, funnels, retention, user profiles and session replay, not only pageviews.',
+      'You want to see AI crawlers like GPTBot and ClaudeBot and the visits AI answers send you.',
+      'You want a hosted option too: FlarePanel Cloud from $1 a month, or self-host with every feature.',
+    ],
+    chooseThem: [
+      'You only need pageviews, referrers and UTM sources, and want the smallest possible setup.',
+      'You want an MIT licence rather than AGPL.',
+      'You are on the Workers Free plan: the FlarePanel API needs Workers Paid.',
+    ],
+    faq: [
+      {
+        q: 'What analytics tool can I self-host on Cloudflare Workers?',
+        a: 'Two open-source options run entirely on your Cloudflare account. Counterscale (MIT) counts pageviews with Workers Analytics Engine. FlarePanel (AGPL-3.0) is full product analytics on Workers, D1, Durable Objects and R2, with events, funnels, retention, session replay, AI crawler tracking and an MCP server, and has Deploy to Cloudflare buttons.',
+      },
+      {
+        q: 'How long does each keep data?',
+        a: 'Counterscale shows the last 90 days from Analytics Engine and can keep older data in R2. FlarePanel keeps events in Durable Objects and archives raw events to R2; retention is a setting on self-hosted installs.',
+      },
     ],
   },
 ];

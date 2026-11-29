@@ -10,11 +10,28 @@ export const meta: PostMeta = {
   date: '2026-11-28',
   author: 'FlarePanel team',
   tags: ['Guides', 'Engineering'],
+  faq: [
+    {
+      q: 'How can I see which AI crawlers like GPTBot and ClaudeBot visit my website?',
+      a: 'Report page requests from where they are served, because AI crawlers do not run JavaScript. With FlarePanel you either connect your Cloudflare zone with a read-only token (no code), or add a few lines to your Worker, Next.js middleware or server. The Bots & AI crawlers page then shows each bot, the pages it read and any 4xx or 5xx errors.',
+    },
+    {
+      q: 'Does Google Analytics show GPTBot or ClaudeBot?',
+      a: 'No. GA4 and other JavaScript trackers only see visitors that run their script, and AI crawlers fetch the HTML without running it.',
+    },
+  ],
 };
 
 export default function Post() {
   return (
     <>
+      <Callout>
+        <strong>Short answer:</strong> AI crawlers do not run JavaScript, so GA4
+        and other script-based tools never see them. Record them where the page
+        is served: connect your Cloudflare zone to FlarePanel with a read-only
+        token (no code), or add a few lines to your Worker, Next.js middleware
+        or server. Each bot then shows up by name, with the pages it read.
+      </Callout>
       <p>
         A growing share of the requests your site serves come from AI systems:
         crawlers collecting training data, crawlers building the index that AI

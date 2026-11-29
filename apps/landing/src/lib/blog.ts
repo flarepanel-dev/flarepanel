@@ -5,10 +5,12 @@
 import type { ComponentType } from 'react';
 import * as ownKey from '@/content/blog/ai-analytics-own-key';
 import * as aiAnswers from '@/content/blog/ai-answer-visibility';
+import * as mcp from '@/content/blog/analytics-mcp-server';
 import * as cookieless from '@/content/blog/cookieless-visitor-counting';
 import * as architecture from '@/content/blog/how-flarepanel-runs-on-cloudflare';
 import * as introducing from '@/content/blog/introducing-flarepanel';
 import * as openpanel from '@/content/blog/moving-from-openpanel';
+import * as openpanelCloudflare from '@/content/blog/openpanel-alternative-cloudflare';
 import * as docker from '@/content/blog/self-host-analytics-docker';
 import * as crawlers from '@/content/blog/track-ai-crawlers';
 
@@ -22,6 +24,8 @@ export interface PostMeta {
   date: string;
   author: string;
   tags: PostTag[];
+  /** Short questions and answers, shown under the post and as FAQ structured data. */
+  faq?: { q: string; a: string }[];
 }
 
 export interface Post {
@@ -38,6 +42,8 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   crawlers,
   aiAnswers,
   docker,
+  openpanelCloudflare,
+  mcp,
 ];
 
 /** Newest first. */

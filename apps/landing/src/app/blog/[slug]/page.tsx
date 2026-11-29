@@ -97,6 +97,25 @@ export default async function BlogPost({
             <div className="legal-body blog-body mt-10">
               <Body />
             </div>
+            {meta.faq?.length ? (
+              <section className="mt-14 border-rule border-t pt-10">
+                <h2 className="font-semibold text-[24px] text-paper tracking-[-0.02em]">
+                  Questions
+                </h2>
+                <dl className="mt-6 grid gap-6">
+                  {meta.faq.map(({ q, a }) => (
+                    <div key={q}>
+                      <dt className="font-medium text-[17px] text-paper">
+                        {q}
+                      </dt>
+                      <dd className="mt-2 text-[16px] text-muted leading-[1.65]">
+                        {a}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ) : null}
           </article>
 
           <aside className="mx-auto mt-20 max-w-[72ch] rounded-[18px] border border-rule bg-panel p-6 sm:p-8">
@@ -139,6 +158,22 @@ export default async function BlogPost({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           type="application/ld+json"
         />
+        {meta.faq?.length ? (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                mainEntity: meta.faq.map(({ q, a }) => ({
+                  '@type': 'Question',
+                  name: q,
+                  acceptedAnswer: { '@type': 'Answer', text: a },
+                })),
+              }),
+            }}
+            type="application/ld+json"
+          />
+        ) : null}
       </main>
       <Footer />
     </div>
