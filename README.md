@@ -22,9 +22,16 @@
 
 ---
 
-FlarePanel gives you realtime dashboards, sessions and session replay, funnels,
+FlarePanel is an open-source alternative to OpenPanel, Plausible and Google
+Analytics that runs natively on Cloudflare Workers: a fork of OpenPanel rebuilt
+on Workers, D1, Durable Objects and R2, with no ClickHouse, Postgres or Redis.
+
+It gives you realtime dashboards, sessions and session replay, funnels,
 retention, user profiles and an AI analyst, with no servers or databases to
-run. Every part runs on Cloudflare's developer platform:
+run. It also shows which AI crawlers (GPTBot, ClaudeBot, PerplexityBot and
+more) read your site, and has an MCP server so Claude, Cursor and other AI
+tools can query your analytics. Every part runs on Cloudflare's developer
+platform:
 
 | Part | Runs on |
 |---|---|
