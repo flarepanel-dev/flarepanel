@@ -31,6 +31,38 @@ Your workers.dev subdomain is under **Workers & Pages → Settings**. You need t
 
 The one-click build leaves out email (sign-up verification, invitations, password reset), your own domain and JavaScript webhook templates. Add them with the manual steps below.
 
+## The ready-made build, with wrangler
+
+The same build the buttons deploy, from your terminal. Useful when you would rather not connect GitHub, or want to see each step. Pick your own names; the ones below are examples.
+
+```bash
+git clone -b cloudflare-deploy https://github.com/flarepanel-dev/flarepanel.git
+cd flarepanel/api
+npx wrangler login
+npx wrangler d1 create flarepanel
+npx wrangler queues create flarepanel-jobs
+npx wrangler queues create flarepanel-jobs-dlq
+npx wrangler r2 bucket create flarepanel-events
+```
+
+Put the D1 `database_id` from the first create command into `api/wrangler.jsonc`. If you changed any name, change it there too (and the Worker `name` in both `api/` and `dashboard/`). Then:
+
+```bash
+npx wrangler d1 migrations apply flarepanel --remote
+npx wrangler deploy
+```
+
+Add the values from the table above as secrets on the API Worker (`npx wrangler secret put API_URL`, and so on; the three random ones with `openssl rand -hex 32 | npx wrangler secret put COOKIE_SECRET`). Then deploy the dashboard and give it the two addresses:
+
+```bash
+cd ../dashboard
+npx wrangler deploy
+npx wrangler secret put API_URL
+npx wrangler secret put DASHBOARD_URL
+```
+
+Open `https://<api-worker>.<your-subdomain>.workers.dev/healthcheck`: it answers `{"ready":true,...}`. Then sign up on the dashboard address; the first account is yours.
+
 ## Manual setup
 
 The path the hosted service uses, with every option.
