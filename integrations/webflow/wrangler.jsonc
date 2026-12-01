@@ -4,7 +4,7 @@
   // token lives only in an encrypted, short-lived cookie.
   "name": "flarepanel-webflow",
   "main": "src/index.ts",
-  "compatibility_date": "2026-11-01",
+  "compatibility_date": "2026-11-25",
   "workers_dev": false,
   "routes": [{ "pattern": "webflow.flarepanel.dev", "custom_domain": true }],
   "vars": {

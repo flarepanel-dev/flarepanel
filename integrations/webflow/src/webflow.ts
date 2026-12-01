@@ -70,11 +70,20 @@ export class Webflow {
   }
 
   async appliedScripts(siteId: string): Promise<AppliedScript[]> {
-    const result = await this.call<{ scripts?: AppliedScript[] }>(
-      'GET',
-      `/v2/sites/${encodeURIComponent(siteId)}/custom_code`
-    );
-    return result.scripts ?? [];
+    try {
+      const result = await this.call<{ scripts?: AppliedScript[] }>(
+        'GET',
+        `/v2/sites/${encodeURIComponent(siteId)}/custom_code`
+      );
+      return result.scripts ?? [];
+    } catch (error) {
+      // A site that never had custom code answers 404 ("Custom code block
+      // not found"): that means no scripts yet.
+      if (error instanceof WebflowError && error.status === 404) {
+        return [];
+      }
+      throw error;
+    }
   }
 
   /** Registers the snippet as a new version and returns its script id. */

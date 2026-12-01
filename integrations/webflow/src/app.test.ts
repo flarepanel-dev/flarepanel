@@ -13,7 +13,7 @@ const env: Env = {
 };
 
 // A tiny in-memory Webflow.
-let applied: { id: string; version: string; location: string }[];
+let applied: { id: string; version: string; location: string }[] | null;
 let registered: { sourceCode: string; version: string; displayName: string }[];
 let calls: string[];
 const realFetch = globalThis.fetch;
@@ -54,7 +54,9 @@ beforeEach(() => {
     }
     if (url.pathname === `/v2/sites/${SITE}/custom_code`) {
       if (method === 'GET') {
-        return json({ scripts: applied });
+        return applied === null
+          ? json({ message: 'Custom code block not found' }, 404)
+          : json({ scripts: applied });
       }
       if (method === 'PUT') {
         applied = (
@@ -224,6 +226,23 @@ describe('Webflow app', () => {
     });
     expect(calls).toContain(`DELETE /v2/sites/${SITE}/custom_code`);
     expect(applied).toEqual([]);
+  });
+
+  test('a site with no custom code yet (Webflow 404) can be installed', async () => {
+    applied = null;
+    const session = await signIn();
+    const page = await (
+      await call(`/site?site=${SITE}`, { cookies: session })
+    ).text();
+    expect(page).toContain('Not installed');
+    const csrf = /name="csrf" value="([^"]+)"/.exec(page)?.[1] as string;
+    const response = await call(`/install?site=${SITE}`, {
+      method: 'POST',
+      body: new URLSearchParams({ csrf, clientId: 'abc' }),
+      cookies: session,
+    });
+    expect(response.status).toBe(302);
+    expect(applied?.map((s) => s.id)).toEqual(['flarepanel']);
   });
 
   test('rejects a missing CSRF token and bad input', async () => {
