@@ -6,6 +6,7 @@ import { Footer } from '@/components/footer';
 import { Nav } from '@/components/nav';
 import { Container, EarlyAccessButton } from '@/components/ui';
 import { getPost, POSTS } from '@/lib/blog';
+import { BLOG_SEO } from '@/lib/blog-seo';
 import { site } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -25,23 +26,34 @@ export async function generateMetadata({
     return {};
   }
   const { meta } = post;
+  const seo = BLOG_SEO[meta.slug];
+  const title = seo?.title ?? meta.title;
+  const description = seo?.description ?? meta.description;
   return {
-    title: `${meta.title}: FlarePanel blog`,
-    description: meta.description,
+    // Search results show about 60 characters: add the brand only if it fits.
+    title: {
+      absolute:
+        title.includes('FlarePanel') || title.length > 46
+          ? title
+          : `${title} | FlarePanel`,
+    },
+    description,
+    keywords: seo?.keywords,
     alternates: { canonical: `/blog/${meta.slug}` },
     openGraph: {
       type: 'article',
       url: `${site.url}/blog/${meta.slug}`,
       title: meta.title,
-      description: meta.description,
+      description,
       publishedTime: meta.date,
       authors: [meta.author],
+      tags: seo?.keywords,
       images: [{ url: '/og.png', width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary_large_image',
       title: meta.title,
-      description: meta.description,
+      description,
       images: ['/og.png'],
     },
   };
@@ -65,6 +77,10 @@ export default async function BlogPost({
     headline: meta.title,
     description: meta.description,
     datePublished: meta.date,
+    dateModified: meta.date,
+    keywords: BLOG_SEO[meta.slug]?.keywords.join(', '),
+    image: `${site.url}/og.png`,
+    inLanguage: 'en',
     author: { '@type': 'Organization', name: meta.author },
     publisher: { '@type': 'Organization', name: 'FlarePanel', url: site.url },
     mainEntityOfPage: `${site.url}/blog/${meta.slug}`,

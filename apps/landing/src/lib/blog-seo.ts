@@ -1,0 +1,155 @@
+// Search-facing title, description and keywords for each blog post. The
+// on-page title and lede stay in the post; these are tuned for search result
+// length (title ≤ 60, description ≤ 160 characters) and topic keywords.
+
+export interface PostSeo {
+  /** Up to 60 characters, shown in search results and browser tabs. */
+  title: string;
+  /** Up to 160 characters. */
+  description: string;
+  keywords: string[];
+}
+
+export const BLOG_SEO: Record<string, PostSeo> = {
+  'analytics-wordpress-framer-webflow': {
+    title: 'Cookieless analytics for WordPress, Framer and Webflow',
+    description:
+      'Add cookieless analytics to WordPress, Framer or Webflow without code. Track AI crawlers on WordPress and WooCommerce revenue with FlarePanel.',
+    keywords: [
+      'WordPress analytics plugin',
+      'Framer analytics',
+      'Webflow analytics',
+      'cookieless analytics',
+      'privacy-friendly analytics',
+      'AI crawler tracking WordPress',
+      'WooCommerce analytics',
+      'Google Analytics alternative',
+    ],
+  },
+  'openpanel-alternative-cloudflare': {
+    title: 'OpenPanel alternative that runs on Cloudflare',
+    description:
+      'FlarePanel is an open-source OpenPanel fork rebuilt on Cloudflare Workers, D1 and Durable Objects. Funnels, retention, replay, no servers to run.',
+    keywords: [
+      'OpenPanel alternative',
+      'OpenPanel Cloudflare',
+      'self-hosted analytics Cloudflare',
+      'Cloudflare Workers analytics',
+      'open-source product analytics',
+      'Mixpanel alternative',
+    ],
+  },
+  'analytics-mcp-server': {
+    title: 'Analytics MCP server: ask Claude about your traffic',
+    description:
+      'Connect Claude, Cursor or VS Code to your analytics with the FlarePanel MCP server: traffic, funnels, retention and AI crawlers in two minutes.',
+    keywords: [
+      'analytics MCP server',
+      'MCP analytics',
+      'Claude analytics',
+      'Cursor MCP',
+      'AI analytics assistant',
+      'model context protocol',
+    ],
+  },
+  'introducing-flarepanel': {
+    title: 'FlarePanel: open-source analytics on Cloudflare',
+    description:
+      'FlarePanel is open-source web and product analytics built on Cloudflare Workers, Durable Objects, D1 and R2. What it is and how to start.',
+    keywords: [
+      'open-source analytics',
+      'Cloudflare analytics',
+      'product analytics',
+      'web analytics',
+      'privacy-friendly analytics',
+      'self-hosted analytics',
+    ],
+  },
+  'how-flarepanel-runs-on-cloudflare': {
+    title: 'How FlarePanel runs on Cloudflare Workers',
+    description:
+      'Follow one analytics event through a Cloudflare Worker, a Durable Object, R2, D1 and Queues, and what that design means for running it.',
+    keywords: [
+      'Cloudflare Workers architecture',
+      'Durable Objects analytics',
+      'Cloudflare D1',
+      'Cloudflare R2',
+      'serverless analytics',
+    ],
+  },
+  'cookieless-visitor-counting': {
+    title: 'How to count website visitors without cookies',
+    description:
+      'FlarePanel counts unique visitors from a daily salted hash, with no tracking cookies. What the code does, what it stores and where it falls short.',
+    keywords: [
+      'cookieless analytics',
+      'count visitors without cookies',
+      'GDPR analytics',
+      'cookie banner free analytics',
+      'privacy analytics',
+    ],
+  },
+  'moving-from-openpanel': {
+    title: 'Moving from OpenPanel to FlarePanel',
+    description:
+      'FlarePanel speaks the OpenPanel protocol, so switching is a new client ID and API URL. How to move the SDK, script tag and server tracking.',
+    keywords: [
+      'OpenPanel migration',
+      'OpenPanel alternative',
+      'switch from OpenPanel',
+      'OpenPanel SDK',
+    ],
+  },
+  'track-ai-crawlers': {
+    title: 'How to track AI crawlers like GPTBot and ClaudeBot',
+    description:
+      'AI crawlers never run JavaScript, so normal analytics miss them. See which bots read your site, from your server, a Worker or your Cloudflare zone.',
+    keywords: [
+      'track AI crawlers',
+      'GPTBot',
+      'ClaudeBot',
+      'PerplexityBot',
+      'AI bot analytics',
+      'Cloudflare AI crawlers',
+      'LLM crawler traffic',
+    ],
+  },
+  'ai-answer-visibility': {
+    title: 'Is your brand in ChatGPT’s answers? Measure it',
+    description:
+      'Check every day whether ChatGPT and Claude name your brand, where they rank you and whether they cite your site. AI answer visibility in FlarePanel.',
+    keywords: [
+      'AI visibility',
+      'AI answer visibility',
+      'ChatGPT brand mentions',
+      'generative engine optimization',
+      'GEO',
+      'AEO',
+      'LLM visibility tracking',
+    ],
+  },
+  'ai-analytics-own-key': {
+    title: 'AI analytics on your own OpenAI or Anthropic key',
+    description:
+      'Every AI feature in FlarePanel runs on your own OpenAI or Anthropic API key. What that means for cost, privacy and how the key is stored.',
+    keywords: [
+      'bring your own key',
+      'BYOK AI analytics',
+      'AI analytics',
+      'OpenAI API key',
+      'Anthropic API key',
+    ],
+  },
+  'self-host-analytics-docker': {
+    title: 'Self-host analytics with Docker: FlarePanel guide',
+    description:
+      'Run FlarePanel on any Linux server with Docker: install, upgrades, backups and retention, and how to choose between Docker and Cloudflare.',
+    keywords: [
+      'self-hosted analytics',
+      'self-host analytics Docker',
+      'open-source analytics Docker',
+      'Google Analytics alternative self-hosted',
+      'ClickHouse analytics',
+    ],
+  },
+};
