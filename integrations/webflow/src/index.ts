@@ -148,7 +148,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
     }
     const state = readCookie(request, STATE);
     const code = url.searchParams.get('code');
-    if (!(state && code) || url.searchParams.get('state') !== state) {
+    const returnedState = url.searchParams.get('state');
+    // Installs started from the Webflow Marketplace come back without a
+    // state; installs started here must return the state we set.
+    const stateOk =
+      returnedState === null || (Boolean(state) && returnedState === state);
+    if (!(code && stateOk)) {
       return html(
         page(
           'Sign-in expired',

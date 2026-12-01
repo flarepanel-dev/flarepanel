@@ -24,7 +24,7 @@ export const meta: PostMeta = {
     },
     {
       q: 'Does FlarePanel work on Webflow?',
-      a: 'Yes, on sites with a paid Webflow site plan, which is what Webflow needs to run site-wide custom code. Paste the FlarePanel snippet into Site settings → Custom code → Head code. A Webflow app that does this for you is on the way.',
+      a: 'Yes. The FlarePanel for Webflow app adds the script through Webflow’s API, which also works on free sites. Pasting the snippet into Site settings → Custom code yourself needs a paid site plan.',
     },
   ],
 };
@@ -123,9 +123,9 @@ export default function Post() {
 
       <h2>Webflow: one snippet today, an app soon</h2>
       <p>
-        Webflow runs site-wide custom code on sites with a paid site plan. Paste
-        this into <strong>Site settings → Custom code → Head code</strong>, with
-        your client ID, and publish:
+        On a site with a paid site plan, you can paste this into{' '}
+        <strong>Site settings → Custom code → Head code</strong>, with your
+        client ID, and publish:
       </p>
       <Pre lang="html">{`<script>
   window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:"call"===r||"apply"===r||"bind"===r?t[r]:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();

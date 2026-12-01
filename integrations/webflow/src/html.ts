@@ -104,6 +104,6 @@ ${
     ? `<form method="post" action="${action('/remove')}"><input type="hidden" name="csrf" value="${esc(csrf)}"><button class="secondary" type="submit">Remove FlarePanel</button></form>`
     : ''
 }
-<p style="margin-top:24px">Webflow runs site-wide custom code only on sites with a paid site plan, and only after you publish.</p>`
+<p style="margin-top:24px">Changes go live on your site after you publish it in Webflow.</p>`
   );
 }

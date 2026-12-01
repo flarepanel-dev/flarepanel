@@ -303,6 +303,22 @@ describe('Webflow app', () => {
     ).toBe('/');
   });
 
+  test('an install started from the Webflow Marketplace (no state) signs in', async () => {
+    const response = await call('/callback?code=good');
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('/sites');
+  });
+
+  test('a state that does not match the cookie is refused', async () => {
+    const auth = await call('/auth');
+    const response = await call('/callback?code=good&state=forged', {
+      cookies: cookieFrom(auth, 'fp_wf_state'),
+    });
+    expect(response.status).toBe(400);
+    const noCookie = await call('/callback?code=good&state=forged');
+    expect(noCookie.status).toBe(400);
+  });
+
   test('a declined Webflow authorization is explained and changes nothing', async () => {
     const response = await call('/callback?error=access_denied&state=x');
     expect(response.status).toBe(400);
