@@ -43,7 +43,7 @@ export function startPage(): string {
     `<h1>Analytics for your Webflow site</h1>
 <p>Cookieless visitors, sources, pages and countries in FlarePanel. Connect Webflow, pick a site and paste your FlarePanel client ID. No code to copy.</p>
 <div class="row"><a class="button" href="/auth">Connect Webflow</a><a href="${SIGNUP}" target="_blank" rel="noopener">No FlarePanel account? 30 days free</a></div>
-<div class="card"><p style="margin:0">This app asks Webflow to read your sites and manage their custom code. It only adds or removes its own script. It does not store your Webflow access; you are signed out after an hour.</p></div>`
+<div class="card"><p style="margin:0">This app asks Webflow to read your sites and manage their custom code. It only adds or removes its own script. Your Webflow access is kept encrypted on our server for one hour and then deleted; signing out deletes it at once.</p></div>`
   );
 }
 

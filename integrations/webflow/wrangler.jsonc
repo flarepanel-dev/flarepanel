@@ -1,12 +1,16 @@
 {
   // FlarePanel for Webflow: a small OAuth app that installs the FlarePanel
-  // script on a Webflow site through the Data API. No database; the Webflow
-  // token lives only in an encrypted, short-lived cookie.
+  // script on a Webflow site through the Data API. The Webflow token is kept
+  // encrypted in KV for one hour (deleted on sign-out); the cookie holds a
+  // random session id only.
   "name": "flarepanel-webflow",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-25",
   "workers_dev": false,
   "routes": [{ "pattern": "webflow.flarepanel.dev", "custom_domain": true }],
+  "kv_namespaces": [
+    { "binding": "SESSIONS", "id": "422028c306574cc7b2cab9be9f51696f" }
+  ],
   "vars": {
     "APP_URL": "https://webflow.flarepanel.dev"
   }

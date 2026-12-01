@@ -4,9 +4,22 @@ import { buildSource } from './snippet.ts';
 
 const SITE = '0123456789abcdef01234567';
 const KEY = Buffer.from(new Uint8Array(32).fill(7)).toString('base64');
+// In-memory KV with the calls the app uses.
+const kv = new Map<string, string>();
+const SESSIONS = {
+  get: async (key: string) => kv.get(key) ?? null,
+  put: async (key: string, value: string) => {
+    kv.set(key, value);
+  },
+  delete: async (key: string) => {
+    kv.delete(key);
+  },
+} as unknown as KVNamespace;
+
 const env: Env = {
   APP_URL: 'https://webflow.test',
   COOKIE_KEY: KEY,
+  SESSIONS,
   WEBFLOW_API_URL: 'https://wf.mock',
   WEBFLOW_CLIENT_ID: 'wf-client',
   WEBFLOW_CLIENT_SECRET: 'wf-secret',
@@ -274,6 +287,28 @@ describe('Webflow app', () => {
     expect(
       (await call('/site?site=../../x', { cookies: session })).status
     ).toBe(404);
+  });
+
+  test('the token is stored server-side, encrypted, and deleted on sign-out', async () => {
+    const session = await signIn();
+    const id = session.split('=')[1] as string;
+    expect(id).toMatch(/^[A-Za-z0-9_-]{32}$/);
+    const stored = kv.get(`session:${id}`);
+    expect(stored).toBeDefined();
+    expect(stored).not.toContain('tok_123');
+    await call('/logout', { cookies: session });
+    expect(kv.has(`session:${id}`)).toBe(false);
+    expect(
+      (await call('/sites', { cookies: session })).headers.get('location')
+    ).toBe('/');
+  });
+
+  test('a declined Webflow authorization is explained and changes nothing', async () => {
+    const response = await call('/callback?error=access_denied&state=x');
+    expect(response.status).toBe(400);
+    const body = await response.text();
+    expect(body).toContain('You declined access in Webflow');
+    expect(calls).not.toContain('POST /oauth/access_token');
   });
 
   test('a tampered session cookie is treated as signed out', async () => {

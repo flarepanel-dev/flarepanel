@@ -13,6 +13,8 @@ import { isOurs, nextVersion, Webflow, WebflowError } from './webflow.ts';
 export interface Env {
   APP_URL: string;
   COOKIE_KEY: string;
+  /** Sessions: the Webflow token, encrypted, for one hour. */
+  SESSIONS: KVNamespace;
   WEBFLOW_API_URL?: string;
   WEBFLOW_AUTH_URL?: string;
   WEBFLOW_CLIENT_ID: string;
@@ -57,8 +59,29 @@ function redirect(
   });
 }
 
+// The browser only holds a random session id. The Webflow token is stored
+// server-side in KV, encrypted with COOKIE_KEY, and deleted after an hour or
+// on sign-out.
+const SESSION_ID = /^[A-Za-z0-9_-]{32}$/;
+
+function sessionKey(id: string): string {
+  return `session:${id}`;
+}
+
 async function session(request: Request, env: Env): Promise<Session | null> {
-  return unseal(readCookie(request, SESSION), env.COOKIE_KEY);
+  const id = readCookie(request, SESSION);
+  if (!(id && SESSION_ID.test(id))) {
+    return null;
+  }
+  const sealed = await env.SESSIONS.get(sessionKey(id));
+  return sealed ? unseal(sealed, env.COOKIE_KEY) : null;
+}
+
+async function endSession(request: Request, env: Env): Promise<void> {
+  const id = readCookie(request, SESSION);
+  if (id && SESSION_ID.test(id)) {
+    await env.SESSIONS.delete(sessionKey(id));
+  }
 }
 
 function errorPage(error: unknown): Response {
@@ -108,6 +131,21 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   if (url.pathname === '/callback' && request.method === 'GET') {
+    const denied = url.searchParams.get('error');
+    if (denied) {
+      return html(
+        page(
+          'Access not granted',
+          `<h1>Access not granted</h1><p>${
+            denied === 'access_denied'
+              ? 'You declined access in Webflow, so nothing was changed on your sites.'
+              : 'Webflow did not grant access, so nothing was changed on your sites.'
+          }</p><p><a class="button" href="/auth">Connect Webflow</a></p>`
+        ),
+        400,
+        { 'set-cookie': cookie(STATE, '', 0) }
+      );
+    }
     const state = readCookie(request, STATE);
     const code = url.searchParams.get('code');
     if (!(state && code) || url.searchParams.get('state') !== state) {
@@ -146,16 +184,21 @@ async function handle(request: Request, env: Env): Promise<Response> {
       { token, csrf: randomToken(), exp: Date.now() + SESSION_SECONDS * 1000 },
       env.COOKIE_KEY
     );
+    const id = randomToken(24);
+    await env.SESSIONS.put(sessionKey(id), sealed, {
+      expirationTtl: SESSION_SECONDS,
+    });
     const headers = new Headers({
       location: '/sites',
       'cache-control': 'no-store',
     });
-    headers.append('set-cookie', cookie(SESSION, sealed, SESSION_SECONDS));
+    headers.append('set-cookie', cookie(SESSION, id, SESSION_SECONDS));
     headers.append('set-cookie', cookie(STATE, '', 0));
     return new Response(null, { status: 302, headers });
   }
 
   if (url.pathname === '/logout') {
+    await endSession(request, env);
     return redirect('/', { 'set-cookie': cookie(SESSION, '', 0) });
   }
 
@@ -264,6 +307,10 @@ export default {
     try {
       return await handle(request, env);
     } catch (error) {
+      if (error instanceof WebflowError && error.status === 401) {
+        // Access was revoked in Webflow: drop our copy of the token.
+        await endSession(request, env);
+      }
       return errorPage(error);
     }
   },
