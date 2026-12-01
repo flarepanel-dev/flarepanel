@@ -181,7 +181,11 @@ export default withCrawlCapture({
         </A>
         . To check whether AI assistants actually name you, see{' '}
         <A href="/blog/ai-answer-visibility">Are you in ChatGPT’s answer?</A> To
-        try it on your own site,{' '}
+        decide which bots to let in, see{' '}
+        <A href="/blog/block-or-allow-ai-crawlers">
+          the robots.txt guide for AI crawlers
+        </A>
+        . To try it on your own site,{' '}
         <A href="https://dashboard.flarepanel.dev/onboarding">
           create a project
         </A>

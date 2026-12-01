@@ -11,6 +11,62 @@ export interface PostSeo {
 }
 
 export const BLOG_SEO: Record<string, PostSeo> = {
+  'track-ai-referral-traffic': {
+    title: 'How to track traffic from ChatGPT, Perplexity and Claude',
+    description:
+      'See visitors from ChatGPT, Perplexity, Claude and Gemini in one AI channel, why some AI traffic shows as direct, and how it differs from AI crawlers.',
+    keywords: [
+      'AI referral traffic',
+      'track ChatGPT traffic',
+      'ChatGPT referral traffic',
+      'Perplexity referral traffic',
+      'AI traffic analytics',
+      'utm_source=chatgpt.com',
+      'LLM traffic tracking',
+    ],
+  },
+  'cloudflare-web-analytics-alternative': {
+    title: 'Cloudflare Web Analytics alternative with events and funnels',
+    description:
+      'Cloudflare Web Analytics has no custom events, UTM campaigns or funnels. What it does well, where it stops, and FlarePanel on the same Cloudflare network.',
+    keywords: [
+      'Cloudflare Web Analytics alternative',
+      'Cloudflare analytics',
+      'Cloudflare Web Analytics custom events',
+      'Cloudflare Web Analytics UTM',
+      'analytics on Cloudflare Workers',
+      'privacy-friendly analytics',
+    ],
+  },
+  'open-source-session-replay': {
+    title: 'Open-source session replay with privacy masking',
+    description:
+      'How session replay works, what it must never record, and how FlarePanel records with rrweb, masks text and inputs by default and stores replays in R2.',
+    keywords: [
+      'open-source session replay',
+      'session replay',
+      'self-hosted session replay',
+      'rrweb',
+      'privacy session recording',
+      'Hotjar alternative open source',
+      'OpenReplay alternative',
+    ],
+  },
+  'block-or-allow-ai-crawlers': {
+    title: 'robots.txt for AI bots: GPTBot, ClaudeBot, Google-Extended',
+    description:
+      'Block AI training but stay in ChatGPT and Claude answers. Which AI bots to allow or block, a robots.txt to copy, and how to check they listen.',
+    keywords: [
+      'block AI crawlers',
+      'robots.txt AI',
+      'block GPTBot',
+      'ClaudeBot robots.txt',
+      'Google-Extended',
+      'OAI-SearchBot',
+      'AI crawler monitoring',
+      'Cloudflare AI Crawl Control',
+    ],
+  },
   'analytics-wordpress-framer-webflow': {
     title: 'Cookieless analytics for WordPress, Framer and Webflow',
     description:
@@ -101,10 +157,12 @@ export const BLOG_SEO: Record<string, PostSeo> = {
     ],
   },
   'track-ai-crawlers': {
-    title: 'How to track AI crawlers like GPTBot and ClaudeBot',
+    title: 'AI crawler monitoring: see GPTBot and ClaudeBot visits',
     description:
-      'AI crawlers never run JavaScript, so normal analytics miss them. See which bots read your site, from your server, a Worker or your Cloudflare zone.',
+      'AI crawlers never run JavaScript, so normal analytics miss them. Monitor which AI bots read your site, from your server, a Worker or your Cloudflare zone.',
     keywords: [
+      'AI crawler monitoring',
+      'AI web crawler monitor',
       'track AI crawlers',
       'GPTBot',
       'ClaudeBot',

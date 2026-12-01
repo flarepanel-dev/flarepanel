@@ -7,13 +7,17 @@ import * as ownKey from '@/content/blog/ai-analytics-own-key';
 import * as aiAnswers from '@/content/blog/ai-answer-visibility';
 import * as mcp from '@/content/blog/analytics-mcp-server';
 import * as builders from '@/content/blog/analytics-wordpress-framer-webflow';
+import * as robots from '@/content/blog/block-or-allow-ai-crawlers';
+import * as cfWebAnalytics from '@/content/blog/cloudflare-web-analytics-alternative';
 import * as cookieless from '@/content/blog/cookieless-visitor-counting';
 import * as architecture from '@/content/blog/how-flarepanel-runs-on-cloudflare';
 import * as introducing from '@/content/blog/introducing-flarepanel';
 import * as openpanel from '@/content/blog/moving-from-openpanel';
+import * as replay from '@/content/blog/open-source-session-replay';
 import * as openpanelCloudflare from '@/content/blog/openpanel-alternative-cloudflare';
 import * as docker from '@/content/blog/self-host-analytics-docker';
 import * as crawlers from '@/content/blog/track-ai-crawlers';
+import * as aiReferrals from '@/content/blog/track-ai-referral-traffic';
 
 export type PostTag = 'Announcement' | 'Engineering' | 'Privacy' | 'Guides';
 
@@ -46,6 +50,10 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   openpanelCloudflare,
   mcp,
   builders,
+  aiReferrals,
+  cfWebAnalytics,
+  replay,
+  robots,
 ];
 
 /** Newest first. */
