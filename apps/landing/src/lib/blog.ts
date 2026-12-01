@@ -6,6 +6,7 @@ import type { ComponentType } from 'react';
 import * as ownKey from '@/content/blog/ai-analytics-own-key';
 import * as aiAnswers from '@/content/blog/ai-answer-visibility';
 import * as mcp from '@/content/blog/analytics-mcp-server';
+import * as builders from '@/content/blog/analytics-wordpress-framer-webflow';
 import * as cookieless from '@/content/blog/cookieless-visitor-counting';
 import * as architecture from '@/content/blog/how-flarepanel-runs-on-cloudflare';
 import * as introducing from '@/content/blog/introducing-flarepanel';
@@ -44,6 +45,7 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   docker,
   openpanelCloudflare,
   mcp,
+  builders,
 ];
 
 /** Newest first. */
