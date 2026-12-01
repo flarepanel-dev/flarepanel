@@ -4,7 +4,7 @@ Connectors that put FlarePanel on sites built with WordPress, Framer and Webflow
 
 | Folder | What it is | Tested with |
 |---|---|---|
-| `wordpress/flarepanel` | WordPress plugin (PHP 7.4+, WordPress 6.3+). Tracking, role exclusion, AI crawler reports from the server, WooCommerce revenue, dashboard widget. | WordPress 7.1 in Docker, Plugin Check, PHP 7.4 lint |
+| `wordpress/flarepanel-analytics` | WordPress plugin (PHP 7.4+, WordPress 6.3+). Tracking, role exclusion, AI crawler reports from the server, WooCommerce revenue, dashboard widget. | WordPress 7.1 in Docker, Plugin Check, PHP 7.4 lint |
 | `framer` | Framer plugin (React, `framer-plugin`). Writes the snippet into the site's *end of body* custom code. | Unit tests, type check and build. Not yet run inside Framer. |
 | `webflow` | Webflow Data Client app on a Cloudflare Worker. OAuth, then registers the snippet as a site script through the Data API. No database. | End-to-end tests against a mock Webflow API. Not yet run against Webflow. |
 
@@ -16,7 +16,7 @@ User docs: `apps/docs/src/pages/integrations/`.
 ./wordpress/build.sh   # builds flarepanel-wordpress.zip and copies it to the docs downloads
 ```
 
-Test locally with Docker (`wordpress`, `mariadb`, `wordpress:cli`), mounting `wordpress/flarepanel` into `wp-content/plugins/flarepanel`, then `wp plugin install plugin-check --activate && wp plugin check flarepanel`.
+Test locally with Docker (`wordpress`, `mariadb`, `wordpress:cli`), mounting `wordpress/flarepanel-analytics` into `wp-content/plugins/flarepanel-analytics`, then `wp plugin install plugin-check --activate && wp plugin check flarepanel-analytics`.
 
 Publishing on WordPress.org:
 

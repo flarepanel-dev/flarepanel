@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Registers the settings page. */
 function flarepanel_admin_menu() {
 	add_options_page(
-		__( 'FlarePanel Analytics', 'flarepanel' ),
-		__( 'FlarePanel', 'flarepanel' ),
+		__( 'FlarePanel Analytics', 'flarepanel-analytics' ),
+		__( 'FlarePanel', 'flarepanel-analytics' ),
 		'manage_options',
 		'flarepanel',
 		'flarepanel_render_settings'
@@ -100,15 +100,15 @@ function flarepanel_render_settings() {
 	$name = FLAREPANEL_OPTION;
 	?>
 	<div class="wrap">
-		<h1><?php esc_html_e( 'FlarePanel Analytics', 'flarepanel' ); ?></h1>
+		<h1><?php esc_html_e( 'FlarePanel Analytics', 'flarepanel-analytics' ); ?></h1>
 
 		<?php if ( '' === $s['client_id'] ) : ?>
 			<div class="notice notice-info inline"><p>
 				<?php
 				printf(
 					/* translators: %s: link to sign up */
-					esc_html__( 'No FlarePanel account yet? %s: 30 days free, no card. Create a project for this site and paste its client ID below.', 'flarepanel' ),
-					'<a href="https://dashboard.flarepanel.dev/onboarding?utm_source=wordpress-plugin" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Create one', 'flarepanel' ) . '</a>'
+					esc_html__( 'No FlarePanel account yet? %s: 30 days free, no card. Create a project for this site and paste its client ID below.', 'flarepanel-analytics' ),
+					'<a href="https://dashboard.flarepanel.dev/onboarding?utm_source=wordpress-plugin" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Create one', 'flarepanel-analytics' ) . '</a>'
 				);
 				?>
 			</p></div>
@@ -116,17 +116,17 @@ function flarepanel_render_settings() {
 
 		<form method="post" action="options.php">
 			<?php settings_fields( 'flarepanel' ); ?>
-			<h2><?php esc_html_e( 'Tracking', 'flarepanel' ); ?></h2>
+			<h2><?php esc_html_e( 'Tracking', 'flarepanel-analytics' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="fp-client-id"><?php esc_html_e( 'Client ID', 'flarepanel' ); ?></label></th>
+					<th scope="row"><label for="fp-client-id"><?php esc_html_e( 'Client ID', 'flarepanel-analytics' ); ?></label></th>
 					<td>
 						<input id="fp-client-id" class="regular-text code" name="<?php echo esc_attr( $name ); ?>[client_id]" value="<?php echo esc_attr( $s['client_id'] ); ?>" autocomplete="off">
-						<p class="description"><?php esc_html_e( 'In FlarePanel: your project → Settings → Clients. The client ID is public; it is safe in your pages.', 'flarepanel' ); ?></p>
+						<p class="description"><?php esc_html_e( 'In FlarePanel: your project → Settings → Clients. The client ID is public; it is safe in your pages.', 'flarepanel-analytics' ); ?></p>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Do not track', 'flarepanel' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Do not track', 'flarepanel-analytics' ); ?></th>
 					<td>
 						<?php foreach ( wp_roles()->get_names() as $role => $label ) : ?>
 							<label style="display:inline-block;margin-right:14px">
@@ -134,61 +134,61 @@ function flarepanel_render_settings() {
 								<?php echo esc_html( translate_user_role( $label ) ); ?>
 							</label>
 						<?php endforeach; ?>
-						<p class="description"><?php esc_html_e( 'Logged-in users with these roles are not counted.', 'flarepanel' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Logged-in users with these roles are not counted.', 'flarepanel-analytics' ); ?></p>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Automatic events', 'flarepanel' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Automatic events', 'flarepanel-analytics' ); ?></th>
 					<td>
-						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[outgoing_links]" value="1" <?php checked( $s['outgoing_links'] ); ?>> <?php esc_html_e( 'Clicks on links to other sites', 'flarepanel' ); ?></label><br>
-						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[track_attributes]" value="1" <?php checked( $s['track_attributes'] ); ?>> <?php echo wp_kses( __( 'Clicks on elements with a <code>data-track</code> attribute', 'flarepanel' ), array( 'code' => array() ) ); ?></label>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[outgoing_links]" value="1" <?php checked( $s['outgoing_links'] ); ?>> <?php esc_html_e( 'Clicks on links to other sites', 'flarepanel-analytics' ); ?></label><br>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[track_attributes]" value="1" <?php checked( $s['track_attributes'] ); ?>> <?php echo wp_kses( __( 'Clicks on elements with a <code>data-track</code> attribute', 'flarepanel-analytics' ), array( 'code' => array() ) ); ?></label>
 						<?php if ( class_exists( 'WooCommerce' ) ) : ?>
-							<br><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[woocommerce]" value="1" <?php checked( $s['woocommerce'] ); ?>> <?php esc_html_e( 'WooCommerce orders as revenue', 'flarepanel' ); ?></label>
+							<br><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[woocommerce]" value="1" <?php checked( $s['woocommerce'] ); ?>> <?php esc_html_e( 'WooCommerce orders as revenue', 'flarepanel-analytics' ); ?></label>
 						<?php endif; ?>
 					</td>
 				</tr>
 			</table>
 
-			<h2><?php esc_html_e( 'AI crawlers', 'flarepanel' ); ?></h2>
-			<p><?php esc_html_e( 'GPTBot, ClaudeBot, PerplexityBot and other crawlers never run JavaScript, so only your server sees them. With a client secret, this plugin reports their visits to FlarePanel’s Bots & AI crawlers page. Human visits are never sent this way.', 'flarepanel' ); ?></p>
+			<h2><?php esc_html_e( 'AI crawlers', 'flarepanel-analytics' ); ?></h2>
+			<p><?php esc_html_e( 'GPTBot, ClaudeBot, PerplexityBot and other crawlers never run JavaScript, so only your server sees them. With a client secret, this plugin reports their visits to FlarePanel’s Bots & AI crawlers page. Human visits are never sent this way.', 'flarepanel-analytics' ); ?></p>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="fp-secret"><?php esc_html_e( 'Client secret', 'flarepanel' ); ?></label></th>
+					<th scope="row"><label for="fp-secret"><?php esc_html_e( 'Client secret', 'flarepanel-analytics' ); ?></label></th>
 					<td>
-						<input id="fp-secret" type="password" class="regular-text code" name="<?php echo esc_attr( $name ); ?>[client_secret]" value="" autocomplete="new-password" placeholder="<?php echo '' !== $s['client_secret'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'flarepanel' ) : 'sec_…'; ?>">
+						<input id="fp-secret" type="password" class="regular-text code" name="<?php echo esc_attr( $name ); ?>[client_secret]" value="" autocomplete="new-password" placeholder="<?php echo '' !== $s['client_secret'] ? esc_attr__( 'Saved. Leave empty to keep it.', 'flarepanel-analytics' ) : 'sec_…'; ?>">
 						<?php if ( '' !== $s['client_secret'] ) : ?>
-							<label style="margin-left:10px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[clear_secret]" value="1"> <?php esc_html_e( 'Remove', 'flarepanel' ); ?></label>
+							<label style="margin-left:10px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[clear_secret]" value="1"> <?php esc_html_e( 'Remove', 'flarepanel-analytics' ); ?></label>
 						<?php endif; ?>
-						<p class="description"><?php esc_html_e( 'Shown once when you create the client. It stays on your server and is never printed into pages.', 'flarepanel' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Shown once when you create the client. It stays on your server and is never printed into pages.', 'flarepanel-analytics' ); ?></p>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Report crawlers', 'flarepanel' ); ?></th>
-					<td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[track_crawlers]" value="1" <?php checked( $s['track_crawlers'] ); ?>> <?php esc_html_e( 'On (needs the client secret)', 'flarepanel' ); ?></label>
-					<p class="description"><?php esc_html_e( 'Pages served from a full-page cache never reach WordPress, so crawler visits to them are not seen. Connecting Cloudflare in FlarePanel covers those.', 'flarepanel' ); ?></p></td>
+					<th scope="row"><?php esc_html_e( 'Report crawlers', 'flarepanel-analytics' ); ?></th>
+					<td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[track_crawlers]" value="1" <?php checked( $s['track_crawlers'] ); ?>> <?php esc_html_e( 'On (needs the client secret)', 'flarepanel-analytics' ); ?></label>
+					<p class="description"><?php esc_html_e( 'Pages served from a full-page cache never reach WordPress, so crawler visits to them are not seen. Connecting Cloudflare in FlarePanel covers those.', 'flarepanel-analytics' ); ?></p></td>
 				</tr>
 			</table>
 
-			<h2><?php esc_html_e( 'Dashboard widget', 'flarepanel' ); ?></h2>
+			<h2><?php esc_html_e( 'Dashboard widget', 'flarepanel-analytics' ); ?></h2>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="fp-widget"><?php esc_html_e( 'Traffic widget link', 'flarepanel' ); ?></label></th>
+					<th scope="row"><label for="fp-widget"><?php esc_html_e( 'Traffic widget link', 'flarepanel-analytics' ); ?></label></th>
 					<td>
 						<input id="fp-widget" class="large-text code" name="<?php echo esc_attr( $name ); ?>[widget_url]" value="<?php echo esc_attr( $s['widget_url'] ); ?>" placeholder="https://dashboard.flarepanel.dev/widget/traffic?shareId=…">
-						<p class="description"><?php esc_html_e( 'Optional. In FlarePanel: Settings → Widgets → Traffic. Shows the chart on your WordPress dashboard.', 'flarepanel' ); ?></p>
+						<p class="description"><?php esc_html_e( 'Optional. In FlarePanel: Settings → Widgets → Traffic. Shows the chart on your WordPress dashboard.', 'flarepanel-analytics' ); ?></p>
 					</td>
 				</tr>
 			</table>
 
 			<details<?php echo ( flarepanel_default( 'api_url' ) !== $s['api_url'] || flarepanel_default( 'script_url' ) !== $s['script_url'] ) ? ' open' : ''; ?>>
-				<summary><strong><?php esc_html_e( 'Self-hosted FlarePanel', 'flarepanel' ); ?></strong></summary>
+				<summary><strong><?php esc_html_e( 'Self-hosted FlarePanel', 'flarepanel-analytics' ); ?></strong></summary>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="fp-api"><?php esc_html_e( 'API URL', 'flarepanel' ); ?></label></th>
+						<th scope="row"><label for="fp-api"><?php esc_html_e( 'API URL', 'flarepanel-analytics' ); ?></label></th>
 						<td><input id="fp-api" class="regular-text code" name="<?php echo esc_attr( $name ); ?>[api_url]" value="<?php echo esc_attr( $s['api_url'] ); ?>"></td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="fp-script"><?php esc_html_e( 'Script URL', 'flarepanel' ); ?></label></th>
+						<th scope="row"><label for="fp-script"><?php esc_html_e( 'Script URL', 'flarepanel-analytics' ); ?></label></th>
 						<td><input id="fp-script" class="regular-text code" name="<?php echo esc_attr( $name ); ?>[script_url]" value="<?php echo esc_attr( $s['script_url'] ); ?>"></td>
 					</tr>
 				</table>

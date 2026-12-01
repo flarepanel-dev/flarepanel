@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       FlarePanel Analytics
- * Plugin URI:        https://flarepanel.dev/wordpress
+ * Plugin URI:        https://docs.flarepanel.dev/integrations/wordpress
  * Description:       Cookieless web and product analytics, plus a record of which AI crawlers (GPTBot, ClaudeBot, PerplexityBot…) read your site. Add your FlarePanel client ID and you are done.
  * Version:           1.0.0
  * Requires at least: 6.3
@@ -10,7 +10,7 @@
  * Author URI:        https://flarepanel.dev
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       flarepanel
+ * Text Domain:       flarepanel-analytics
  *
  * @package FlarePanel
  */
@@ -59,7 +59,7 @@ function flarepanel_settings() {
  */
 function flarepanel_action_links( $links ) {
 	$url = admin_url( 'options-general.php?page=flarepanel' );
-	array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'flarepanel' ) . '</a>' );
+	array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'flarepanel-analytics' ) . '</a>' );
 	return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'flarepanel_action_links' );
