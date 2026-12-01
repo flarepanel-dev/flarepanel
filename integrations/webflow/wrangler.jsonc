@@ -1,0 +1,15 @@
+{
+  // FlarePanel for Webflow: a small OAuth app that installs the FlarePanel
+  // script on a Webflow site through the Data API. No database; the Webflow
+  // token lives only in an encrypted, short-lived cookie.
+  "name": "flarepanel-webflow",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "webflow.flarepanel.dev", "custom_domain": true }],
+  "vars": {
+    "APP_URL": "https://webflow.flarepanel.dev"
+  }
+  // Secrets (wrangler secret put): WEBFLOW_CLIENT_ID, WEBFLOW_CLIENT_SECRET,
+  // COOKIE_KEY (32 random bytes, base64).
+}

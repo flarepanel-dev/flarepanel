@@ -75,6 +75,14 @@ export default defineConfig({
       ],
     },
     {
+      text: 'Website builders',
+      items: [
+        { text: 'WordPress', link: '/integrations/wordpress' },
+        { text: 'Framer', link: '/integrations/framer' },
+        { text: 'Webflow', link: '/integrations/webflow' },
+      ],
+    },
+    {
       text: 'Tracking',
       items: [
         { text: 'Events and properties', link: '/tracking/events' },
