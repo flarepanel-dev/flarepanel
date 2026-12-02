@@ -6,6 +6,7 @@ import type { ComponentType } from 'react';
 import * as ownKey from '@/content/blog/ai-analytics-own-key';
 import * as aiAnswers from '@/content/blog/ai-answer-visibility';
 import * as mcp from '@/content/blog/analytics-mcp-server';
+import * as noClickhouse from '@/content/blog/analytics-without-clickhouse';
 import * as builders from '@/content/blog/analytics-wordpress-framer-webflow';
 import * as robots from '@/content/blog/block-or-allow-ai-crawlers';
 import * as cfWebAnalytics from '@/content/blog/cloudflare-web-analytics-alternative';
@@ -54,6 +55,7 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   cfWebAnalytics,
   replay,
   robots,
+  noClickhouse,
 ];
 
 /** Newest first. */

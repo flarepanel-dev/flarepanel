@@ -4,6 +4,7 @@ import {
 } from '@flarepanel/core/modules/auth/auth.constants';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import {
   type SubmitErrorHandler,
   type SubmitHandler,
@@ -11,13 +12,39 @@ import {
 } from 'react-hook-form';
 import { toast } from 'sonner';
 import type { z } from 'zod';
-import { InputWithLabel } from '../forms/input-with-label';
+import { InputWithLabel, WithLabel } from '../forms/input-with-label';
 import { Button } from '../ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../ui/select';
 import { PasswordInput } from './password-input';
 import { unwrap, useAuthClient } from '@/integrations/auth/client';
 import { failureReason, trackFunnel } from '@/utils/funnel-tracking';
 
 const validator = zSignUpEmail;
+
+/**
+ * Optional "how did you hear about us" answer. Fixed choices so the answers
+ * group in reports; it goes out only as a property on the sign-up event and
+ * is not stored with the account.
+ */
+export const HEARD_FROM_OPTIONS = [
+  { value: 'search', label: 'Google or another search engine' },
+  { value: 'ai_assistant', label: 'ChatGPT, Claude or another AI' },
+  { value: 'github', label: 'GitHub' },
+  { value: 'reddit', label: 'Reddit' },
+  { value: 'hacker_news', label: 'Hacker News' },
+  { value: 'x', label: 'X (Twitter)' },
+  { value: 'youtube', label: 'YouTube' },
+  { value: 'plugin_marketplace', label: 'WordPress, Framer or Webflow' },
+  { value: 'cloudflare', label: 'Cloudflare community or docs' },
+  { value: 'friend', label: 'A friend or colleague' },
+  { value: 'other', label: 'Somewhere else' },
+] as const;
 type IForm = z.infer<typeof validator>;
 
 export function SignUpEmailForm({
@@ -29,6 +56,7 @@ export function SignUpEmailForm({
   onVerificationSent: (email: string) => void;
 }) {
   const authClient = useAuthClient();
+  const [heardFrom, setHeardFrom] = useState<string>();
   const mutation = useMutation({
     mutationFn: ({ firstName, lastName, email, password }: IForm) =>
       unwrap(
@@ -51,6 +79,7 @@ export function SignUpEmailForm({
         provider: 'email',
         hasInvite: Boolean(inviteId),
         verificationRequired,
+        heardFrom,
       });
       if (verificationRequired) {
         onVerificationSent(variables.email);
@@ -125,6 +154,26 @@ export function SignUpEmailForm({
         {...form.register('password')}
         error={form.formState.errors.password?.message}
       />
+      <WithLabel
+        id="heard-from"
+        label="How did you hear about FlarePanel? (optional)"
+      >
+        <Select onValueChange={setHeardFrom} value={heardFrom}>
+          <SelectTrigger
+            className="w-full text-base data-[size=default]:h-11"
+            id="heard-from"
+          >
+            <SelectValue placeholder="Choose one" />
+          </SelectTrigger>
+          <SelectContent>
+            {HEARD_FROM_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </WithLabel>
       <Button
         className="mt-1 w-full"
         loading={mutation.isPending}

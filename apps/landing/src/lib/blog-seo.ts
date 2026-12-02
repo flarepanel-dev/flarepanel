@@ -11,6 +11,17 @@ export interface PostSeo {
 }
 
 export const BLOG_SEO: Record<string, PostSeo> = {
+  'analytics-without-clickhouse': {
+    title: 'Product analytics without ClickHouse on Cloudflare',
+    description:
+      'How FlarePanel stores each project in a Durable Object instead of ClickHouse, what it costs at 1M and 10M events a month, and where the design has limits.',
+    keywords: [
+      'analytics without ClickHouse',
+      'Durable Objects analytics',
+      'Cloudflare analytics cost',
+      'self-hosted product analytics',
+    ],
+  },
   'track-ai-referral-traffic': {
     title: 'How to track traffic from ChatGPT, Perplexity and Claude',
     description:

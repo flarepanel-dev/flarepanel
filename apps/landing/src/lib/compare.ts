@@ -541,6 +541,69 @@ export const COMPARISONS: Comparison[] = [
       },
     ],
   },
+  {
+    slug: 'cloudflare-web-analytics',
+    name: 'Cloudflare Web Analytics',
+    summary:
+      "Cloudflare Web Analytics is Cloudflare's free, cookieless pageview counter with Core Web Vitals. FlarePanel also runs on Cloudflare and adds what Web Analytics does not do: custom events, UTM campaigns, funnels, retention, user profiles and session replay. Many sites run both.",
+    checked: '3 December 2026',
+    facts: {
+      price: {
+        value: 'Free',
+        note: 'No paid plan',
+        source: 'https://developers.cloudflare.com/web-analytics/about/',
+      },
+      free: {
+        value: true,
+        source: 'https://developers.cloudflare.com/web-analytics/about/',
+      },
+      cookies: {
+        value: 'None',
+        note: 'No cookies or localStorage, no fingerprinting',
+        source:
+          'https://blog.cloudflare.com/free-privacy-first-analytics-for-a-better-web/',
+      },
+      license: { value: false, note: 'Closed source' },
+      selfHost: { value: false, note: 'Cloudflare service only' },
+      hosting: {
+        value: "Cloudflare's network",
+        note: 'Last six months shown; after 7 days data is kept as a ~10% sample',
+        source: 'https://developers.cloudflare.com/web-analytics/limits/',
+      },
+      funnels: { value: false },
+      retention: { value: false },
+      replay: { value: false },
+      revenue: {
+        value: false,
+        note: 'No custom events yet',
+        source: 'https://developers.cloudflare.com/web-analytics/faq/',
+      },
+    },
+    chooseUs: [
+      'You need custom events such as sign-ups and purchases: Cloudflare Web Analytics does not support them yet.',
+      'You want UTM campaign reports: Web Analytics does not log query strings.',
+      'You want funnels, retention, user profiles, session replay and AI crawler tracking, on Cloudflare, open source and self-hostable.',
+    ],
+    chooseThem: [
+      'You only need pageviews, referrers and Core Web Vitals, and want it free.',
+      'Your site is proxied through Cloudflare and you want analytics with one switch, no script to add.',
+      'Keep it alongside FlarePanel: the two scripts do not conflict.',
+    ],
+    faq: [
+      {
+        q: 'Does Cloudflare Web Analytics track custom events?',
+        a: "No. Cloudflare's FAQ says custom events are not supported yet. It also does not log query strings, so UTM campaigns are not reported. FlarePanel, which also runs on Cloudflare, tracks custom events, UTM campaigns, funnels and retention.",
+      },
+      {
+        q: 'Can I use Cloudflare Web Analytics and FlarePanel together?',
+        a: 'Yes. A common setup keeps Cloudflare Web Analytics for Core Web Vitals and adds FlarePanel for events and campaigns. Pageview counts will differ a little, because each tool filters bots and counts visits its own way.',
+      },
+      {
+        q: 'How long does Cloudflare Web Analytics keep data?',
+        a: 'Cloudflare shows the previous six months. Data older than 7 days is kept as a sample of about 10%. FlarePanel keeps every event: recent events in Durable Objects and the full raw archive in R2.',
+      },
+    ],
+  },
 ];
 
 export const compareUrl = (slug: string) => `${site.url}/compare/${slug}`;
