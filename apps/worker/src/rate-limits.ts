@@ -25,6 +25,27 @@ export interface EdgeLimiters {
   MCP_LIMITER?: EdgeLimiter;
 }
 
+/**
+ * Cloudflare sets `cf-connecting-ip` to this one address on every Worker
+ * subrequest that crosses zones, so all customers' Workers (server SDKs,
+ * first-party proxies) would share a single bucket. For those, key by the
+ * zone that owns the Worker: Cloudflare writes `cf-worker` itself, and a
+ * caller outside Workers never arrives from this address.
+ * https://developers.cloudflare.com/fundamentals/reference/http-headers/#cf-connecting-ip-in-worker-subrequests
+ */
+export const WORKER_SUBREQUEST_IP = '2a06:98c0:3600::103';
+
+function limitKey(request: Request): string {
+  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  if (ip === WORKER_SUBREQUEST_IP) {
+    const zone = request.headers.get('cf-worker');
+    if (zone) {
+      return `worker:${zone}`;
+    }
+  }
+  return ip;
+}
+
 function limiterFor(
   request: Request,
   pathname: string,
@@ -56,8 +77,7 @@ export async function checkEdgeRateLimit(
   if (!limiter) {
     return null;
   }
-  const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  const { success } = await limiter.limit({ key: ip });
+  const { success } = await limiter.limit({ key: limitKey(request) });
   if (success) {
     return null;
   }

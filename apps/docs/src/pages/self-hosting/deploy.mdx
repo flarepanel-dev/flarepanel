@@ -202,7 +202,7 @@ Cost: one R2 write per chunk (the first million each month are free, then $4.50 
 
 ## Costs
 
-Idle projects cost nothing: no alarms run once their sessions have ended. Each tracking request is one Worker request and one Durable Object request; events are written in batches, so storage writes stay well below one row per event at steady traffic. Set per-Worker CPU limits and a billing alert in your Cloudflare account.
+For worked examples at 1 and 10 million events a month, see [What it costs on Cloudflare](/self-hosting/costs). Idle projects cost nothing: no alarms run once their sessions have ended. Each tracking request is one Worker request and one Durable Object request; events are written in batches, so storage writes stay well below one row per event at steady traffic. Set per-Worker CPU limits and a billing alert in your Cloudflare account.
 
 ## Email
 

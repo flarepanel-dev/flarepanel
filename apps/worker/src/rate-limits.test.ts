@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { checkEdgeRateLimit, type EdgeLimiter } from './rate-limits';
+import {
+  checkEdgeRateLimit,
+  type EdgeLimiter,
+  WORKER_SUBREQUEST_IP,
+} from './rate-limits';
 
 /** Allows `allowed` calls per key, then refuses; records the keys it saw. */
 function limiter(allowed: number) {
@@ -69,6 +73,50 @@ describe('checkEdgeRateLimit', () => {
       await checkEdgeRateLimit(post('/track/crawl'), '/track/crawl', env)
     ).toBeNull();
     expect(track.seen).toHaveLength(0);
+  });
+
+  it("keys Workers' cross-zone subrequests by the Worker's zone", async () => {
+    const track = limiter(1);
+    const env = { TRACK_LIMITER: track.binding };
+    const fromWorker = (zone?: string) =>
+      new Request('https://api.example.com/track', {
+        method: 'POST',
+        headers: {
+          'cf-connecting-ip': WORKER_SUBREQUEST_IP,
+          ...(zone ? { 'cf-worker': zone } : {}),
+        },
+      });
+
+    expect(
+      await checkEdgeRateLimit(fromWorker('a.com'), '/track', env)
+    ).toBeNull();
+    // Another customer's Worker has its own bucket.
+    expect(
+      await checkEdgeRateLimit(fromWorker('b.com'), '/track', env)
+    ).toBeNull();
+    expect(
+      (await checkEdgeRateLimit(fromWorker('a.com'), '/track', env))?.status
+    ).toBe(429);
+    // Without the header it falls back to the address.
+    await checkEdgeRateLimit(fromWorker(), '/track', env);
+    expect(track.seen).toEqual([
+      'worker:a.com',
+      'worker:b.com',
+      'worker:a.com',
+      WORKER_SUBREQUEST_IP,
+    ]);
+  });
+
+  it('ignores cf-worker on requests from ordinary addresses', async () => {
+    const track = limiter(5);
+    const env = { TRACK_LIMITER: track.binding };
+    const request = new Request('https://api.example.com/track', {
+      method: 'POST',
+      headers: { 'cf-connecting-ip': '203.0.113.7', 'cf-worker': 'x.com' },
+    });
+
+    await checkEdgeRateLimit(request, '/track', env);
+    expect(track.seen).toEqual(['203.0.113.7']);
   });
 
   it('lets through other paths, other methods and a missing binding', async () => {

@@ -57,6 +57,10 @@ export default defineConfig({
           text: 'Coming from OpenPanel',
           link: '/getting-started/openpanel',
         },
+        {
+          text: 'Coming from Cloudflare Web Analytics',
+          link: '/getting-started/cloudflare-web-analytics',
+        },
         { text: 'What works today', link: '/getting-started/status' },
       ],
     },
@@ -71,6 +75,7 @@ export default defineConfig({
         { text: 'SvelteKit', link: '/sdks/sveltekit' },
         { text: 'React Router and Remix', link: '/sdks/react-router' },
         { text: 'Server and backend', link: '/sdks/server' },
+        { text: 'Cloudflare Workers', link: '/sdks/cloudflare-workers' },
         { text: 'HTTP API', link: '/sdks/http-api' },
       ],
     },
@@ -80,6 +85,7 @@ export default defineConfig({
         { text: 'WordPress', link: '/integrations/wordpress' },
         { text: 'Framer', link: '/integrations/framer' },
         { text: 'Webflow', link: '/integrations/webflow' },
+        { text: 'Sites on Cloudflare', link: '/integrations/cloudflare' },
       ],
     },
     {
@@ -106,6 +112,7 @@ export default defineConfig({
       items: [
         { text: 'Overview', link: '/self-hosting' },
         { text: 'Deploy to Cloudflare', link: '/self-hosting/deploy' },
+        { text: 'What it costs on Cloudflare', link: '/self-hosting/costs' },
         { text: 'Deploy to your own server', link: '/self-hosting/server' },
         { text: 'Architecture', link: '/self-hosting/architecture' },
         { text: 'Operations and recovery', link: '/self-hosting/operations' },

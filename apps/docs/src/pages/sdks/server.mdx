@@ -30,4 +30,4 @@ await op.identify({ profileId: user.id, email: user.email });
 Keep the client secret on the server. Never ship it in browser or app code.
 :::
 
-The SDK uses `fetch`, so it runs on Node.js 18+, Bun, Deno and Cloudflare Workers. Server events have no browser: pass `profileId` (or a device id) so they are tied to the right person.
+The SDK uses `fetch`, so it runs on Node.js 18+, Bun, Deno and Cloudflare Workers (see [Cloudflare Workers](/sdks/cloudflare-workers) for `ctx.waitUntil` and secrets). Server events have no browser: pass `profileId` (or a device id) so they are tied to the right person.

@@ -1,0 +1,52 @@
+---
+# Ask AI and feedback need a server; this site is static.
+showAskAi: false
+showFeedback: false
+title: Coming from Cloudflare Web Analytics
+description: What FlarePanel adds to Cloudflare Web Analytics (custom events, UTM campaigns, funnels, retention, session replay) and how to run both side by side.
+---
+
+# Coming from Cloudflare Web Analytics
+
+[Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/) is free, sets no cookies and reports Core Web Vitals. For pageviews it is often all a site needs. FlarePanel is for the next question: what did people do, which campaign brought them, and did it work. It also runs on Cloudflare, and the two can run side by side.
+
+## What each one covers
+
+| | Cloudflare Web Analytics | FlarePanel |
+|---|---|---|
+| Pageviews, top pages, referrers, countries, devices | ✓ | ✓ |
+| No cookies | ✓ | ✓ |
+| Core Web Vitals and page-load timings | ✓ | — |
+| Custom events (sign-ups, purchases, clicks) | — | ✓ |
+| UTM campaigns | — | ✓ |
+| Funnels, retention, cohorts | — | ✓ |
+| User profiles and revenue | — | ✓ |
+| Session replay | — | ✓ |
+| AI referrals and AI crawler tracking | — | ✓ |
+| Open source, can run on your own Cloudflare account | — | ✓ |
+| Price | Free | From $1 a month hosted, or your own Cloudflare usage |
+
+The gaps on the left come from Cloudflare's own documentation: Web Analytics [does not support custom events](https://developers.cloudflare.com/web-analytics/faq/) and does not log query strings, so UTM parameters are not reported. Sites that are not proxied through Cloudflare are [limited to ten per account](https://developers.cloudflare.com/web-analytics/limits/) unless support raises it.
+
+## Run both
+
+The two scripts do not conflict. A common setup keeps Cloudflare Web Analytics for Core Web Vitals and adds FlarePanel for events and campaigns:
+
+1. Leave Web Analytics as it is, whether it was switched on in the Cloudflare dashboard or added as a beacon.
+2. Add FlarePanel with the [script tag](/sdks/script-tag), a [framework SDK](/integrations/cloudflare#frameworks), or [HTMLRewriter](/integrations/cloudflare#without-editing-html) if you cannot edit the HTML.
+3. Send the events that matter to you:
+
+```js
+window.op('track', 'signed_up', { plan: 'team' });
+```
+
+Pageview numbers will not match exactly between the two. Each tool decides differently what counts as a visit and filters bots in its own way, so compare trends rather than single numbers.
+
+## Your history
+
+Cloudflare Web Analytics history cannot be imported. FlarePanel starts counting from the day you add the script. It can import history from Umami, Mixpanel and Amplitude under a project's **Settings → Imports**.
+
+## Next
+
+- [Sites on Cloudflare](/integrations/cloudflare): every way to add FlarePanel to a site on Pages or Workers.
+- [What it costs on Cloudflare](/self-hosting/costs), if you want to run FlarePanel on your own account.
