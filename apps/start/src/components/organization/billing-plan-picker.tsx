@@ -1,5 +1,9 @@
 import type { IServiceOrganization } from '@flarepanel/core';
 import type { IPolarProduct } from '@flarepanel/payments';
+import {
+  FREE_PLAN_EVENTS_PER_MONTH,
+  freeAllowanceApplies,
+} from '@flarepanel/payments/subscription-state';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckIcon, Loader2Icon, LockIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -99,6 +103,7 @@ export default function BillingPlanPicker({
   // to Polar checkout). When changing an existing plan we keep the select→confirm
   // step so the user sees the current→new price comparison.
   const directCheckout = !currentProduct;
+  const onFree = freeAllowanceApplies(organization);
 
   const plans = products
     .filter((product) =>
@@ -333,6 +338,42 @@ export default function BillingPlanPicker({
         {productsQuery.isLoading && (
           <div className="center-center p-8 text-muted-foreground">
             <Loader2Icon className="size-5 animate-spin" />
+          </div>
+        )}
+        {!productsQuery.isLoading && (
+          // Free is not a Polar product and needs no checkout: it is where a
+          // workspace lands when its trial or paid plan ends. It is listed so
+          // the $0 option is visible next to the paid volumes.
+          <div className="row shrink-0 items-center gap-3 bg-def-100/60 p-4 py-3">
+            <span
+              className={cn(
+                'center-center size-4 shrink-0 rounded-full border',
+                onFree
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : 'border-muted-foreground/40 border-dashed'
+              )}
+            >
+              {onFree && <CheckIcon className="size-2.5" />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="row flex-wrap items-center gap-2">
+                <span className="font-semibold tabular-nums">
+                  {formatEventVolume(FREE_PLAN_EVENTS_PER_MONTH)}
+                </span>
+                <span className="text-muted-foreground">events a month</span>
+                <Badge variant="outline">Free</Badge>
+                {onFree && <Badge variant="secondary">Current plan</Badge>}
+              </span>
+              <span className="block text-muted-foreground text-xs">
+                {onFree
+                  ? 'Every feature, no card. Resets on the 1st of each month (UTC).'
+                  : 'No card, nothing to pick: the workspace moves here when the trial or a paid plan ends.'}
+              </span>
+            </span>
+            <span className="shrink-0 text-right">
+              <span className="font-semibold tabular-nums">$0</span>
+              <span className="text-muted-foreground"> / month</span>
+            </span>
           </div>
         )}
         {plans.map(({ product, limit, price, disabled }) => {

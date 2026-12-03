@@ -1,5 +1,6 @@
 import type { IServiceOrganization } from '@flarepanel/core';
 import {
+  FREE_PLAN_EVENTS_PER_MONTH,
   freePlanUsage,
   hasFreeAllowance,
 } from '@flarepanel/payments/subscription-state';
@@ -418,7 +419,7 @@ export default function Billing({ organization }: Props) {
               <p className="text-muted-foreground">
                 {trialUsedUp
                   ? 'New events are not being recorded. Everything collected so far is kept: choose a plan below and recording starts again straight away.'
-                  : `Your trial runs until ${organization.subscriptionEndsAt ? formatDate(organization.subscriptionEndsAt) : 'its end date'} or ${number.format(trialLimit)} events, whichever comes first. Choose a plan any time to keep everything running without a gap.`}
+                  : `Your trial runs until ${organization.subscriptionEndsAt ? formatDate(organization.subscriptionEndsAt) : 'its end date'} or ${number.format(trialLimit)} events, whichever comes first. After that the workspace moves to the Free plan (${number.format(FREE_PLAN_EVENTS_PER_MONTH)} events a month, $0, no card) unless you choose a paid plan below.`}
               </p>
             </>
           ) : free ? (
