@@ -31,6 +31,11 @@ import {
   zGetTopPagesInput,
   zGetUserJourneyInput,
 } from './overview.service';
+import {
+  keepsPublicSpike,
+  redactSeriesRows,
+  redactTopRows,
+} from './src/public-share-redact';
 
 /**
  * Share-aware access: with `shareId`, a public (optionally password-unlocked)
@@ -235,7 +240,16 @@ export const overviewRouter = createTRPCRouter({
       // overview.stats' series date format, so markers x-align with the
       // chart's data points (xScale matches by Date identity).
       const fmt = (iso: string) => format(new Date(iso), 'yyyy-MM-dd HH:mm:ss');
-      return clusters.map((cluster) => ({
+      // A public share must not name private or one-off referrers.
+      const visible = input.shareId
+        ? clusters
+            .map((cluster) => ({
+              ...cluster,
+              spikes: cluster.spikes.filter(keepsPublicSpike),
+            }))
+            .filter((cluster) => cluster.spikes.length > 0)
+        : clusters;
+      return visible.map((cluster) => ({
         anchorDate: fmt(cluster.anchorDate),
         spikes: cluster.spikes.map((spike) => ({
           ...spike,
@@ -298,7 +312,7 @@ export const overviewRouter = createTRPCRouter({
         ctx
       )(ctx.services.overview.getTopGeneric);
 
-      return current;
+      return input.shareId ? redactTopRows(input.column, current) : current;
     }),
 
   topGenericSeries: overviewProcedure
@@ -321,7 +335,9 @@ export const overviewRouter = createTRPCRouter({
         ctx
       )(ctx.services.overview.getTopGenericSeries);
 
-      return current;
+      return input.shareId
+        ? { ...current, items: redactSeriesRows(input.column, current.items) }
+        : current;
     }),
 
   userJourney: overviewProcedure

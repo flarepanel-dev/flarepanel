@@ -170,9 +170,8 @@ export default function Post() {
         <strong>Self-hosted</strong> puts everything in your own Cloudflare
         account, so your events never leave it and you pay Cloudflare directly
         for what you use. It has no event limits and no billing pages. You need
-        a Cloudflare account on the Workers Paid plan, because the API bundle is
-        about 4.6 MB compressed, above the free plan’s 3 MB limit, plus a domain
-        on Cloudflare DNS. Follow{' '}
+        a Cloudflare account on the Workers Paid plan, which is what self-hosting
+        is tested on, plus a domain on Cloudflare DNS. Follow{' '}
         <A href="https://docs.flarepanel.dev/self-hosting/deploy">
           Deploy to Cloudflare
         </A>

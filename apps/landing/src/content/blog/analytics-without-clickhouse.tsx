@@ -21,7 +21,7 @@ export const meta: PostMeta = {
     },
     {
       q: 'Does FlarePanel run on the Workers Free plan?',
-      a: 'No. The API bundle is about 4.6 MB compressed, above the Free plan’s 3 MB limit, so self-hosting needs Workers Paid.',
+      a: 'Not yet. Self-hosting is tested on Workers Paid. The Free plan allows 10 ms of CPU time per request and per scheduled job, and we are testing whether FlarePanel fits inside that.',
     },
   ],
 };
@@ -156,8 +156,9 @@ Total                      ~$5.15        ~$7`}</Pre>
           ranges on very busy projects show what was read.
         </li>
         <li>
-          <strong>No Workers Free plan.</strong> The API bundle is about 4.6 MB
-          compressed, above the Free plan’s 3 MB limit.
+          <strong>Workers Paid for now.</strong> The Free plan allows 10 ms of
+          CPU time per request and per scheduled job; a Free-plan setup is
+          being tested.
         </li>
         <li>
           <strong>Ad-hoc SQL over everything</strong> is not what this layout is

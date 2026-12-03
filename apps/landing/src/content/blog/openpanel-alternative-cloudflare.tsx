@@ -16,7 +16,7 @@ export const meta: PostMeta = {
     },
     {
       q: 'Which Cloudflare plan do I need to self-host FlarePanel?',
-      a: 'The Workers Paid plan: the API bundle is larger than the free plan allows. You also need a domain on Cloudflare DNS for the API and dashboard.',
+      a: 'The Workers Paid plan, which is what self-hosting is tested on. You also need a domain on Cloudflare DNS for the API and dashboard.',
     },
     {
       q: 'Do I have to self-host?',

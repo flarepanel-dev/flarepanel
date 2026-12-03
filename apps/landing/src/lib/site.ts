@@ -21,6 +21,12 @@ export const site = {
     counter:
       'https://dashboard.flarepanel.dev/widget/counter?shareId=2rD9XN&theme=dark',
   },
+  /**
+   * Read-only public overview of this site's own project (dashboard → Website →
+   * Public). Referrers and campaigns from private or one-off sources are
+   * folded into "Other" on shared views.
+   */
+  demo: 'https://dashboard.flarepanel.dev/share/overview/IZWMRR',
   description:
     'Open-source web and product analytics that runs entirely on Cloudflare. Realtime dashboards, session replay, funnels and an AI analyst, with no servers to run.',
 } as const;
@@ -28,6 +34,7 @@ export const site = {
 export const nav = [
   { label: 'Product', href: '/#product' },
   { label: 'How it works', href: '/#how-it-works' },
+  { label: 'Live demo', href: '/#live' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'Docs', href: site.docs },
   { label: 'Blog', href: '/blog' },

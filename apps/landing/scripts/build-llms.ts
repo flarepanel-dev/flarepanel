@@ -88,6 +88,11 @@ const lines = [
     site.signUp,
     'create a project and get a client ID'
   ),
+  entry(
+    'Live demo',
+    site.demo,
+    "read-only dashboard of flarepanel.dev's own real analytics, no sign-up"
+  ),
   entry('Script tag', `${site.url}/op1.js`, 'the hosted browser tracker'),
   '',
   ...docSections,

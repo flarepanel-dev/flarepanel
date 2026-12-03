@@ -528,7 +528,7 @@ export const COMPARISONS: Comparison[] = [
     chooseThem: [
       'You only need pageviews, referrers and UTM sources, and want the smallest possible setup.',
       'You want an MIT licence rather than AGPL.',
-      'You are on the Workers Free plan: the FlarePanel API needs Workers Paid.',
+      'You are on the Workers Free plan: FlarePanel self-hosting is tested on Workers Paid today.',
     ],
     faq: [
       {

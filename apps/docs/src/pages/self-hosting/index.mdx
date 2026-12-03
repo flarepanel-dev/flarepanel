@@ -54,7 +54,7 @@ Limits exist so that nobody's bill grows by surprise: on Cloudflare every reques
 
 ## What you need
 
-- A Cloudflare account on the **Workers Paid** plan. The API bundle is about 4.6 MB compressed, above the free plan's 3 MB limit.
+- A Cloudflare account on the **Workers Paid** plan. That is what self-hosting is tested on; the Free plan's 10 ms CPU limit per request and per scheduled job is not yet confirmed to be enough.
 - A domain on Cloudflare DNS for the API and dashboard, for example `api.example.com` and `analytics.example.com`.
 - [Bun](https://bun.sh) and the repository.
 

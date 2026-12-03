@@ -200,8 +200,9 @@ alarm: close idle sessions (session_end), checkpoint,
           steady traffic.
         </li>
         <li>
-          <strong>Workers Paid is required.</strong> The API bundle is about 4.6
-          MB compressed, above the free plan’s 3 MB limit.
+          <strong>Workers Paid for now.</strong> The Free plan allows 10 ms of CPU
+          time per request and per scheduled job; a Free-plan setup is being
+          tested.
         </li>
       </ul>
       <p>The design has trade-offs we would rather state plainly:</p>

@@ -65,8 +65,20 @@ export function LiveProof() {
             <p className="max-w-[60ch] text-[16px] text-muted leading-[1.6]">
               flarepanel.dev is tracked with FlarePanel. These are the public
               widgets of our own project, and your visit is already in them. Put
-              the same widgets on your site with one iframe.
+              the same widgets on your site with one iframe, or open the full
+              read-only dashboard: the same screens our customers use.
             </p>
+            <a
+              className="group mt-5 inline-flex h-11 items-center gap-2 rounded-[9px] bg-paper px-[18px] font-medium text-[15px] text-ink transition-colors hover:bg-paper-hover"
+              href={site.demo}
+              rel="noopener"
+            >
+              Open our live dashboard
+              <ArrowUpRight
+                aria-hidden
+                className="size-4 transition-transform duration-200 group-hover:translate-x-px group-hover:-translate-y-px"
+              />
+            </a>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
               <iframe
                 className="border-0"
