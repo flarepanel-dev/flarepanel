@@ -16,7 +16,7 @@ export const ORGANIZATION_OWNER_ROLE = 'owner';
 
 /**
  * The organization is on an active paid subscription, not a trial: a branch seeded weeks ago
- * must not wake up as `trial_expired`. The period is rolled forward on every reseed.
+ * must not wake up on the Free plan. The period is rolled forward on every reseed.
  */
 export const SUBSCRIPTION_YEARS = 10;
 export const SUBSCRIPTION_EVENTS_LIMIT = 1_000_000_000;

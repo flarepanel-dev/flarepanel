@@ -7,6 +7,7 @@ import { Nav } from '@/components/nav';
 import { PlanPicker } from '@/components/pricing/plan-picker';
 import { Container, TextLink } from '@/components/ui';
 import {
+  FREE_EVENTS_PER_MONTH,
   formatEvents,
   formatPrice,
   PLANS,
@@ -19,7 +20,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Pricing: FlarePanel',
   description:
-    'Pay for events, nothing else. From $1 a month for 5,000 events, every feature in every plan, and a 30-day free trial.',
+    'Pay for events, nothing else. A free plan with 3,000 events a month, paid plans from $1 a month for 5,000 events, every feature in every plan, and a 30-day free trial.',
   alternates: { canonical: '/pricing' },
 };
 
@@ -49,15 +50,15 @@ const QUESTIONS = [
   },
   {
     q: 'Is there a free plan?',
-    a: `No, there is a ${TRIAL_DAYS}-day free trial instead, with every feature and up to ${formatEvents(TRIAL_EVENTS)} events. No credit card needed, one trial per person. After that, plans start at $1 a month.`,
+    a: `Yes. The Free plan includes ${FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events a month with every feature, and no credit card. Every account starts with a ${TRIAL_DAYS}-day free trial of up to ${formatEvents(TRIAL_EVENTS)} events; after it, a workspace without a paid plan moves to the Free plan. If a month goes over ${FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events, new events are not recorded until the 1st of the next month (UTC). Paid plans start at $1 a month.`,
   },
   {
     q: 'What happens if I go over my plan?',
-    a: 'On a paid plan nothing is lost and nothing extra is charged. We keep collecting every event, and pause the charts until you move to a bigger plan or your next billing period starts. Then everything, including the events from those days, shows up again. The free trial is different: it stops recording new events once it reaches its limit, until you choose a plan.',
+    a: 'On a paid plan nothing is lost and nothing extra is charged. We keep collecting every event, and pause the charts until you move to a bigger plan or your next billing period starts. Then everything, including the events from those days, shows up again. The free trial and the Free plan are different: they stop recording new events at their limit, the trial until you choose a plan and the Free plan until the 1st of the next month.',
   },
   {
     q: 'Can I change or cancel my plan?',
-    a: 'Any time, from Billing in your workspace. Upgrades apply straight away; cancelling keeps your plan until the end of the period you paid for.',
+    a: 'Any time, from Billing in your workspace. Upgrades apply straight away; cancelling keeps your plan until the end of the period you paid for, and then the workspace moves to the Free plan.',
   },
   {
     q: 'Who handles payment, and can I get a refund?',
@@ -111,11 +112,31 @@ export default function PricingPage() {
             <div className="mt-12 sm:mt-16">
               <PlanPicker />
             </div>
+            <div className="mt-4 flex flex-col gap-4 rounded-2xl border border-rule bg-panel p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+              <div>
+                <div className="flex items-baseline gap-3">
+                  <h2 className="font-semibold text-[20px]">Free plan</h2>
+                  <span className="tabular text-[20px] text-muted">$0</span>
+                </div>
+                <p className="mt-2 max-w-[60ch] text-[15px] text-soft leading-[1.6]">
+                  {FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events a
+                  month, every feature, no card. Over that, new events wait for
+                  the 1st of the next month, or for an upgrade.
+                </p>
+              </div>
+              <a
+                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-rule px-5 font-medium text-[15px] transition-colors hover:bg-raised"
+                href={site.signUp}
+              >
+                Start free
+                <ArrowRight aria-hidden className="size-4" />
+              </a>
+            </div>
             <p className="mt-5 text-[13.5px] text-faint leading-[1.6]">
-              Every account starts with a 30-day free trial, no card needed.
-              Payments are processed by Polar as merchant of record, and your
-              first payment can be{' '}
-              <Link href="/refunds">refunded within 14 days</Link>.
+              Every account starts with a 30-day free trial, no card needed, and
+              moves to the Free plan if you do not choose a plan. Payments are
+              processed by Polar as merchant of record, and your first payment
+              can be <Link href="/refunds">refunded within 14 days</Link>.
             </p>
           </Container>
         </section>

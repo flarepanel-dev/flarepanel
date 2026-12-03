@@ -163,9 +163,11 @@ export const templates = {
   },
   'usage-limit-exceeded': {
     subject: (data: z.infer<typeof zUsageLimitExceeded>) =>
-      data.isTrial
-        ? 'Your free trial has used all its events'
-        : "You've hit this month's event limit (your data is safe)",
+      data.isFreePlan
+        ? "You've used this month's Free plan events"
+        : data.isTrial
+          ? 'Your free trial has used all its events'
+          : "You've hit this month's event limit (your data is safe)",
     Component: UsageLimitExceeded,
     schema: zUsageLimitExceeded,
     category: 'product_alerts' as const,

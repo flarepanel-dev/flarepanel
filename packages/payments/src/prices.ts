@@ -39,10 +39,11 @@ export const PRICING: IPrice[] = [
 ];
 
 /**
- * Polar products of a free plan, whose organizations see the "free plan"
- * prompt. FlarePanel has no free plan (a 30-day trial instead); OpenPanel's
- * product ids were removed. Comma-separated ids in POLAR_FREE_PRODUCT_IDS
- * add some back if a free plan ever exists.
+ * Legacy free Polar products, whose organizations see the "legacy plan"
+ * prompt. FlarePanel's Free plan is no Polar product: it is the state after
+ * the trial (FREE_PLAN_EVENTS_PER_MONTH in subscription-state). OpenPanel's
+ * product ids were removed; comma-separated ids in POLAR_FREE_PRODUCT_IDS
+ * add some back.
  */
 export const FREE_PRODUCT_IDS: string[] = (
   (typeof process !== 'undefined' && process.env?.POLAR_FREE_PRODUCT_IDS) ||

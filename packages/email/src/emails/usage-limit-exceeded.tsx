@@ -12,6 +12,8 @@ export const zUsageLimitExceeded = z.object({
   eventsLimit: z.number(),
   /** A free trial stops collecting at its limit; a paid plan does not. */
   isTrial: z.boolean().optional(),
+  /** The Free plan stops collecting at its monthly limit until the 1st (UTC). */
+  isFreePlan: z.boolean().optional(),
 });
 
 const formatNumber = (count: number) =>
@@ -25,8 +27,34 @@ export function UsageLimitExceeded({
   billingUrl = 'https://dashboard.flarepanel.dev',
   eventsLimit,
   isTrial,
+  isFreePlan,
   unsubscribeUrl,
 }: Props & { unsubscribeUrl?: string }) {
+  if (isFreePlan) {
+    return (
+      <Layout unsubscribeUrl={unsubscribeUrl}>
+        <Text>Hi{firstName ? ` ${firstName}` : ''},</Text>
+        <Text>
+          {organizationName} has used all {formatNumber(eventsLimit)} events of
+          this month's Free plan.
+        </Text>
+        <Text>
+          We have paused recording new events until the 1st of next month (UTC).
+          Everything collected so far is kept, and upgrading starts recording
+          again straight away.
+        </Text>
+        <Text>
+          <Button href={withUtm(billingUrl, 'usage-limit-exceeded')}>
+            Upgrade to keep collecting
+          </Button>
+        </Text>
+        <Text>
+          Not sure which plan fits? Reply to this email and we'll help.
+        </Text>
+        <Text>The FlarePanel team</Text>
+      </Layout>
+    );
+  }
   if (isTrial) {
     return (
       <Layout unsubscribeUrl={unsubscribeUrl}>

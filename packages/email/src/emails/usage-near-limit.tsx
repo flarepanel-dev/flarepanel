@@ -12,6 +12,8 @@ export const zUsageNearLimit = z.object({
   eventsLimit: z.number(),
   /** A free trial stops collecting at its limit; a paid plan does not. */
   isTrial: z.boolean().optional(),
+  /** The Free plan stops collecting at its monthly limit until the 1st (UTC). */
+  isFreePlan: z.boolean().optional(),
 });
 
 const formatNumber = (count: number) =>
@@ -26,6 +28,7 @@ export function UsageNearLimit({
   eventsCount,
   eventsLimit,
   isTrial,
+  isFreePlan,
   unsubscribeUrl,
 }: Props & { unsubscribeUrl?: string }) {
   const percent = Math.round((eventsCount / eventsLimit) * 100);
@@ -38,9 +41,11 @@ export function UsageNearLimit({
         {percent}%).
       </Text>
       <Text>
-        {isTrial
-          ? 'This is your free trial, so when it reaches the limit we stop recording new events until you choose a plan. Everything recorded so far stays.'
-          : 'Nothing breaks if you go over. We keep recording every event and never charge extra. The only change: your charts pause until you move up a plan or your next billing period starts, and then everything recorded in between shows up.'}
+        {isFreePlan
+          ? 'This is the Free plan, so when it reaches the limit we pause recording new events until the 1st of next month (UTC). Everything recorded so far stays, and upgrading keeps collection going.'
+          : isTrial
+            ? 'This is your free trial, so when it reaches the limit we stop recording new events until you choose a plan. Everything recorded so far stays.'
+            : 'Nothing breaks if you go over. We keep recording every event and never charge extra. The only change: your charts pause until you move up a plan or your next billing period starts, and then everything recorded in between shows up.'}
       </Text>
       <Text>
         <Button href={withUtm(billingUrl, 'usage-near-limit')}>

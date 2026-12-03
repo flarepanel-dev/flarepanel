@@ -198,7 +198,7 @@ describe('bring your own AI key', () => {
     process.env.SELF_HOSTED = selfHostedEnv;
   });
 
-  it('an own key lifts the daily and monthly caps but not an unpaid block', () => {
+  it('an own key lifts the daily and monthly caps but not a paused block', () => {
     const paying = {
       subscriptionStatus: 'active',
       subscriptionEndsAt: null,
@@ -216,10 +216,10 @@ describe('bring your own AI key', () => {
       tier: 'unlimited',
       budgetMicros: null,
     });
-    const canceled = {
+    const paused = {
       ...(paying as object),
-      subscriptionStatus: 'canceled',
+      subscriptionStatus: 'paused',
     } as never;
-    expect(chatLimitsFor(canceled, false, true).tier).toBe('blocked');
+    expect(chatLimitsFor(paused, false, true).tier).toBe('blocked');
   });
 });

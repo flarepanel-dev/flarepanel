@@ -1,5 +1,12 @@
 import type { IServiceOrganization } from '@flarepanel/core';
-import { getSubscriptionStateMeta } from '@flarepanel/payments/subscription-state-meta';
+import {
+  freePlanUsage,
+  hasFreeAllowance,
+} from '@flarepanel/payments/subscription-state';
+import {
+  formatUtcDay,
+  getSubscriptionStateMeta,
+} from '@flarepanel/payments/subscription-state-meta';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { differenceInDays } from 'date-fns';
 import { CheckIcon } from 'lucide-react';
@@ -180,7 +187,10 @@ export default function Billing({ organization }: Props) {
   // Active subscribers manage an existing plan: current-plan card beside the
   // FAQ, then the usage breakdown across the full width so both charts fit.
   // Plan changes go through the modal.
-  if (currentProduct && currentPrice) {
+  // An ended plan is on the Free plan: show that and the way back, not the
+  // ended plan's period and usage.
+  const onFreeAllowance = hasFreeAllowance(organization.subscriptionState);
+  if (currentProduct && currentPrice && !onFreeAllowance) {
     const eventsLimit = Number(currentProduct.metadata.eventsLimit);
     const eventsLeft = Math.max(
       0,
@@ -365,7 +375,7 @@ export default function Billing({ organization }: Props) {
     );
   }
 
-  // Trial / expired / canceled / unpaid: there's no plan to manage yet, so the
+  // Trial / Free / expired / canceled / unpaid: there's no plan to manage yet, so the
   // plan picker is the focus. A slim status strip replaces the old tall card
   // (which showed a meaningless "0 / 0" bar during trials).
   const daysLeft = organization.subscriptionEndsAt
@@ -376,6 +386,9 @@ export default function Billing({ organization }: Props) {
   // A workspace created after the email's one trial has no allowance.
   const hasTrial = organization.isTrial && trialLimit > 0;
   const trialUsedUp = hasTrial && trialUsed >= trialLimit;
+  const free = onFreeAllowance ? freePlanUsage(organization) : null;
+  const planEnded =
+    onFreeAllowance && organization.subscriptionState !== 'free';
 
   return (
     <div className="col gap-8">
@@ -407,6 +420,32 @@ export default function Billing({ organization }: Props) {
                   ? 'New events are not being recorded. Everything collected so far is kept: choose a plan below and recording starts again straight away.'
                   : `Your trial runs until ${organization.subscriptionEndsAt ? formatDate(organization.subscriptionEndsAt) : 'its end date'} or ${number.format(trialLimit)} events, whichever comes first. Choose a plan any time to keep everything running without a gap.`}
               </p>
+            </>
+          ) : free ? (
+            <>
+              <div className="row flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <div className="row items-center gap-2">
+                  <Badge variant={free.paused ? 'warning' : 'secondary'}>
+                    Free plan
+                  </Badge>
+                  <span className="font-semibold">
+                    {free.paused
+                      ? `Collection paused until ${formatUtcDay(free.resetsAt)}`
+                      : `Resets ${formatUtcDay(free.resetsAt)}`}
+                  </span>
+                </div>
+                <span className="text-muted-foreground tabular-nums">
+                  {number.format(free.used)} of {number.format(free.limit)}{' '}
+                  events this month
+                </span>
+              </div>
+              <Progress size="sm" value={usedPercent(free.used, free.limit)} />
+              <p className="text-muted-foreground">
+                {free.paused
+                  ? `This month's ${number.format(free.limit)} events are used, so new events are not recorded until ${formatUtcDay(free.resetsAt)}. Everything collected so far stays. Upgrade to keep collecting.`
+                  : `The Free plan includes ${number.format(free.limit)} events a month with every feature. Upgrade any time for more events.`}
+              </p>
+              {planEnded && renderStatus()}
             </>
           ) : (
             <>

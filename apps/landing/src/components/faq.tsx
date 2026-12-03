@@ -52,7 +52,7 @@ const QUESTIONS: Array<{ q: string; a: ReactNode; text?: string }> = [
   },
   {
     q: 'What will it cost?',
-    a: 'Hosted plans are priced by events a month, from $1 for 5,000 events, with a 30-day free trial and every feature in every plan. See the pricing page. Self-hosting is free and open source: you pay Cloudflare directly for what you use (Workers Paid plan), or for your own server.',
+    a: 'Hosted FlarePanel has a Free plan with 3,000 events a month, every feature and no card. Paid plans are priced by events a month, from $1 for 5,000 events, with a 30-day free trial and every feature in every plan. See the pricing page. Self-hosting is free and open source: you pay Cloudflare directly for what you use (Workers Paid plan), or for your own server.',
   },
   {
     q: 'Is FlarePanel made by Cloudflare?',

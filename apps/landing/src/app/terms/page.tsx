@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COMPANY, ContactLink, LegalPage, MERCHANT } from '@/components/legal';
 import { LEGAL_DRAFT } from '@/lib/legal';
-import { formatEvents, TRIAL_DAYS, TRIAL_EVENTS } from '@/lib/pricing';
+import {
+  FREE_EVENTS_PER_MONTH,
+  formatEvents,
+  TRIAL_DAYS,
+  TRIAL_EVENTS,
+} from '@/lib/pricing';
 import { site } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -78,9 +83,17 @@ export default function TermsPage() {
           <strong>Trial.</strong> Your first workspace starts with a{' '}
           {TRIAL_DAYS}-day free trial of up to {formatEvents(TRIAL_EVENTS)}{' '}
           events, with no card needed. There is one trial per person and email
-          address: further workspaces start on a plan, and sign-ups with
+          address: further workspaces start on the Free plan, and sign-ups with
           temporary inboxes are not accepted. A trial stops recording new events
-          once it reaches its limit, and 7 days after it ends without a plan.
+          once it reaches its limit. When it ends without a paid plan, the
+          workspace moves to the Free plan.
+        </li>
+        <li>
+          <strong>Free plan.</strong> A workspace without a paid plan may record
+          up to {formatEvents(FREE_EVENTS_PER_MONTH)} events per calendar month
+          (UTC), with no card needed. Once it reaches that, new events are not
+          recorded until the 1st of the next month. We may change the Free plan
+          with at least 30 days' notice.
         </li>
         <li>
           <strong>Plans.</strong> After that you choose a plan by monthly event
@@ -98,8 +111,8 @@ export default function TermsPage() {
           <strong>Renewal and cancelling.</strong> Plans renew automatically
           each month or year until you cancel, which you can do at any time from
           Billing in your workspace. Upgrades apply at once; when you cancel,
-          your plan runs to the end of the period you paid for. New events stop
-          being recorded 7 days after a plan ends.
+          your plan runs to the end of the period you paid for. When a plan
+          ends, the workspace moves to the Free plan.
         </li>
         <li>
           <strong>Refunds.</strong> You can get a full refund of your first

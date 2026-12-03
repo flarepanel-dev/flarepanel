@@ -276,6 +276,9 @@ export interface WindDownResult {
   failed: number;
 }
 
+/** The pre-Free-plan state that started the sequence; no longer produced. */
+const RETIRED_WIND_DOWN_STATE = 'trial_expired';
+
 export async function runWindDownCron(
   deps: WindDownDeps
 ): Promise<WindDownResult | null> {
@@ -285,30 +288,12 @@ export async function runWindDownCron(
 
   const now = new Date();
 
-  // `subscriptionState` is computed and can't appear in a `where`, so prefilter
-  // on the raw columns and refine below. The second arm of the OR catches orgs
-  // already in the sequence, including any that have since subscribed and need
-  // clearing. Note there is deliberately no filter on event volume: an org that
-  // never sent anything and one still sending millions are both in scope, they
-  // just get different copy and different priority.
+  // Since the Free plan, an ended trial stays on Free and keeps its data, so
+  // no workspace enters this sequence any more: only workspaces already in it
+  // are loaded, and each is released below because none is still in the
+  // retired state. The sequence code stays for those until they are cleared.
   const candidates = await deps.db.organization.findMany({
-    where: {
-      OR: [
-        { windDownStartedAt: { not: null } },
-        {
-          AND: [
-            {
-              OR: [
-                { subscriptionStatus: null },
-                { subscriptionStatus: 'trialing' },
-              ],
-            },
-            { subscriptionEndsAt: { lt: now } },
-            { subscriptionId: null },
-          ],
-        },
-      ],
-    },
+    where: { windDownStartedAt: { not: null } },
     include: {
       ...ORGANIZATION_ADMINS_INCLUDE,
       projects: { select: { id: true, name: true } },
@@ -316,16 +301,15 @@ export async function runWindDownCron(
   });
 
   const expired = candidates.filter(
-    (org) => org.subscriptionState === 'trial_expired'
+    (org) => org.subscriptionState === RETIRED_WIND_DOWN_STATE
   );
 
-  // Recovered: subscribed (or otherwise left trial_expired) while in the
-  // sequence. The Polar webhook clears these on the spot; this is the
-  // belt-and-braces pass for a webhook we never received.
+  // Recovered: on the Free plan or subscribed while in the sequence. The
+  // Polar webhook clears subscribers on the spot; this pass releases the rest.
   const recovered = candidates.filter(
     (org) =>
       org.windDownStartedAt !== null &&
-      org.subscriptionState !== 'trial_expired'
+      org.subscriptionState !== RETIRED_WIND_DOWN_STATE
   );
 
   if (recovered.length > 0) {

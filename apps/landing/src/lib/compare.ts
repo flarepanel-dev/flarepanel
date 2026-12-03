@@ -48,8 +48,8 @@ export const FLAREPANEL: Record<RowKey, Fact> = {
     note: '5,000 events; every feature on every plan',
   },
   free: {
-    value: false,
-    note: '30-day trial with 100K events, no card',
+    value: true,
+    note: '3,000 events a month, every feature',
   },
   cookies: { value: 'None', note: 'No cookies or persistent visitor ids' },
   license: { value: 'AGPL-3.0', note: 'SDKs MIT' },

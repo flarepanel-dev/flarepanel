@@ -1,6 +1,11 @@
 // Nothing here throws for a caller error: each transport owns its own status
 // codes and bodies, so the pipeline returns a `TrackOutcome` instead.
 
+import {
+  FREE_PLAN_EVENTS_PER_MONTH,
+  freeAllowanceApplies,
+  startOfUtcMonth,
+} from '@flarepanel/payments/subscription-state';
 import { generateId } from '@flarepanel/shared';
 import { parseUserAgent } from '@flarepanel/shared/server';
 import { assocPath, pathOr, pick } from 'ramda';
@@ -663,9 +668,9 @@ export async function ingestTrack(
 /**
  * Two things worth knowing about the shape of this:
  *
- * It gates on `windDownStep`, not on `subscriptionState`. Every expired trial
- * is already in `trial_expired`, so gating on the state would block thousands
- * of orgs at once, skipping the four warning emails entirely.
+ * It gates on `windDownStep`, not on `subscriptionState`. An expired trial is
+ * on the Free plan, which keeps collecting up to its monthly allowance, so
+ * gating on the state would block workspaces that are allowed to collect.
  *
  * It answers 202, not 402 or 403 (the caller does; this returns the verdict).
  * The SDKs treat only 401 and 2xx as terminal, so a "correct" status code
@@ -674,60 +679,73 @@ export async function ingestTrack(
 const WIND_DOWN_BLOCKED_STEPS = new Set(['blocked', 'final_warning']);
 
 /**
- * A free trial stops collecting when it has used its event allowance: unlike
- * a paid plan, which keeps collecting over its limit (only the charts pause),
- * a trial has no one paying for the extra storage and requests. The exact
+ * A free trial, and the Free plan within a month, stop collecting when they
+ * have used their event allowance: unlike a paid plan, which keeps collecting
+ * over its limit (only the charts pause), nobody pays for the extra storage
+ * and requests. The Free plan covers an ended trial (also with a null status)
+ * and an ended paid plan alike (`freeAllowanceApplies`). The trial's exact
  * stop is the project's event store (`getTrialCap`); this flag, refreshed
  * with the usage counters, turns later requests away before they reach it.
  */
-export function isTrialOverLimit(organization: {
-  subscriptionStatus: string | null;
-  subscriptionProductId: string | null;
-  subscriptionPeriodEventsCount: number;
-  subscriptionPeriodEventsLimit: number;
-  subscriptionPeriodEventsCountExceededAt: Date | string | null;
-}): boolean {
+export function isTrialOverLimit(
+  organization: {
+    subscriptionStatus: string | null;
+    subscriptionProductId: string | null;
+    subscriptionEndsAt?: Date | string | null;
+    subscriptionCanceledAt?: Date | string | null;
+    subscriptionPauseAtPeriodEnd?: boolean | null;
+    subscriptionPeriodEventsCount: number;
+    subscriptionPeriodEventsLimit: number;
+    subscriptionPeriodEventsCountExceededAt: Date | string | null;
+  },
+  now: Date = new Date()
+): boolean {
+  if (organization.subscriptionPeriodEventsCountExceededAt === null) {
+    return false;
+  }
+  if (
+    organization.subscriptionEndsAt !== undefined &&
+    freeAllowanceApplies(
+      {
+        subscriptionStatus: organization.subscriptionStatus,
+        subscriptionProductId: organization.subscriptionProductId,
+        subscriptionEndsAt: organization.subscriptionEndsAt,
+        subscriptionCanceledAt: organization.subscriptionCanceledAt,
+        subscriptionPauseAtPeriodEnd: organization.subscriptionPauseAtPeriodEnd,
+      },
+      now
+    )
+  ) {
+    return isFreePlanOverLimit(organization, now);
+  }
   return (
     organization.subscriptionStatus === 'trialing' &&
     !organization.subscriptionProductId &&
-    organization.subscriptionPeriodEventsCountExceededAt !== null &&
     organization.subscriptionPeriodEventsCount >=
       organization.subscriptionPeriodEventsLimit
   );
 }
 
-const LAPSED_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
-const ENDED_STATUSES = new Set(['canceled', 'unpaid', 'incomplete_expired']);
-
 /**
- * A paid plan that ended more than 7 days ago stops collecting, like an
- * expired trial: otherwise one month's payment would buy free collection
- * forever. A pause is different (it resumes by itself) and keeps collecting.
+ * The Free plan stops collecting once a UTC calendar month has used its
+ * allowance, and starts again on the 1st. A blocked workspace sends no events,
+ * so nothing refreshes its counters at the turn of the month: a flag set in an
+ * earlier month therefore no longer blocks, which is what resumes collection.
  */
-export function isSubscriptionLapsed(
+function isFreePlanOverLimit(
   organization: {
-    subscriptionStatus: string | null;
-    subscriptionEndsAt: Date | string | null;
-    subscriptionCanceledAt: Date | string | null;
+    subscriptionPeriodEventsCount: number;
+    subscriptionPeriodEventsCountExceededAt: Date | string | null;
   },
-  now: number = Date.now()
+  now: Date
 ): boolean {
-  const time = (value: Date | string | null) =>
-    value ? new Date(value).getTime() : null;
-  const endsAt = time(organization.subscriptionEndsAt);
-  let endedAt: number | null = null;
-  if (ENDED_STATUSES.has(organization.subscriptionStatus ?? '')) {
-    // Ended early (revoked or refunded): the period end is still in the
-    // future, so the cancellation time is when it really ended.
-    endedAt =
-      endsAt !== null && endsAt <= now
-        ? endsAt
-        : (time(organization.subscriptionCanceledAt) ?? endsAt);
-  } else if (organization.subscriptionStatus === 'active') {
-    // A missed webhook: the paid period is long over.
-    endedAt = endsAt;
+  const exceededAt = organization.subscriptionPeriodEventsCountExceededAt;
+  if (exceededAt === null || new Date(exceededAt) < startOfUtcMonth(now)) {
+    return false;
   }
-  return endedAt !== null && now - endedAt > LAPSED_GRACE_MS;
+  return (
+    organization.subscriptionPeriodEventsCount >= FREE_PLAN_EVENTS_PER_MONTH
+  );
 }
 
 export async function isIngestionWoundDown(
@@ -759,9 +777,10 @@ export async function isIngestionWoundDown(
       organization.windDownStep &&
         WIND_DOWN_BLOCKED_STEPS.has(organization.windDownStep)
     );
+    // An ended paid plan is not blocked as such: it is on the Free plan and
+    // stops only at the monthly allowance, like an ended trial.
     const trialOverLimit = isTrialOverLimit(organization);
-    const lapsed = isSubscriptionLapsed(organization);
-    if (!(woundDown || trialOverLimit || lapsed)) {
+    if (!(woundDown || trialOverLimit)) {
       return false;
     }
 
@@ -771,13 +790,10 @@ export async function isIngestionWoundDown(
         projectId,
         windDownStep: organization.windDownStep,
         trialOverLimit,
-        lapsed,
       },
       trialOverLimit
-        ? 'Ingestion blocked: trial over its event allowance'
-        : lapsed
-          ? 'Ingestion blocked: plan ended more than 7 days ago'
-          : 'Ingestion blocked by wind-down'
+        ? 'Ingestion blocked: trial or Free plan over its event allowance'
+        : 'Ingestion blocked by wind-down'
     );
     return true;
   } catch (error) {

@@ -148,7 +148,7 @@ test('resolves the referrer from utm_source and drops an empty first touch', asy
   expect(toStoredAttribution(undefined)).toBeUndefined();
 });
 
-test('gives one free trial per email address; later workspaces start without one', async () => {
+test('gives one free trial per email address; later workspaces start on the Free plan', async () => {
   dbMock.trialClaim.claimed.clear();
   dbMock.organization.create.mockClear();
   const input = (name: string) => ({
@@ -171,7 +171,7 @@ test('gives one free trial per email address; later workspaces start without one
   expect(
     (first?.subscriptionEndsAt as Date).getTime() - Date.now()
   ).toBeGreaterThan(29 * 24 * 60 * 60 * 1000);
-  expect(second?.subscriptionPeriodEventsLimit).toBe(0);
+  expect(second?.subscriptionPeriodEventsLimit).toBe(3000);
   expect((second?.subscriptionEndsAt as Date).getTime()).toBeLessThanOrEqual(
     Date.now()
   );

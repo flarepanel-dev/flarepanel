@@ -82,13 +82,26 @@ describe('hosted', () => {
     ).toEqual({ allowed: true, limit: TRIAL_REPLAY_MONTHLY_SESSIONS });
   });
 
-  it('an ended trial, cancellation or unpaid plan does not record', () => {
+  it('an ended trial records on the Free plan, with the trial allowance', () => {
+    expect(
+      replayAccessFor(org({ subscriptionEndsAt: past() }), hosted)
+    ).toEqual({ allowed: true, limit: TRIAL_REPLAY_MONTHLY_SESSIONS });
+  });
+
+  it('an ended plan records on the Free plan, with the trial allowance', () => {
     for (const ended of [
-      org({ subscriptionEndsAt: past() }),
       org({ subscriptionStatus: 'canceled' }),
       org({ subscriptionStatus: 'unpaid' }),
-      org({ subscriptionStatus: 'paused' }),
     ]) {
+      expect(replayAccessFor(ended, hosted)).toEqual({
+        allowed: true,
+        limit: TRIAL_REPLAY_MONTHLY_SESSIONS,
+      });
+    }
+  });
+
+  it('a paused plan does not record', () => {
+    for (const ended of [org({ subscriptionStatus: 'paused' })]) {
       expect(replayAccessFor(ended, hosted)).toEqual({
         allowed: false,
         reason: 'plan',

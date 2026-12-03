@@ -1,5 +1,6 @@
 // What a workspace's usage counter counts: the Polar billing period on a
-// plan, and every event since creation on a trial.
+// plan, every event since creation on a trial, and the current UTC month on
+// the Free plan.
 import { describe, expect, it, mock } from 'bun:test';
 import { getOrganizationBillingEventsCount } from './organization.service';
 
@@ -16,21 +17,57 @@ function deps() {
 const created = new Date('2026-11-27T10:00:00Z');
 
 describe('getOrganizationBillingEventsCount', () => {
-  it('counts a trial from creation until now, also after it ended', async () => {
+  it('counts a trial from creation until now', async () => {
     const { deps: d, countEvents } = deps();
     const count = await getOrganizationBillingEventsCount(d, {
       subscriptionStatus: 'trialing',
       subscriptionCurrentPeriodStart: null,
       subscriptionCurrentPeriodEnd: null,
       createdAt: created,
-      // A workspace without a trial: it ended at creation.
-      subscriptionEndsAt: created,
+      subscriptionEndsAt: new Date(Date.now() + 86_400_000),
       projects: [{ id: 'p1' }, { id: 'p2' }],
     } as never);
     expect(count).toBe(14);
     const [, from, to] = countEvents.mock.calls[0] ?? [];
     expect(from).toEqual(created);
     expect((to as Date).getTime()).toBeGreaterThan(Date.now() - 5000);
+  });
+
+  it('counts the Free plan over the current UTC month', async () => {
+    const { deps: d, countEvents } = deps();
+    await getOrganizationBillingEventsCount(d, {
+      subscriptionStatus: 'trialing',
+      subscriptionCurrentPeriodStart: null,
+      subscriptionCurrentPeriodEnd: null,
+      createdAt: created,
+      // A workspace without a trial: it ended at creation.
+      subscriptionEndsAt: created,
+      projects: [{ id: 'p1' }],
+    } as never);
+    const [, from, to] = countEvents.mock.calls[0] ?? [];
+    const now = new Date();
+    expect(from).toEqual(
+      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+    );
+    expect((to as Date).getTime()).toBeGreaterThan(Date.now() - 5000);
+  });
+
+  it('counts an ended paid plan over the current UTC month (Free plan)', async () => {
+    const { deps: d, countEvents } = deps();
+    await getOrganizationBillingEventsCount(d, {
+      subscriptionStatus: 'canceled',
+      subscriptionProductId: 'prod_1',
+      subscriptionCurrentPeriodStart: new Date('2026-09-01T00:00:00Z'),
+      subscriptionCurrentPeriodEnd: new Date('2026-10-01T00:00:00Z'),
+      createdAt: created,
+      subscriptionEndsAt: new Date('2026-10-01T00:00:00Z'),
+      projects: [{ id: 'p1' }],
+    } as never);
+    const [, from] = countEvents.mock.calls[0] ?? [];
+    const now = new Date();
+    expect(from).toEqual(
+      new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
+    );
   });
 
   it('counts a plan over its billing period', async () => {

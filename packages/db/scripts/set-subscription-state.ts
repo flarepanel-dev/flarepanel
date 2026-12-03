@@ -40,7 +40,7 @@ const recipes: Record<string, () => Recipe> = {
     subscriptionStartsAt: null,
     subscriptionEndsAt: future(),
   }),
-  trial_expired: () => ({
+  free: () => ({
     ...base,
     subscriptionStatus: null,
     subscriptionCanceledAt: null,

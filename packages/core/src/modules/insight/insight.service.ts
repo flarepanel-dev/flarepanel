@@ -526,7 +526,8 @@ export async function sendWeeklyDigests(
       if (
         !deps.config.selfHosted &&
         state !== 'active' &&
-        state !== 'trialing'
+        state !== 'trialing' &&
+        state !== 'free'
       ) {
         continue;
       }

@@ -1,5 +1,12 @@
-import { subscriptionBlocksDashboard } from '@flarepanel/payments/subscription-state';
-import { getSubscriptionStateMeta } from '@flarepanel/payments/subscription-state-meta';
+import {
+  freePlanUsage,
+  hasFreeAllowance,
+  subscriptionBlocksDashboard,
+} from '@flarepanel/payments/subscription-state';
+import {
+  formatUtcDay,
+  getSubscriptionStateMeta,
+} from '@flarepanel/payments/subscription-state-meta';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   createFileRoute,
@@ -13,6 +20,7 @@ import { Building2Icon } from 'lucide-react';
 import { EmptyState } from '@/components/empty-state';
 import FullPageLoadingState from '@/components/full-page-loading-state';
 import FeedbackPrompt from '@/components/organization/feedback-prompt';
+import { FreePlanStrip } from '@/components/organization/free-plan-strip';
 import { TrialStrip } from '@/components/organization/trial-strip';
 import YearlySwitchPrompt from '@/components/organization/yearly-switch-prompt';
 import { LinkButton } from '@/components/ui/button';
@@ -139,7 +147,7 @@ function Component() {
     isProjectRoute &&
     subscriptionBlocksDashboard(organization.subscriptionState);
   const isTrialOverLimit = Boolean(
-    organization.subscriptionStatus === 'trialing' &&
+    organization.subscriptionState === 'trialing' &&
       !organization.subscriptionProductId &&
       organization.subscriptionPeriodEventsCountExceededAt &&
       organization.subscriptionPeriodEventsLimit > 0 &&
@@ -154,6 +162,12 @@ function Component() {
   );
 
   const isTrialing = organization.subscriptionState === 'trialing';
+  // The Free plan (after a trial or a paid plan) never blocks the dashboard:
+  // a quiet strip, a banner while this month's allowance is used up, and for
+  // an ended plan the "Your plan ended" note from the state meta.
+  const free = hasFreeAllowance(organization.subscriptionState)
+    ? freePlanUsage(organization)
+    : null;
   const location = useLocation();
   const isBillingPage = /\/.+\/billing/.test(location.pathname);
 
@@ -164,6 +178,24 @@ function Component() {
       )}
       {isTrialing && !isBillingPage && !isTrialOverLimit && (
         <TrialStrip organization={organization} />
+      )}
+      {free && !free.paused && !isBillingPage && (
+        <FreePlanStrip organization={organization} />
+      )}
+      {free?.paused && (
+        <Alert
+          description={`Collection paused until ${formatUtcDay(free.resetsAt)}. Upgrade to keep collecting. This month's ${free.limit.toLocaleString()} free events are used; everything collected so far stays.`}
+          title="Free plan events used up"
+        >
+          <LinkButton
+            params={{
+              organizationId,
+            }}
+            to="/$organizationId/billing"
+          >
+            Upgrade
+          </LinkButton>
+        </Alert>
       )}
       {stateMeta.banner && !hideBannerForPrompt && !isTrialing && (
         <Alert

@@ -6,6 +6,7 @@ import type {
   AccessLevel,
   ProjectScope,
 } from '@flarepanel/db/src/prisma-client';
+import { startOfUtcMonth } from '@flarepanel/payments/subscription-state';
 import type { CoreConfig } from '../../../config';
 import type { Logger } from '../../../logger';
 import { resolveProjectAccess } from '../../../shared/access-lookups';
@@ -35,6 +36,7 @@ export interface DataHealthProject {
     id: string;
     subscriptionState: string;
     onboarding: string | null;
+    subscriptionPeriodEventsCountExceededAt?: Date | null;
   };
 }
 
@@ -150,7 +152,12 @@ export async function runDataHealthCron(
       noDataNotifiedAt: true,
       dataStoppedNotifiedAt: true,
       organization: {
-        select: { id: true, subscriptionState: true, onboarding: true },
+        select: {
+          id: true,
+          subscriptionState: true,
+          onboarding: true,
+          subscriptionPeriodEventsCountExceededAt: true,
+        },
       },
     },
   });
@@ -159,7 +166,10 @@ export async function runDataHealthCron(
 
   for (const project of projects) {
     const state = project.organization.subscriptionState;
-    if (state !== 'active' && state !== 'trialing') {
+    // The Free plan collects too, so broken tracking is worth a rescue email.
+    if (state !== 'active' && state !== 'trialing' && state !== 'free') {
+      // Ended plans (on the Free plan too) are not prefiltered in: someone
+      // who cancelled gets no rescue emails.
       continue;
     }
 
@@ -184,7 +194,16 @@ export async function runDataHealthCron(
       continue;
     }
 
-    const stalled = now - lastEventAt.getTime() > STALLED_AFTER_MS;
+    // A trial or Free plan that used its allowance stopped collecting on
+    // purpose (the Free plan until the 1st): that is not broken tracking.
+    const exceededAt =
+      project.organization.subscriptionPeriodEventsCountExceededAt ?? null;
+    const pausedAtLimit =
+      exceededAt !== null &&
+      (state === 'trialing' ||
+        (state === 'free' && exceededAt >= startOfUtcMonth(new Date(now))));
+    const stalled =
+      !pausedAtLimit && now - lastEventAt.getTime() > STALLED_AFTER_MS;
     const alreadyNotifiedForThisStall =
       project.dataStoppedNotifiedAt &&
       project.dataStoppedNotifiedAt > lastEventAt;

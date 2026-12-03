@@ -57,9 +57,12 @@ describe('resolveChatTier', () => {
         organization({ subscriptionStatus: null, subscriptionEndsAt: PAST }),
         false
       )
-    ).toBe('blocked');
+    ).toBe('trial'); // An ended trial is on the Free plan: the smallest tier.
     expect(
       resolveChatTier(organization({ subscriptionStatus: 'canceled' }), false)
+    ).toBe('trial'); // An ended plan is on the Free plan too.
+    expect(
+      resolveChatTier(organization({ subscriptionStatus: 'paused' }), false)
     ).toBe('blocked');
     expect(
       resolveChatTier(organization({ subscriptionStatus: 'past_due' }), false)

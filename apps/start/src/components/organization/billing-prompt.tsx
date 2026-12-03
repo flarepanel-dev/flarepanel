@@ -91,8 +91,8 @@ const COPY: Record<
   freePlan: {
     badge: { label: 'Plan change', variant: 'secondary' },
     gradient: 'rgb(16 185 129)',
-    title: 'We retired the free plan',
-    lead: "We'd rather run a small, sustainable service than a free one we can't support properly. Paid plans start at $1/month and your data carries over as-is.",
+    title: 'Your legacy plan has ended',
+    lead: 'This workspace is on a plan we no longer offer. Paid plans start at $1/month and your data carries over as-is.',
     dateLabel: 'Subscription ended',
     action: 'checkout',
     cta: (plan, price) => `Continue with ${plan} for ${price}/month`,

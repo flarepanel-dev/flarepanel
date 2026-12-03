@@ -18,6 +18,7 @@ import {
   it,
   mock,
 } from 'bun:test';
+import { FREE_PLAN_EVENTS_PER_MONTH } from '@flarepanel/payments/subscription-state';
 import type { Logger } from '../../logger';
 import type { ServiceDeps } from '../../services';
 
@@ -122,13 +123,12 @@ describe('isIngestionWoundDown', () => {
     });
   }
 
-  it('accepts ingestion from an expired trial that has not been warned yet', async () => {
-    // The reason the gate reads windDownStep and not subscriptionState: every
-    // lapsed trial is already trial_expired, so gating on state would block
-    // thousands of orgs at once.
+  it('accepts ingestion from an expired trial, now on the Free plan', async () => {
+    // The reason the gate reads windDownStep and not subscriptionState: an
+    // ended trial is on the Free plan, which keeps collecting.
     getOrganizationByProjectIdCached.mockResolvedValue({
       id: 'org-1',
-      subscriptionState: 'trial_expired',
+      subscriptionState: 'free',
       windDownStep: null,
     });
     const { logger } = makeLogger();
@@ -251,16 +251,97 @@ describe('isIngestionWoundDown', () => {
     });
   });
 
-  describe('paid plan that ended', () => {
+  describe('Free plan over its monthly allowance', () => {
+    const now = new Date();
+    const thisMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 30)
+    );
+    const lastMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 20)
+    );
+    const free = {
+      id: 'org-1',
+      windDownStep: null,
+      subscriptionStatus: 'trialing',
+      subscriptionProductId: null,
+      // The trial ended long ago: the workspace is on the Free plan.
+      subscriptionEndsAt: new Date(Date.UTC(2025, 0, 1)),
+      // A stale trial limit must not matter: Free uses its own allowance.
+      subscriptionPeriodEventsLimit: 100_000,
+      subscriptionPeriodEventsCount: FREE_PLAN_EVENTS_PER_MONTH,
+      subscriptionPeriodEventsCountExceededAt: thisMonth,
+    };
+    const check = async () =>
+      isIngestionWoundDown(deps, {
+        projectId: 'proj-1',
+        selfHosted: false,
+        logger: makeLogger().logger,
+      });
+
+    it('stops collecting once this month has used the allowance', async () => {
+      getOrganizationByProjectIdCached.mockResolvedValue(free);
+      expect(await check()).toBe(true);
+    });
+
+    it('keeps collecting under the allowance', async () => {
+      getOrganizationByProjectIdCached.mockResolvedValue({
+        ...free,
+        subscriptionPeriodEventsCount: FREE_PLAN_EVENTS_PER_MONTH - 1,
+      });
+      expect(await check()).toBe(false);
+    });
+
+    it('resumes on the 1st: a flag from last month no longer blocks', async () => {
+      getOrganizationByProjectIdCached.mockResolvedValue({
+        ...free,
+        subscriptionPeriodEventsCount: 9000,
+        subscriptionPeriodEventsCountExceededAt: lastMonth,
+      });
+      expect(await check()).toBe(false);
+    });
+
+    it('applies to a workspace with a null status too (legacy rows)', async () => {
+      getOrganizationByProjectIdCached.mockResolvedValue({
+        ...free,
+        subscriptionStatus: null,
+      });
+      expect(await check()).toBe(true);
+      getOrganizationByProjectIdCached.mockResolvedValue({
+        ...free,
+        subscriptionStatus: null,
+        subscriptionPeriodEventsCount: FREE_PLAN_EVENTS_PER_MONTH - 1,
+      });
+      expect(await check()).toBe(false);
+    });
+
+    it('keeps collecting without a flag', async () => {
+      getOrganizationByProjectIdCached.mockResolvedValue({
+        ...free,
+        subscriptionPeriodEventsCountExceededAt: null,
+      });
+      expect(await check()).toBe(false);
+    });
+  });
+
+  describe('paid plan that ended: on the Free plan', () => {
     const DAY = 24 * 60 * 60 * 1000;
+    const now = new Date();
+    const thisMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1, 0, 30)
+    );
+    const lastMonth = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 20)
+    );
     const org = (over: Record<string, unknown>) => ({
       id: 'org-1',
       windDownStep: null,
       subscriptionProductId: 'prod_1',
+      // The ended plan's stored limit is kept as Polar set it.
       subscriptionPeriodEventsLimit: 5000,
       subscriptionPeriodEventsCount: 10,
       subscriptionPeriodEventsCountExceededAt: null,
       subscriptionCanceledAt: null,
+      subscriptionPauseAtPeriodEnd: false,
       ...over,
     });
     const check = async () =>
@@ -269,39 +350,64 @@ describe('isIngestionWoundDown', () => {
         selfHosted: false,
         logger: makeLogger().logger,
       });
+    const ended = [
+      {
+        subscriptionStatus: 'canceled',
+        subscriptionEndsAt: new Date(Date.now() - 60 * DAY),
+      },
+      // Ended early (revoked or refunded): the period end is still ahead.
+      {
+        subscriptionStatus: 'canceled',
+        subscriptionEndsAt: new Date(Date.now() + 20 * DAY),
+        subscriptionCanceledAt: new Date(Date.now() - 8 * DAY),
+      },
+      {
+        subscriptionStatus: 'unpaid',
+        subscriptionEndsAt: new Date(Date.now() - 60 * DAY),
+      },
+      {
+        subscriptionStatus: 'incomplete_expired',
+        subscriptionEndsAt: new Date(Date.now() - 60 * DAY),
+      },
+      // A missed webhook: the paid period is long over.
+      {
+        subscriptionStatus: 'active',
+        subscriptionEndsAt: new Date(Date.now() - 60 * DAY),
+      },
+    ];
 
-    it('keeps collecting for 7 days after it ended', async () => {
+    it('keeps collecting under the monthly allowance, however long ago it ended', async () => {
+      for (const over of ended) {
+        getOrganizationByProjectIdCached.mockResolvedValue(org(over));
+        expect(await check()).toBe(false);
+      }
+    });
+
+    it('stops at the monthly allowance, not at the old plan limit', async () => {
+      for (const over of ended) {
+        getOrganizationByProjectIdCached.mockResolvedValue(
+          org({
+            ...over,
+            subscriptionPeriodEventsCount: FREE_PLAN_EVENTS_PER_MONTH,
+            subscriptionPeriodEventsCountExceededAt: thisMonth,
+          })
+        );
+        expect(await check()).toBe(true);
+      }
+    });
+
+    it('resumes on the 1st', async () => {
       getOrganizationByProjectIdCached.mockResolvedValue(
         org({
-          subscriptionStatus: 'canceled',
-          subscriptionEndsAt: new Date(Date.now() - 6 * DAY),
+          ...ended[0],
+          subscriptionPeriodEventsCount: 9000,
+          subscriptionPeriodEventsCountExceededAt: lastMonth,
         })
       );
       expect(await check()).toBe(false);
     });
 
-    it('stops collecting after 7 days', async () => {
-      getOrganizationByProjectIdCached.mockResolvedValue(
-        org({
-          subscriptionStatus: 'canceled',
-          subscriptionEndsAt: new Date(Date.now() - 8 * DAY),
-        })
-      );
-      expect(await check()).toBe(true);
-    });
-
-    it('counts from the cancellation when it was ended early (refund)', async () => {
-      getOrganizationByProjectIdCached.mockResolvedValue(
-        org({
-          subscriptionStatus: 'canceled',
-          subscriptionEndsAt: new Date(Date.now() + 20 * DAY),
-          subscriptionCanceledAt: new Date(Date.now() - 8 * DAY),
-        })
-      );
-      expect(await check()).toBe(true);
-    });
-
-    it('keeps collecting while canceling, active or paused', async () => {
+    it('keeps collecting while canceling, active, past due or paused', async () => {
       for (const over of [
         {
           subscriptionStatus: 'active',
@@ -313,11 +419,22 @@ describe('isIngestionWoundDown', () => {
           subscriptionEndsAt: new Date(Date.now() + 20 * DAY),
         },
         {
+          subscriptionStatus: 'past_due',
+          subscriptionEndsAt: new Date(Date.now() - 3 * DAY),
+        },
+        {
           subscriptionStatus: 'paused',
           subscriptionEndsAt: new Date(Date.now() - 30 * DAY),
         },
       ]) {
-        getOrganizationByProjectIdCached.mockResolvedValue(org(over));
+        // Over the Free allowance, but a plan keeps collecting past it.
+        getOrganizationByProjectIdCached.mockResolvedValue(
+          org({
+            ...over,
+            subscriptionPeriodEventsCount: 6000,
+            subscriptionPeriodEventsCountExceededAt: thisMonth,
+          })
+        );
         expect(await check()).toBe(false);
       }
     });

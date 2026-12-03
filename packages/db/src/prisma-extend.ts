@@ -6,7 +6,10 @@
  * Bun query engine.
  */
 
-import { getSubscriptionState } from '@flarepanel/payments/subscription-state';
+import {
+  getSubscriptionState,
+  hasFreeAllowance,
+} from '@flarepanel/payments/subscription-state';
 import { yearlyPlanCycle } from './billing-cycle';
 import type { PrismaClient } from './generated/prisma/client';
 import { logger } from './logger';
@@ -69,11 +72,16 @@ export function extendPrismaClient(client: PrismaClient<'error' | 'warn'>) {
         },
         subscriptionChartEndDate: {
           needs: {
-            subscriptionEndsAt: true,
+            ...subscriptionStateNeeds,
             subscriptionPeriodEventsCountExceededAt: true,
           },
           compute(org) {
             if (process.env.SELF_HOSTED === 'true') {
+              return null;
+            }
+            // The Free plan (after a trial or a paid plan) shows everything it
+            // collected: the old period end is not where its charts stop.
+            if (hasFreeAllowance(getSubscriptionState(org))) {
               return null;
             }
 
@@ -107,6 +115,12 @@ export function extendPrismaClient(client: PrismaClient<'error' | 'warn'>) {
             return getSubscriptionState(org) === 'trialing';
           },
         },
+        isFree: {
+          needs: subscriptionStateNeeds,
+          compute(org) {
+            return hasFreeAllowance(getSubscriptionState(org));
+          },
+        },
         isCanceled: {
           needs: subscriptionStateNeeds,
           compute(org) {
@@ -123,7 +137,7 @@ export function extendPrismaClient(client: PrismaClient<'error' | 'warn'>) {
           needs: subscriptionStateNeeds,
           compute(org) {
             const state = getSubscriptionState(org);
-            return state === 'expired' || state === 'trial_expired';
+            return state === 'expired';
           },
         },
         isExceeded: {

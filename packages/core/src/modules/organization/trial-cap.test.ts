@@ -20,6 +20,7 @@ describe('getTrialCap', () => {
         deps({
           subscriptionStatus: 'trialing',
           subscriptionProductId: null,
+          subscriptionEndsAt: new Date(Date.now() + 86_400_000),
           subscriptionPeriodEventsLimit: 100_000,
           projects,
         }),
@@ -41,5 +42,20 @@ describe('getTrialCap', () => {
       )
     ).toBeNull();
     expect(await getTrialCap(deps(null), 'p1')).toBeNull();
+  });
+
+  it('has no lifetime cap once the trial ended (the Free plan)', async () => {
+    expect(
+      await getTrialCap(
+        deps({
+          subscriptionStatus: 'trialing',
+          subscriptionProductId: null,
+          subscriptionEndsAt: new Date(Date.now() - 86_400_000),
+          subscriptionPeriodEventsLimit: 100_000,
+          projects,
+        }),
+        'p1'
+      )
+    ).toBeNull();
   });
 });

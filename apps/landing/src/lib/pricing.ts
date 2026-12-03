@@ -28,6 +28,8 @@ export const yearly = (plan: Plan) => plan.monthly * 10;
 
 export const TRIAL_DAYS = 30;
 export const TRIAL_EVENTS = 100_000;
+/** The Free plan, mirrored from FREE_PLAN_EVENTS_PER_MONTH in packages/payments. */
+export const FREE_EVENTS_PER_MONTH = 3000;
 
 export function formatEvents(events: number) {
   return new Intl.NumberFormat('en-US', {

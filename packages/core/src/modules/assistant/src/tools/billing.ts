@@ -1,5 +1,9 @@
 import { FREE_PRODUCT_IDS } from '@flarepanel/payments';
-import { getSubscriptionState } from '@flarepanel/payments/subscription-state';
+import {
+  FREE_PLAN_EVENTS_PER_MONTH,
+  getSubscriptionState,
+  hasFreeAllowance,
+} from '@flarepanel/payments/subscription-state';
 import { getSubscriptionStateMeta } from '@flarepanel/payments/subscription-state-meta';
 import { tool } from 'ai';
 import { z } from 'zod';
@@ -116,8 +120,9 @@ export function billingTools(ctx: ChatToolContext) {
           : null;
         const price = (product?.prices?.[0] ?? null) as PriceLike | null;
         const productLimit = Number(product?.metadata?.eventsLimit);
-        const eventsLimit =
-          Number.isFinite(productLimit) && productLimit > 0
+        const eventsLimit = hasFreeAllowance(state)
+          ? FREE_PLAN_EVENTS_PER_MONTH
+          : Number.isFinite(productLimit) && productLimit > 0
             ? productLimit
             : organization.subscriptionPeriodEventsLimit || null;
         const used = organization.subscriptionPeriodEventsCount;

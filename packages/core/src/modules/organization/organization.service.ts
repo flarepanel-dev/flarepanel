@@ -8,6 +8,10 @@ import type {
   Prisma,
   User,
 } from '@flarepanel/db/src/prisma-client';
+import {
+  freeAllowanceApplies,
+  startOfUtcMonth,
+} from '@flarepanel/payments/subscription-state';
 import { DateTime, generateSecureId } from '@flarepanel/shared';
 import {
   cacheablePerDb,
@@ -153,6 +157,7 @@ export async function getTrialCap(
         select: {
           subscriptionStatus: true,
           subscriptionProductId: true,
+          subscriptionEndsAt: true,
           subscriptionPeriodEventsLimit: true,
           projects: { select: { id: true, eventsCount: true } },
         },
@@ -163,7 +168,10 @@ export async function getTrialCap(
   if (
     !organization ||
     organization.subscriptionStatus !== 'trialing' ||
-    organization.subscriptionProductId
+    organization.subscriptionProductId ||
+    // Once the trial has ended the workspace is on the Free plan, whose
+    // monthly allowance is enforced by the usage flag, not this lifetime cap.
+    freeAllowanceApplies(organization)
   ) {
     return null;
   }
@@ -426,17 +434,20 @@ export async function getOrganizationBillingEventsCount(
   organization: IServiceOrganization & { projects: { id: string }[] }
 ): Promise<number | undefined> {
   // Trials have no Polar billing period: a trial's allowance covers every
-  // event since the workspace was created, up to now. Not the trial window:
-  // a workspace that starts without a trial ends it at creation, and events
-  // sent after a trial ended must still count against it. Status stays
-  // 'trialing' even once expired.
+  // event since the workspace was created, up to now. Once the trial or a
+  // paid plan has ended the workspace is on the Free plan, which counts the
+  // current UTC calendar month.
+  const now = new Date();
   const isTrialStatus = organization.subscriptionStatus === 'trialing';
-  const periodStart =
-    organization.subscriptionCurrentPeriodStart ??
-    (isTrialStatus ? organization.createdAt : null);
-  const periodEnd =
-    organization.subscriptionCurrentPeriodEnd ??
-    (isTrialStatus ? new Date() : null);
+  const onFreePlan = freeAllowanceApplies(organization, now);
+  const periodStart = onFreePlan
+    ? startOfUtcMonth(now)
+    : (organization.subscriptionCurrentPeriodStart ??
+      (isTrialStatus ? organization.createdAt : null));
+  const periodEnd = onFreePlan
+    ? now
+    : (organization.subscriptionCurrentPeriodEnd ??
+      (isTrialStatus ? now : null));
 
   if (!(periodStart && periodEnd) || organization.projects.length === 0) {
     return 0;

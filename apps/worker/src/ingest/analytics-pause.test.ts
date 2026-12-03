@@ -47,6 +47,45 @@ describe('over-limit analytics pause', () => {
     ).toBe(false);
   });
 
+  it('never pauses the Free plan, which stops collecting instead', () => {
+    const ended = new Date(Date.now() - 86_400_000);
+    expect(
+      isAnalyticsPaused(
+        {
+          ...over,
+          subscriptionStatus: 'trialing',
+          subscriptionProductId: null,
+          subscriptionEndsAt: ended,
+        },
+        false
+      )
+    ).toBe(false);
+    // An ended paid plan is on the Free plan as well.
+    expect(
+      isAnalyticsPaused(
+        {
+          ...over,
+          subscriptionStatus: 'canceled',
+          subscriptionProductId: 'prod_1',
+          subscriptionEndsAt: ended,
+        },
+        false
+      )
+    ).toBe(false);
+    // A paid plan with the same columns still pauses.
+    expect(
+      isAnalyticsPaused(
+        {
+          ...over,
+          subscriptionStatus: 'active',
+          subscriptionProductId: 'prod_1',
+          subscriptionEndsAt: new Date(Date.now() + 86_400_000),
+        },
+        false
+      )
+    ).toBe(true);
+  });
+
   it('refuses reads but lets collection, counting, imports and writes through', async () => {
     const { store, calls } = fakeStore();
     const guarded = guardAnalyticsPause(store, () => Promise.resolve(true));

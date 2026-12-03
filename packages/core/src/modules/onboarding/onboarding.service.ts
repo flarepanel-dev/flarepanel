@@ -1,4 +1,5 @@
 import { getRecommendedPlan } from '@flarepanel/payments';
+import { FREE_PLAN_EVENTS_PER_MONTH } from '@flarepanel/payments/subscription-state';
 import { stripTrailingSlash } from '@flarepanel/shared';
 import { format } from 'date-fns';
 import type { Logger } from '../../logger';
@@ -102,9 +103,9 @@ async function createOrGetOnboardingOrganization(
   const user = await getUserById(deps, userId);
 
   // One free trial per email address, on hosted FlarePanel. A workspace
-  // created after that starts without one (limit 0, already ended): it must
-  // choose a plan, and the ingestion guard stops it at its first counted
-  // events. Self-hosting has no billing, so every workspace is as before.
+  // created after that starts without one (already ended), so it starts on
+  // the Free plan: its monthly allowance, then a plan to collect more.
+  // Self-hosting has no billing, so every workspace is as before.
   const trialKey = deps.config.selfHosted ? null : trialEmailKey(user.email);
   if (trialKey) {
     // The privacy policy keeps these hashes two years.
@@ -112,9 +113,10 @@ async function createOrGetOnboardingOrganization(
       where: { createdAt: { lt: new Date(Date.now() - TRIAL_CLAIM_KEEP_MS) } },
     });
   }
-  const hasTrial =
-    !trialKey ||
-    !(await db.trialClaim.findUnique({ where: { emailKey: trialKey } }));
+  const hasTrial = !(
+    trialKey &&
+    (await db.trialClaim.findUnique({ where: { emailKey: trialKey } }))
+  );
   const now = Date.now();
 
   // Create the organization and its owner atomically. The `delete` cron
@@ -130,7 +132,9 @@ async function createOrGetOnboardingOrganization(
           hasTrial ? now + TRIAL_DURATION_IN_DAYS * 24 * 60 * 60 * 1000 : now
         ),
         subscriptionStatus: 'trialing',
-        subscriptionPeriodEventsLimit: hasTrial ? TRIAL_EVENTS_LIMIT : 0,
+        subscriptionPeriodEventsLimit: hasTrial
+          ? TRIAL_EVENTS_LIMIT
+          : FREE_PLAN_EVENTS_PER_MONTH,
         timezone: input.timezone,
         attribution: toStoredAttribution(input.attribution),
         onboarding: '',

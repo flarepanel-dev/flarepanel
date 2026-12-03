@@ -3,6 +3,11 @@
 // out at 80% / 100% of the billing limit.
 
 import type { Organization } from '@flarepanel/db/src/prisma-client';
+import {
+  FREE_PLAN_EVENTS_PER_MONTH,
+  freeAllowanceApplies,
+  startOfUtcMonth,
+} from '@flarepanel/payments/subscription-state';
 import { cacheablePerDeps } from '../../../cacheable-per-deps';
 import { sendEmail } from '../../../clients/email';
 import type { ServiceDeps } from '../../../services';
@@ -28,7 +33,60 @@ function isFreeTrial(organization: Organization): boolean {
   );
 }
 
-function nextExceededAt(
+/** A marker set before this UTC month belongs to an earlier Free-plan month. */
+function thisMonthOnly(date: Date | null, monthStart: Date): Date | null {
+  return date && date >= monthStart ? date : null;
+}
+
+/**
+ * On the Free plan the counters describe the current UTC calendar month: the
+ * limit is the free allowance, and flags or alerts from an earlier month no
+ * longer apply. Other workspaces are returned unchanged.
+ */
+export function withFreePlanMonth<
+  T extends Pick<
+    Organization,
+    | 'subscriptionStatus'
+    | 'subscriptionProductId'
+    | 'subscriptionEndsAt'
+    | 'subscriptionCanceledAt'
+    | 'subscriptionPauseAtPeriodEnd'
+    | 'subscriptionPeriodEventsLimit'
+    | 'subscriptionPeriodEventsCountExceededAt'
+    | 'usageWarningSentAt'
+    | 'usageExceededSentAt'
+  >,
+>(
+  organization: T,
+  selfHosted: boolean,
+  now: Date = new Date()
+): { organization: T; onFreePlan: boolean } {
+  if (selfHosted || !freeAllowanceApplies(organization, now)) {
+    return { organization, onFreePlan: false };
+  }
+  const monthStart = startOfUtcMonth(now);
+  return {
+    onFreePlan: true,
+    organization: {
+      ...organization,
+      subscriptionPeriodEventsLimit: FREE_PLAN_EVENTS_PER_MONTH,
+      subscriptionPeriodEventsCountExceededAt: thisMonthOnly(
+        organization.subscriptionPeriodEventsCountExceededAt,
+        monthStart
+      ),
+      usageWarningSentAt: thisMonthOnly(
+        organization.usageWarningSentAt,
+        monthStart
+      ),
+      usageExceededSentAt: thisMonthOnly(
+        organization.usageExceededSentAt,
+        monthStart
+      ),
+    },
+  };
+}
+
+export function nextExceededAt(
   organization: Organization,
   count: number,
   selfHosted: boolean
@@ -39,8 +97,11 @@ function nextExceededAt(
     return null;
   }
   const limit = organization.subscriptionPeriodEventsLimit;
-  // A trial is used up at its limit; a plan is exceeded past it.
-  const over = isFreeTrial(organization) ? count >= limit : count > limit;
+  // A trial or the Free plan is used up at its limit; a plan is exceeded
+  // past it.
+  const usedUpAtLimit =
+    isFreeTrial(organization) || freeAllowanceApplies(organization);
+  const over = usedUpAtLimit ? count >= limit : count > limit;
   if (!over) {
     return null;
   }
@@ -52,16 +113,20 @@ export const updateEventsCount = cacheablePerDeps(
   async (deps: ServiceDeps, projectId: string): Promise<true | undefined> => {
     const logger = deps.logger;
     const db = deps.db;
-    const organization = await db.organization.findFirst({
+    const found = await db.organization.findFirst({
       where: { projects: { some: { id: projectId } } },
       include: { projects: true },
     });
 
-    if (!organization) {
+    if (!found) {
       return;
     }
+    const { organization, onFreePlan } = withFreePlanMonth(
+      found,
+      deps.config.selfHosted
+    );
 
-    const organizationEventsCount = await getOrganizationBillingEventsCount(
+    const billingCount = await getOrganizationBillingEventsCount(
       deps,
       organization
     );
@@ -75,7 +140,10 @@ export const updateEventsCount = cacheablePerDeps(
       });
     }
 
-    if (organizationEventsCount) {
+    // A Free workspace is written even at zero, so a new month clears last
+    // month's flag and alert markers.
+    if (billingCount || onFreePlan) {
+      const organizationEventsCount = billingCount ?? 0;
       await db.organization.update({
         where: { id: organization.id },
         data: {
@@ -85,6 +153,15 @@ export const updateEventsCount = cacheablePerDeps(
             organizationEventsCount,
             deps.config.selfHosted
           ),
+          // The Free plan's monthly alert markers, so the alert claims below
+          // see this month's state. The stored plan limit is left as Polar
+          // set it: resubscribing restores it, and Free reads its constant.
+          ...(onFreePlan
+            ? {
+                usageWarningSentAt: organization.usageWarningSentAt,
+                usageExceededSentAt: organization.usageExceededSentAt,
+              }
+            : {}),
         },
       });
 
@@ -118,14 +195,18 @@ async function sendUsageAlerts(
     return;
   }
 
-  const isTrial = isFreeTrial(organization);
+  // A trial and the Free plan stop collecting at their limit; a plan keeps
+  // collecting past it.
+  const isFreePlan = freeAllowanceApplies(organization);
+  const isTrial = isFreeTrial(organization) && !isFreePlan;
+  const stopsAtLimit = isTrial || isFreePlan;
   const exceeded =
-    (isTrial ? count >= limit : count > limit) &&
+    (stopsAtLimit ? count >= limit : count > limit) &&
     !organization.usageExceededSentAt;
   const nearLimit =
     !exceeded &&
     count >= limit * USAGE_WARNING_THRESHOLD &&
-    (isTrial ? count < limit : count <= limit) &&
+    (stopsAtLimit ? count < limit : count <= limit) &&
     !organization.usageWarningSentAt;
 
   if (!(exceeded || nearLimit)) {
@@ -187,6 +268,7 @@ async function sendUsageAlerts(
               billingUrl,
               eventsLimit: limit,
               isTrial,
+              isFreePlan,
             },
           });
         } else {
@@ -199,6 +281,7 @@ async function sendUsageAlerts(
               eventsCount: count,
               eventsLimit: limit,
               isTrial,
+              isFreePlan,
             },
           });
         }

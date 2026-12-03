@@ -73,8 +73,9 @@ export function OnboardingTrialEnding({
           ? `At that volume, the plan that fits is ${recommendedPlan}.`
           : 'You can pick a plan in your billing settings.'}{' '}
         If you upgrade, nothing changes: same dashboards, same data. If you
-        don't, your dashboard locks when the trial ends, and eventually the
-        workspace is removed.
+        don't, the workspace moves to the Free plan: 3,000 events a month with
+        every feature, and recording pauses until the 1st of the next month once
+        a month goes over.
       </Text>
       <Text>
         <Button href={withUtm(billingUrl, 'onboarding-trial-ending')}>

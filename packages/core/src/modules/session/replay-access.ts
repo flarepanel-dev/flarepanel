@@ -17,6 +17,7 @@
 
 import {
   getSubscriptionState,
+  hasFreeAllowance,
   type SubscriptionState,
 } from '@flarepanel/payments/subscription-state';
 import type { CoordinationStore } from '@flarepanel/platform';
@@ -28,9 +29,14 @@ const PLAN_REPLAY_MIN = 1000;
 const PLAN_REPLAY_MAX = 100_000;
 const MONTH_WINDOW_MS = 32 * 24 * 60 * 60 * 1000;
 
-/** Hosted states that keep recording: the plan or trial is still running. */
+/** Hosted states that keep recording: a plan, the trial or the Free plan. */
 const RECORDING_STATES = new Set<SubscriptionState>([
   'trialing',
+  'free',
+  // An ended plan is on the Free plan.
+  'canceled',
+  'expired',
+  'unpaid',
   'active',
   'canceling',
   'pausing',
@@ -79,7 +85,8 @@ export function planReplayLimit(
   organization: ReplayAccessOrganization,
   state: SubscriptionState
 ): number {
-  if (state === 'trialing') {
+  // The Free plan records as much as the trial: its events cap it anyway.
+  if (state === 'trialing' || hasFreeAllowance(state)) {
     return TRIAL_REPLAY_MONTHLY_SESSIONS;
   }
   const fromEvents = Math.round(

@@ -10,8 +10,8 @@ const questions = [
   {
     question: 'Is there a free plan?',
     answer: [
-      'No, but every new account starts with a 30-day free trial of up to 100,000 events, with every feature and no card needed.',
-      'After that, plans start at $1 a month.',
+      'Yes. The Free plan includes 3,000 events a month with every feature and no card. Every new account starts with a 30-day free trial of up to 100,000 events, then moves to the Free plan unless it chooses a paid one.',
+      'Over 3,000 events in a month, new events wait for the 1st of the next month (UTC). Paid plans start at $1 a month.',
     ],
   },
   {
@@ -24,7 +24,7 @@ const questions = [
   {
     question: 'Can I change plan or cancel later?',
     answer: [
-      'Any time, from this page. Upgrades apply straight away. If you cancel, your plan keeps running until the end of the period you paid for, and recording stops 7 days after that.',
+      'Any time, from this page. Upgrades apply straight away. If you cancel, your plan keeps running until the end of the period you paid for; after that the workspace is on the Free plan, with 3,000 events a month, until you resubscribe.',
     ],
   },
   {

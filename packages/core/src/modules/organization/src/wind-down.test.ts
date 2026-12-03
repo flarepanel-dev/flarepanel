@@ -62,6 +62,7 @@ function makeOrg(
 ): WindDownOrganization {
   return {
     id: 'org-1',
+    // The retired pre-Free-plan state, so the sequence itself stays covered.
     subscriptionState: 'trial_expired',
     subscriptionStatus: 'trialing',
     subscriptionEndsAt: subDays(new Date(), 800),
@@ -243,6 +244,34 @@ describe('runWindDownCron', () => {
       data: { windDownStartedAt: null, windDownStep: null, deleteAt: null },
     });
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('releases an organization in the sequence that is now on the Free plan', async () => {
+    organizationFindMany.mockResolvedValue([
+      makeOrg({
+        subscriptionState: 'free',
+        windDownStartedAt: subDays(new Date(), 10),
+        windDownStep: 'blocked',
+        deleteAt: new Date(),
+      }),
+    ]);
+
+    const result = await runWindDownCron(deps());
+
+    expect(result).toMatchObject({ recovered: 1, emailsSent: 0 });
+    expect(organizationUpdateMany).toHaveBeenCalledWith({
+      where: { id: { in: ['org-1'] } },
+      data: { windDownStartedAt: null, windDownStep: null, deleteAt: null },
+    });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it('only loads organizations already in the sequence', async () => {
+    await runWindDownCron(deps());
+    const [args] = organizationFindMany.mock.calls[0] as unknown as [unknown];
+    expect(args).toMatchObject({
+      where: { windDownStartedAt: { not: null } },
+    });
   });
 
   it('skips organizations with no one to warn', async () => {

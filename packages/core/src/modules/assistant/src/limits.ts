@@ -1,6 +1,7 @@
 import { PRICING } from '@flarepanel/payments/prices';
 import {
   getSubscriptionState,
+  hasFreeAllowance,
   type SubscriptionStateInput,
   subscriptionBlocksDashboard,
 } from '@flarepanel/payments/subscription-state';
@@ -68,7 +69,8 @@ export function resolveChatTier(
   if (state === 'self_hosted') {
     return 'unlimited';
   }
-  if (state === 'trialing') {
+  // The Free plan gets the trial's allowance: the smallest tier.
+  if (state === 'trialing' || hasFreeAllowance(state)) {
     return 'trial';
   }
   if (subscriptionBlocksDashboard(state)) {
