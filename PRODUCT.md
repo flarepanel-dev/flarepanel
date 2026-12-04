@@ -50,13 +50,18 @@ the same open-source code runs hosted or on your own Cloudflare account.
 
 ## Capabilities and Constraints
 
-- Availability today: **early access**. Sign-up and projects work; event
-  tracking is rolling out; one-click self-hosting on your own Cloudflare is
-  coming soon. Say so plainly.
-- No pricing is decided: do not show prices or plans. (Direction: cheaper
-  than OpenPanel Cloud, priced per event, paid through Polar.)
-- Data region choice (EU / US / unrestricted) is a product capability for
-  self-hosted installs and the hosted Cloud.
+- Availability today: **live**. Sign-ups are open on the hosted Cloud;
+  tracking, dashboards, session replay, funnels, retention, profiles, the AI
+  chat (own OpenAI/Anthropic key), the MCP server and AI crawler tracking all
+  work. Self-hosting works on your own Cloudflare account (Workers Paid) or
+  with Docker.
+- Pricing (hosted): a permanent **Free plan of 3,000 events a month**, every
+  feature, no card; paid plans by event volume from $1 a month (5,000
+  events), every feature on every plan; a 30-day trial on sign-up, after
+  which the workspace moves to Free unless a plan is chosen. Paid through
+  Polar. Self-hosting is free (you pay Cloudflare or your server).
+- Data region choice is not offered yet on the hosted Cloud ("No EU-only
+  option yet"); self-hosted data stays in your own account.
 - Fork of OpenPanel: credit it, never imply endorsement or affiliation, and
   never use OpenPanel's name or logo as FlarePanel branding. Not affiliated
   with Cloudflare either.
@@ -79,8 +84,10 @@ the same open-source code runs hosted or on your own Cloudflare account.
 
 - Real: the product itself, the open-source repository, the brand kit, the
   architecture (https://docs.flarepanel.dev/self-hosting/architecture).
+- Real and citable: the pricing page, the comparison facts in
+  `apps/landing/src/lib/compare.ts` (sourced, dated), the docs.
 - Absent and must not be fabricated: customers, logos, testimonials, usage
-  numbers, benchmarks, press, pricing.
+  numbers, GitHub star counts, benchmarks, press, compliance certifications.
 
 ## Product Principles
 

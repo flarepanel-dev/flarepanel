@@ -8,12 +8,13 @@ import { site } from '@/lib/site';
 const QUESTIONS: Array<{ q: string; a: ReactNode; text?: string }> = [
   {
     q: 'Can I use FlarePanel today?',
-    text: 'Yes. Create an account, add the script or an SDK, and events show up in the dashboard within seconds. The hosted service starts with a 30-day free trial, no card needed. You can also self-host it, on your own Cloudflare account or with Docker on your own server.',
+    text: 'Yes. Create an account, add the script or an SDK, and events show up in the dashboard within seconds. The hosted service is free for 3,000 events a month, with no card; new workspaces also get a 30-day trial of higher volumes. You can also self-host it, on your own Cloudflare account or with Docker on your own server.',
     a: (
       <>
         Yes. Create an account, add the script or an SDK, and events show up in
-        the dashboard within seconds. The hosted service starts with a 30-day
-        free trial, no card needed. You can also{' '}
+        the dashboard within seconds. The hosted service is free for 3,000
+        events a month, with no card; new workspaces also get a 30-day trial of
+        higher volumes. You can also{' '}
         <TextLink href={`${site.docs}/self-hosting`}>self-host</TextLink> it, on
         your own Cloudflare account or with Docker on your own server. Follow
         progress on <TextLink href={site.github}>GitHub</TextLink> and{' '}

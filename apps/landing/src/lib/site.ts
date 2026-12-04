@@ -10,6 +10,8 @@ export const site = {
   api: 'https://api.flarepanel.dev',
   openpanel: 'https://github.com/Openpanel-dev/openpanel',
   x: 'https://x.com/FlarePanel',
+  status: 'https://status.flarepanel.dev',
+  contact: 'mailto:hello@flarepanel.dev',
   /** This site's own FlarePanel project (public client ID; see the privacy draft). */
   analyticsClientId: 'e0a1d852-11f9-4851-9e16-f2d3783da6fe',
   /** Public widget links of that project (dashboard → Settings → Widgets). */
@@ -33,10 +35,9 @@ export const site = {
 
 export const nav = [
   { label: 'Product', href: '/#product' },
-  { label: 'How it works', href: '/#how-it-works' },
-  { label: 'Live demo', href: '/#live' },
+  { label: 'Features', href: '/#features' },
   { label: 'Pricing', href: '/pricing' },
+  { label: 'Compare', href: '/compare' },
   { label: 'Docs', href: site.docs },
   { label: 'Blog', href: '/blog' },
-  { label: 'FAQ', href: '/#faq' },
 ] as const;

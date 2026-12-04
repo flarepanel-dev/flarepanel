@@ -5,7 +5,10 @@ import { type KeyboardEvent, useState } from 'react';
 import { Container, TextLink } from './ui';
 import { site } from '@/lib/site';
 
-type Line = { text: string; kind?: 'add' | 'del' | 'dim' };
+interface Line {
+  text: string;
+  kind?: 'add' | 'del' | 'dim';
+}
 
 const TABS: Array<{
   id: string;
@@ -15,23 +18,6 @@ const TABS: Array<{
   lines: Line[];
   copy: string;
 }> = [
-  {
-    id: 'openpanel',
-    label: 'Already on OpenPanel',
-    file: 'src/analytics.ts',
-    note: '1 line changed',
-    lines: [
-      { text: "import { OpenPanel } from '@openpanel/web';", kind: 'dim' },
-      { text: '' },
-      { text: 'export const op = new OpenPanel({' },
-      { text: "  clientId: 'YOUR_CLIENT_ID'," },
-      { text: "  apiUrl: 'https://api.openpanel.dev',", kind: 'del' },
-      { text: "  apiUrl: 'https://api.flarepanel.dev',", kind: 'add' },
-      { text: '  trackScreenViews: true,' },
-      { text: '});' },
-    ],
-    copy: "apiUrl: 'https://api.flarepanel.dev',",
-  },
   {
     id: 'script',
     label: 'Script tag',
@@ -67,6 +53,23 @@ const TABS: Array<{
     ],
     copy: "op.track('sign_up', { plan: 'team' });",
   },
+  {
+    id: 'openpanel',
+    label: 'From OpenPanel',
+    file: 'src/analytics.ts',
+    note: '1 line changed',
+    lines: [
+      { text: "import { OpenPanel } from '@openpanel/web';", kind: 'dim' },
+      { text: '' },
+      { text: 'export const op = new OpenPanel({' },
+      { text: "  clientId: 'YOUR_CLIENT_ID'," },
+      { text: "  apiUrl: 'https://api.openpanel.dev',", kind: 'del' },
+      { text: "  apiUrl: 'https://api.flarepanel.dev',", kind: 'add' },
+      { text: '  trackScreenViews: true,' },
+      { text: '});' },
+    ],
+    copy: "apiUrl: 'https://api.flarepanel.dev',",
+  },
 ];
 
 export function DropIn() {
@@ -101,7 +104,7 @@ export function DropIn() {
   return (
     <section
       aria-labelledby="drop-in-title"
-      className="py-24 sm:py-32"
+      className="border-rule border-t py-24 sm:py-32"
       id="get-started"
     >
       <Container>
@@ -111,20 +114,20 @@ export function DropIn() {
               className="display text-[36px] sm:text-[48px] lg:text-[44px] xl:text-[50px]"
               id="drop-in-title"
             >
-              Keep your SDK. <br className="hidden sm:block" />
-              Change one URL.
+              One script tag. <br className="hidden sm:block" />
+              Data in seconds.
             </h2>
             <p className="mt-5 max-w-[52ch] text-[16px] text-muted leading-[1.6]">
-              FlarePanel speaks the OpenPanel tracking protocol, so the web,
-              Next.js, React Native and server SDKs you already use keep
-              working.
+              Paste the script, or use the SDKs for Next.js, React Native and
+              servers. Already on OpenPanel? FlarePanel speaks its tracking
+              protocol: keep your SDK and change one URL.
             </p>
             <ol className="mt-8 space-y-4">
               {[
-                ['Keep your install', 'No new package and no new API.'],
+                ['Create a project', 'Free for 3,000 events a month. No card.'],
                 [
-                  'Change apiUrl',
-                  `Point it at ${site.api.replace('https://', '')}.`,
+                  'Add the script or an SDK',
+                  'Pageviews, outbound links and sessions track themselves.',
                 ],
                 [
                   'Watch events arrive',
@@ -132,7 +135,7 @@ export function DropIn() {
                 ],
               ].map(([title, body], i) => (
                 <li className="flex gap-4" key={title}>
-                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-[#ff6a4d]/50 bg-[#ff6a4d]/15 font-mono text-[#ff9e8a] text-[12px]">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full border border-rule-strong font-mono text-[12px] text-soft">
                     {i + 1}
                   </span>
                   <div>
@@ -145,30 +148,35 @@ export function DropIn() {
               ))}
             </ol>
             <p className="mt-7 text-[14px] text-faint leading-[1.6]">
-              Starting fresh? Use the script tag or the @flarepanel packages.{' '}
-              <TextLink href={site.docs}>Read the docs</TextLink>
+              Every SDK, framework and no-code integration is in the{' '}
+              <TextLink href={`${site.docs}/getting-started/quickstart`}>
+                quickstart
+              </TextLink>
+              .
             </p>
           </div>
 
           <div className="min-w-0 overflow-hidden rounded-2xl border border-rule bg-panel">
-            <div className="grid border-rule border-b sm:grid-cols-2">
-              <div className="flex items-center gap-3 border-rule px-5 py-4 max-sm:border-b sm:border-r">
-                <span className="font-mono text-[11px] text-faint uppercase tracking-[0.08em]">
-                  Before
-                </span>
-                <code className="font-mono text-[13.5px] text-muted line-through decoration-crimson/60">
-                  api.openpanel.dev
-                </code>
+            {tab.id === 'openpanel' ? (
+              <div className="grid border-rule border-b sm:grid-cols-2">
+                <div className="flex items-center gap-3 border-rule px-5 py-4 max-sm:border-b sm:border-r">
+                  <span className="font-mono text-[11px] text-faint uppercase tracking-[0.08em]">
+                    Before
+                  </span>
+                  <code className="font-mono text-[13.5px] text-muted line-through decoration-crimson/60">
+                    api.openpanel.dev
+                  </code>
+                </div>
+                <div className="flex items-center gap-3 bg-up/[0.06] px-5 py-4">
+                  <span className="font-mono text-[11px] text-up uppercase tracking-[0.08em]">
+                    After
+                  </span>
+                  <code className="font-mono text-[13.5px] text-paper">
+                    {site.api.replace('https://', '')}
+                  </code>
+                </div>
               </div>
-              <div className="flex items-center gap-3 bg-up/[0.06] px-5 py-4">
-                <span className="font-mono text-[11px] text-up uppercase tracking-[0.08em]">
-                  After
-                </span>
-                <code className="font-mono text-[13.5px] text-paper">
-                  {site.api.replace('https://', '')}
-                </code>
-              </div>
-            </div>
+            ) : null}
             <div
               aria-label="Install options"
               className="flex items-center gap-1 border-rule border-b p-2"

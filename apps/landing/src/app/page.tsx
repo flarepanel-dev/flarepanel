@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import { CompareTable } from '@/components/compare-table';
 import { DropIn } from '@/components/drop-in';
 import { Faq } from '@/components/faq';
+import { Facts, Features } from '@/components/features';
 import { ClosingCta, Footer } from '@/components/footer';
 import { Hero } from '@/components/hero';
 import { HowItWorks } from '@/components/how-it-works';
-import { LiveProof } from '@/components/live-proof';
 import { Nav } from '@/components/nav';
 import { ProductTour } from '@/components/product/product-tour';
 import { RunOptions } from '@/components/run-options';
@@ -56,9 +57,11 @@ export default function HomePage() {
       <Nav />
       <main id="main">
         <Hero />
-        <DropIn />
+        <Facts />
         <ProductTour />
-        <LiveProof />
+        <Features />
+        <DropIn />
+        <CompareTable />
         <HowItWorks />
         <RunOptions />
         <Faq />

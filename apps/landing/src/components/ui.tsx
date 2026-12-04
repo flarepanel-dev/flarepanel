@@ -34,8 +34,42 @@ export function GitHubButton({ label = 'Star on GitHub' }: { label?: string }) {
   );
 }
 
+/** The primary action: paper on ink (The Paper Button Rule). */
+export function StartFreeButton({ label = 'Start free' }: { label?: string }) {
+  return (
+    <a
+      className={`${base} group bg-paper text-ink hover:bg-paper-hover`}
+      href={site.signUp}
+    >
+      {label}
+      <ArrowRight
+        aria-hidden
+        className="size-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5"
+        strokeWidth={2}
+      />
+    </a>
+  );
+}
+
+/** Our own project's read-only dashboard; the Spark dot means it is live. */
+export function LiveDemoButton({ label = 'Live demo' }: { label?: string }) {
+  return (
+    <a
+      className={`${base} group border border-rule-strong text-paper hover:border-faint hover:bg-raised`}
+      href={site.demo}
+      rel="noopener"
+    >
+      <span aria-hidden className="relative flex size-2">
+        <span className="absolute inline-flex size-full animate-ping rounded-full bg-spark opacity-60 motion-reduce:animate-none" />
+        <span className="relative inline-flex size-2 rounded-full bg-spark" />
+      </span>
+      {label}
+    </a>
+  );
+}
+
 export function EarlyAccessButton({
-  label = 'Start free trial',
+  label = 'Start free',
 }: {
   label?: string;
 }) {

@@ -10,7 +10,7 @@ const COMPARE = [
     'Durable Objects + R2',
   ],
   ['Cache and job queue', 'Redis + workers', 'Queues'],
-  ['Cost when nobody visits', 'Always on', 'Only the Workers plan'],
+  ['Cost when nobody visits', 'Servers stay on', 'Workers Paid, $5 a month'],
   ['Traffic spike', 'You scale it', 'Cloudflare scales it'],
 ] as const;
 

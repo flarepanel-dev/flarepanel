@@ -1,4 +1,5 @@
-import { Container, EarlyAccessButton, GitHubButton, Logo } from './ui';
+import { Mail } from 'lucide-react';
+import { Container, Logo, StartFreeButton } from './ui';
 import { LEGAL_DRAFT } from '@/lib/legal';
 import { site } from '@/lib/site';
 
@@ -6,12 +7,12 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { label: 'Features', href: '/#product' },
-      { label: 'How it works', href: '/#how-it-works' },
+      { label: 'Features', href: '/#features' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'Hosted or self-hosted', href: '/#run' },
+      { label: 'Live demo', href: site.demo },
       { label: 'Compare', href: '/compare' },
-      { label: 'Blog', href: '/blog' },
+      { label: 'Hosted or self-hosted', href: '/#run' },
+      { label: 'How it works', href: '/#how-it-works' },
       { label: 'FAQ', href: '/#faq' },
     ],
   },
@@ -19,53 +20,77 @@ const COLUMNS = [
     title: 'Developers',
     links: [
       { label: 'Docs', href: site.docs },
-      { label: 'Install the SDK', href: '/#get-started' },
+      { label: 'Quickstart', href: `${site.docs}/getting-started/quickstart` },
+      { label: 'MCP server', href: `${site.docs}/features/mcp` },
+      { label: 'Self-hosting', href: `${site.docs}/self-hosting` },
       { label: 'Source code', href: site.github },
       { label: 'Report an issue', href: site.issues },
-      { label: 'Follow on X', href: site.x },
-      { label: 'Status', href: 'https://status.flarepanel.dev' },
       { label: 'Free tools', href: '/tools' },
     ],
   },
   {
-    title: 'Account',
+    title: 'Company',
     links: [
-      { label: 'Sign in', href: site.signIn },
-      { label: 'Start free trial', href: site.signUp },
+      { label: 'Blog', href: '/blog' },
+      { label: 'Contact', href: site.contact },
+      { label: 'X', href: site.x },
+      { label: 'GitHub', href: 'https://github.com/flarepanel-dev' },
     ],
   },
   // Hidden while LEGAL_DRAFT (lib/legal.ts) is true.
   {
-    title: 'Legal',
+    title: 'Trust',
     links: [
+      { label: 'Status', href: site.status },
+      { label: 'Security', href: `${site.docs}/security` },
       { label: 'Privacy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
-      { label: 'Refunds', href: '/refunds' },
       { label: 'DPA', href: '/dpa' },
       { label: 'Subprocessors', href: '/subprocessors' },
+      { label: 'Refunds', href: '/refunds' },
     ],
   },
 ] as const;
 
 export function ClosingCta() {
   return (
-    <section aria-labelledby="cta-title" className="border-rule border-t">
-      <Container className="grid gap-8 py-24 sm:py-28 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+    <section
+      aria-labelledby="cta-title"
+      className="relative border-rule border-t"
+    >
+      <Container className="grid gap-10 py-24 sm:py-32 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
         <div>
           <h2
-            className="display max-w-[18ch] text-[40px] sm:text-[56px] lg:text-[68px]"
+            className="display max-w-[16ch] text-[40px] sm:text-[56px] lg:text-[68px]"
             id="cta-title"
           >
-            Analytics that lives where your app already does.
+            Start with 3,000 free events a month.
           </h2>
           <p className="mt-5 max-w-[56ch] text-[16px] text-muted leading-[1.6]">
-            FlarePanel is built in the open. Star the repository to follow
-            along, or start a free trial of the hosted dashboard.
+            No card and every feature. Move to a paid plan when you grow, or
+            take the same code to your own Cloudflare account.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <GitHubButton />
-          <EarlyAccessButton />
+        <div className="flex flex-col gap-4 lg:items-end">
+          <div className="flex flex-wrap gap-3">
+            <StartFreeButton />
+            <a
+              className="group inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[9px] border border-rule-strong px-[18px] font-medium text-[15px] text-paper transition-[background-color,border-color] duration-200 ease-out-expo hover:border-faint hover:bg-raised"
+              href={site.contact}
+            >
+              <Mail aria-hidden className="size-4" strokeWidth={1.8} />
+              Talk to us
+            </a>
+          </div>
+          <p className="text-[13.5px] text-faint">
+            Questions about volume, self-hosting or data?{' '}
+            <a
+              className="text-soft underline decoration-rule-strong underline-offset-[0.22em] transition-colors hover:decoration-ember"
+              href={site.contact}
+            >
+              hello@flarepanel.dev
+            </a>
+          </p>
         </div>
       </Container>
     </section>
@@ -75,8 +100,8 @@ export function ClosingCta() {
 export function Footer() {
   return (
     <footer className="border-rule border-t">
-      <Container className="grid gap-12 py-14 md:grid-cols-[minmax(0,1fr)_repeat(4,150px)]">
-        <div>
+      <Container className="grid grid-cols-2 gap-x-6 gap-y-12 py-14 md:grid-cols-4 lg:grid-cols-[minmax(0,1fr)_repeat(4,150px)]">
+        <div className="col-span-2 md:col-span-4 lg:col-span-1">
           <Logo />
           <p className="mt-4 max-w-[38ch] text-[14px] text-faint leading-[1.6]">
             Open-source web and product analytics on Cloudflare. An independent
@@ -84,7 +109,7 @@ export function Footer() {
           </p>
         </div>
         {COLUMNS.filter(
-          (column) => !(LEGAL_DRAFT && column.title === 'Legal')
+          (column) => !(LEGAL_DRAFT && column.title === 'Trust')
         ).map((column) => (
           <nav aria-label={column.title} key={column.title}>
             <h2 className="font-medium text-[13px] text-soft">

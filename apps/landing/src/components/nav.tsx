@@ -37,11 +37,11 @@ export function Nav() {
           : 'border-transparent bg-ink'
       }`}
     >
-      <Container className="flex h-[68px] items-center gap-9">
+      <Container className="flex h-[68px] items-center gap-6">
         <a aria-label="FlarePanel home" className="rounded-md" href="/">
           <Logo />
         </a>
-        <nav aria-label="Main" className="ml-6 hidden md:block">
+        <nav aria-label="Main" className="ml-4 hidden lg:block">
           <ul className="flex gap-7 text-[14px] text-muted">
             {nav.map((item) => (
               <li key={item.label}>
@@ -55,27 +55,34 @@ export function Nav() {
             ))}
           </ul>
         </nav>
-        <div className="ml-auto hidden items-center gap-5 md:flex">
+        <div className="ml-auto hidden items-center gap-2 lg:flex">
           <a
-            className="text-[14px] text-muted transition-colors hover:text-paper"
+            aria-label="FlarePanel on GitHub"
+            className="grid size-9 place-items-center rounded-lg text-muted transition-colors hover:bg-raised hover:text-paper"
+            href={site.github}
+            rel="noopener"
+          >
+            <Github aria-hidden className="size-[18px]" />
+          </a>
+          <span aria-hidden className="mx-2 h-5 w-px bg-rule" />
+          <a
+            className="px-2 text-[14px] text-muted transition-colors hover:text-paper"
             href={site.signIn}
           >
             Sign in
           </a>
           <a
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-paper px-3.5 font-medium text-[14px] text-ink transition-colors hover:bg-paper-hover"
-            href={site.github}
-            rel="noopener"
+            className="ml-2 inline-flex h-9 items-center rounded-lg bg-paper px-3.5 font-medium text-[14px] text-ink transition-colors hover:bg-paper-hover"
+            href={site.signUp}
           >
-            <Github aria-hidden className="size-4" />
-            GitHub
+            Start free
           </a>
         </div>
         <button
           aria-controls="mobile-menu"
           aria-expanded={open}
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="-mr-2 ml-auto grid size-10 place-items-center rounded-lg text-soft hover:bg-raised md:hidden"
+          className="-mr-2 ml-auto grid size-10 place-items-center rounded-lg text-soft hover:bg-raised lg:hidden"
           onClick={() => setOpen((value) => !value)}
           type="button"
         >
@@ -83,7 +90,7 @@ export function Nav() {
         </button>
       </Container>
       {open ? (
-        <div className="border-rule border-t md:hidden" id="mobile-menu">
+        <div className="border-rule border-t lg:hidden" id="mobile-menu">
           <Container className="grid gap-1 py-4">
             {nav.map((item) => (
               <a
@@ -97,10 +104,25 @@ export function Nav() {
             ))}
             <a
               className="rounded-lg px-2 py-3 text-[17px] text-soft hover:bg-raised"
-              href={site.signIn}
+              href={site.github}
+              rel="noopener"
             >
-              Sign in
+              GitHub
             </a>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-rule border-t pt-4">
+              <a
+                className="inline-flex h-11 items-center justify-center rounded-[9px] border border-rule-strong text-[15px] text-paper hover:bg-raised"
+                href={site.signIn}
+              >
+                Sign in
+              </a>
+              <a
+                className="inline-flex h-11 items-center justify-center rounded-[9px] bg-paper font-medium text-[15px] text-ink hover:bg-paper-hover"
+                href={site.signUp}
+              >
+                Start free
+              </a>
+            </div>
           </Container>
         </div>
       ) : null}

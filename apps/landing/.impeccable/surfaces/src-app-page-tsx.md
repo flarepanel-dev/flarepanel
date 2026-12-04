@@ -1,5 +1,5 @@
 ---
-version: 1
+version: 2
 slug: "src-app-page-tsx"
 primary_target: "src/app/page.tsx"
 related_targets: []
@@ -7,25 +7,25 @@ related_targets: []
 
 ## Scope
 
-flarepanel.dev marketing landing page (`apps/landing`). Mode: Persuade. Audience: developers and startup teams choosing web + product analytics. Primary action: star / read on GitHub; secondary: get early access (dashboard sign-up). Proof: the product itself, labelled sample data, open-source code; no customers, testimonials, numbers or pricing.
+flarepanel.dev marketing landing page (`apps/landing`). Mode: Persuade. Audience: developers and startup teams choosing web + product analytics, and the technical lead who has to justify the choice to a team. Primary action: **Start free** (hosted sign-up, Free plan 3,000 events a month, no card). Secondary: **Live demo** (our own read-only dashboard). GitHub lives in the nav. Proof: the product itself (labelled sample data), the public live dashboard, sourced comparison facts, open-source code, docs. No customers, logos, testimonials, usage numbers, star counts or certifications exist; none are shown.
 
-Scene: an engineer evaluating tools at their desk late in the day, next to a dark IDE and the dark FlarePanel dashboard; the page is dark for that reason.
+Scene: an engineer evaluating tools at their desk late in the day, next to a dark IDE and the dark FlarePanel dashboard; then the same page forwarded to a lead who scans it for "what is it, what does it cost, can we trust it".
 
-## Direction contract
+## Direction contract (v2, 4 Dec 2026: enterprise upgrade inside the Photon world)
 
-THESIS: The product is the proof. The page opens on the FlarePanel dashboard itself, running, under a short ownership claim; it refuses the centered-slogan-over-feature-cards opener and the abstract "global network" globe.
+THESIS: The product is the proof, presented with the composure of an enterprise tool. The page opens on the dashboard itself under a category headline, then answers the evaluator's questions in order: what it is, what it does that others don't, how fast to install, how it compares, how it runs, what it costs, who to contact.
 
-OWN-WORLD: Obsidian #0D0D10 ground with #111114/#18181B raised panels and 1px #27272A rules; Hot coral #FF496B used only for the live signal (current bar, live count, links, focus); white #F9FAFE primary buttons; Geist display at -0.045em, Geist Mono only for data, code and measurements; crimson for negative deltas, never coral; inverted Bar F tile logo.
+OWN-WORLD: unchanged Photon (DESIGN.md): ink ground, tonal panels, 1px rules, Ember data/interaction, Spark live, Flare only in the light; Geist 700 at -0.045em; Geist Mono only for data and code; paper primary buttons; one stage drop under the hero frame.
 
-STORY: Visitor sees real analytics UI, learns it runs entirely on Cloudflare with no servers, sees their OpenPanel SDK works by changing one URL, understands how events flow (edge Worker → per-project Durable Object → R2), sees two ways to run it honestly labelled, then stars the repo or joins early access.
+STORY: Hero (category claim, Start free + Live demo, plan microline) → hero dashboard → honest facts strip → product tour → three feature bands with real UI fragments (AI crawlers, MCP, privacy) → install in minutes (script tag first) → comparison table (sourced facts) → how it runs on Cloudflare → hosted vs self-hosted with the Free plan → FAQ → closing CTA (Start free + contact) → trust footer.
 
-FIRST VIEWPORT: Nav (logo, Product / How it works / Docs / FAQ, Sign in, GitHub). Left: two-line headline "Your users, your traffic, your Cloudflare." at ~74px. Right column: one-paragraph lede, white "Star on GitHub" and outlined "Get early access". From y≈330 the dashboard frame (sidebar + KPI strip + bar chart) bleeds off the fold, tagged SAMPLE DATA. Signature interaction: the dashboard is alive — the current bar is the only coral bar (sequencer step), the live count ticks and a small event feed streams, paused under reduced motion.
+FIRST VIEWPORT: Nav (logo, Product / Features / Pricing / Compare / Docs / Blog; GitHub icon, Sign in, paper "Start free"). Left: headline. Right: lede, CTAs, microline. The dashboard frame bleeds off the fold.
 
-FORM: "The product on stage", position 3 of the re-roll hand (dealt, option index 2). seed:de387b0c82ba2328
+REMOVED: the live widgets section (small public numbers and referrer names undercut credibility); the live dashboard stays one click away from the hero.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed and undocumented is unfinished.
 
 ## Unresolved
 
-- Docs (Fumadocs) later; /docs links to the GitHub docs folder for now.
-- Pricing section waits until pricing is decided.
+- A /security page on flarepanel.dev (docs has a vulnerability-reporting page only).
+- Social proof: add real quotes or logos only when users give permission.
