@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from 'lucide-react';
-import { Container, SectionHeading } from './ui';
+import { Container, SectionHeading, TextLink } from './ui';
 import { site } from '@/lib/site';
 
 const OPTIONS = [
@@ -193,6 +193,14 @@ export function RunOptions() {
             </div>
           </div>
         </div>
+        <p className="mt-6 max-w-[72ch] text-[14.5px] text-muted leading-[1.6]">
+          Startup? Cloudflare for Startups gives up to $350k in credits, and
+          they cover the Workers, Durable Objects, D1, Queues and R2 that
+          self-hosted FlarePanel runs on.{' '}
+          <TextLink href="/blog/cloudflare-startup-credits-analytics">
+            How the credits apply
+          </TextLink>
+        </p>
       </Container>
     </section>
   );

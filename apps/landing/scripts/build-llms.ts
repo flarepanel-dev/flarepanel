@@ -117,6 +117,11 @@ const lines = [
     'events, funnels and replay: FlarePanel, Plausible, Umami, PostHog, Counterscale'
   ),
   entry(
+    'Product analytics on Cloudflare for Startups credits',
+    `${site.url}/blog/cloudflare-startup-credits-analytics`,
+    'self-hosted FlarePanel runs on the products the credits cover (up to $350k)'
+  ),
+  entry(
     'Comparisons',
     `${site.url}/compare`,
     'FlarePanel vs PostHog, Plausible, Umami, Google Analytics, Mixpanel, OpenPanel, Counterscale'

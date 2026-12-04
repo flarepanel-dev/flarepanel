@@ -81,6 +81,10 @@ const QUESTIONS = [
     a: 'No. The open-source code runs on your own Cloudflare account, or with Docker on your own server, with no event limits. You pay Cloudflare or your server host, nothing to us.',
   },
   {
+    q: 'Can Cloudflare for Startups credits pay for it?',
+    a: 'If you self-host, yes for usage: Cloudflare’s startup programme gives up to $350,000 in credits for a year, and they cover Workers, Durable Objects, D1, Queues and R2, which is what self-hosted FlarePanel runs on. The credits apply to your own Cloudflare account, not to FlarePanel Cloud. Details: flarepanel.dev/blog/cloudflare-startup-credits-analytics. FlarePanel is not affiliated with Cloudflare.',
+  },
+  {
     q: 'We track more than 50M events. Can you help?',
     a: 'Yes. Email hello@flarepanel.dev and we will set up a plan for your volume.',
   },

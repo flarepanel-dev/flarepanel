@@ -262,4 +262,17 @@ export const BLOG_SEO: Record<string, PostSeo> = {
       'privacy-friendly analytics',
     ],
   },
+  'cloudflare-startup-credits-analytics': {
+    title: 'Product analytics on Cloudflare for Startups credits',
+    description:
+      'Cloudflare for Startups credits (up to $350k) cover Workers, Durable Objects, D1, Queues and R2: run open-source product analytics on them. Tiers, costs, caveats.',
+    keywords: [
+      'Cloudflare for Startups',
+      'Cloudflare startup credits',
+      'Cloudflare startup program analytics',
+      'self-hosted analytics Cloudflare credits',
+      'product analytics for startups',
+      'free analytics for startups',
+    ],
+  },
 };

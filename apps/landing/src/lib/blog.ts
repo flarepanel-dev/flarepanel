@@ -12,6 +12,7 @@ import * as builders from '@/content/blog/analytics-wordpress-framer-webflow';
 import * as robots from '@/content/blog/block-or-allow-ai-crawlers';
 import * as cfWebAnalytics from '@/content/blog/cloudflare-web-analytics-alternative';
 import * as cfAlternatives from '@/content/blog/cloudflare-web-analytics-alternatives';
+import * as startupCredits from '@/content/blog/cloudflare-startup-credits-analytics';
 import * as cookieless from '@/content/blog/cookieless-visitor-counting';
 import * as architecture from '@/content/blog/how-flarepanel-runs-on-cloudflare';
 import * as introducing from '@/content/blog/introducing-flarepanel';
@@ -62,6 +63,7 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   crawlerAgents,
   workersSelfHost,
   cfAlternatives,
+  startupCredits,
 ];
 
 /** Newest first. */
