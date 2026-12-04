@@ -225,7 +225,7 @@ function ReplayPlayer({ running }: { running: boolean }) {
             Simple plans for growing teams
           </div>
           <div className="mx-auto mt-1 w-[70%] text-center text-[#71717a] text-[9px]">
-            Start free for 30 days. No card needed.
+            Start free. No card needed.
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2">
             {['Starter', 'Team', 'Scale'].map((plan, i) => (

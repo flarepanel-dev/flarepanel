@@ -319,6 +319,10 @@
   }
 }
 
+.blog-body td code {
+  white-space: nowrap;
+}
+
 /* Blog posts: the legal reading rhythm plus code, quotes and notes. */
 .blog-body p,
 .blog-body li {

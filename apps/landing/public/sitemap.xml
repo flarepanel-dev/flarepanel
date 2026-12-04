@@ -2,8 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://flarepanel.dev/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://flarepanel.dev/pricing</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://flarepanel.dev/tools</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/url-checker</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/ai-crawler-checker</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/ip-lookup</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://flarepanel.dev/compare</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/posthog</loc><lastmod>2026-11-28</lastmod></url>
@@ -14,6 +15,9 @@
   <url><loc>https://flarepanel.dev/compare/openpanel</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/counterscale</loc><lastmod>2026-11-29</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/cloudflare-web-analytics</loc><lastmod>2026-12-03</lastmod></url>
+  <url><loc>https://flarepanel.dev/blog/ai-crawler-user-agents</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://flarepanel.dev/blog/self-hosted-analytics-cloudflare-workers</loc><lastmod>2026-12-04</lastmod></url>
+  <url><loc>https://flarepanel.dev/blog/cloudflare-web-analytics-alternatives</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/analytics-without-clickhouse</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/track-ai-referral-traffic</loc><lastmod>2026-12-01</lastmod></url>
   <url><loc>https://flarepanel.dev/blog/cloudflare-web-analytics-alternative</loc><lastmod>2026-12-01</lastmod></url>

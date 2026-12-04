@@ -5,11 +5,13 @@
 import type { ComponentType } from 'react';
 import * as ownKey from '@/content/blog/ai-analytics-own-key';
 import * as aiAnswers from '@/content/blog/ai-answer-visibility';
+import * as crawlerAgents from '@/content/blog/ai-crawler-user-agents';
 import * as mcp from '@/content/blog/analytics-mcp-server';
 import * as noClickhouse from '@/content/blog/analytics-without-clickhouse';
 import * as builders from '@/content/blog/analytics-wordpress-framer-webflow';
 import * as robots from '@/content/blog/block-or-allow-ai-crawlers';
 import * as cfWebAnalytics from '@/content/blog/cloudflare-web-analytics-alternative';
+import * as cfAlternatives from '@/content/blog/cloudflare-web-analytics-alternatives';
 import * as cookieless from '@/content/blog/cookieless-visitor-counting';
 import * as architecture from '@/content/blog/how-flarepanel-runs-on-cloudflare';
 import * as introducing from '@/content/blog/introducing-flarepanel';
@@ -17,6 +19,7 @@ import * as openpanel from '@/content/blog/moving-from-openpanel';
 import * as replay from '@/content/blog/open-source-session-replay';
 import * as openpanelCloudflare from '@/content/blog/openpanel-alternative-cloudflare';
 import * as docker from '@/content/blog/self-host-analytics-docker';
+import * as workersSelfHost from '@/content/blog/self-hosted-analytics-cloudflare-workers';
 import * as crawlers from '@/content/blog/track-ai-crawlers';
 import * as aiReferrals from '@/content/blog/track-ai-referral-traffic';
 
@@ -56,6 +59,9 @@ const MODULES: { meta: PostMeta; default: ComponentType }[] = [
   replay,
   robots,
   noClickhouse,
+  crawlerAgents,
+  workersSelfHost,
+  cfAlternatives,
 ];
 
 /** Newest first. */

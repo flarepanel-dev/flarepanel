@@ -27,6 +27,7 @@ const PUBLISHED_LIMITS = {
   '/mcp': { max: 60, windowMs: 60_000 },
   '/misc/favicon': { max: 100, windowMs: 10_000 },
   '/tools/site-checker': { max: 10, windowMs: 60_000 },
+  '/tools/ai-crawler-check': { max: 10, windowMs: 60_000 },
   '/tools/ip-lookup': { max: 20, windowMs: 60_000 },
 } as const;
 

@@ -95,6 +95,38 @@ const lines = [
   ),
   entry('Script tag', `${site.url}/op1.js`, 'the hosted browser tracker'),
   '',
+  '## Free tools and guides',
+  entry(
+    'AI crawler checker',
+    `${site.url}/tools/ai-crawler-checker`,
+    'is GPTBot, ClaudeBot or PerplexityBot blocked by a site’s robots.txt'
+  ),
+  entry(
+    'AI crawler user agents',
+    `${site.url}/blog/ai-crawler-user-agents`,
+    'GPTBot, ClaudeBot, PerplexityBot and others by operator and purpose'
+  ),
+  entry(
+    'Self-hosted analytics on Cloudflare Workers',
+    `${site.url}/blog/self-hosted-analytics-cloudflare-workers`,
+    'FlarePanel, Counterscale and Agent Analytics compared'
+  ),
+  entry(
+    'Cloudflare Web Analytics alternatives',
+    `${site.url}/blog/cloudflare-web-analytics-alternatives`,
+    'events, funnels and replay: FlarePanel, Plausible, Umami, PostHog, Counterscale'
+  ),
+  entry(
+    'Comparisons',
+    `${site.url}/compare`,
+    'FlarePanel vs PostHog, Plausible, Umami, Google Analytics, Mixpanel, OpenPanel, Counterscale'
+  ),
+  entry(
+    'Pricing',
+    `${site.url}/pricing`,
+    'Free plan 3,000 events a month; paid from $1'
+  ),
+  '',
   ...docSections,
   ...(looseLinks.length ? ['## More', ...looseLinks, ''] : []),
   '## SDKs on npm',

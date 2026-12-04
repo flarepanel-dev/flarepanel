@@ -139,8 +139,7 @@ export default async function BlogPost({
               Try FlarePanel
             </h2>
             <p className="mt-2 text-[15px] text-muted leading-[1.6]">
-              Open-source analytics on Cloudflare. Free for 30 days, no card
-              needed.
+              Open-source analytics on Cloudflare. Free for 3,000 events a month, no card needed.
             </p>
             <div className="mt-5">
               <EarlyAccessButton />

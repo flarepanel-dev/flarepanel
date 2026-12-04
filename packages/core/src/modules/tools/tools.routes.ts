@@ -1,8 +1,9 @@
-// Both routes stay unauthenticated and hidden from the OpenAPI document,
+// The routes stay unauthenticated and hidden from the OpenAPI document,
 // deliberately.
 
 import { z } from 'zod';
 import { defineRoutes } from '../../http/define';
+import { runAiCrawlerCheck } from './src/ai-crawler-access';
 import { runIpLookup } from './src/ip-lookup';
 import { runSiteCheck } from './src/site-checker';
 
@@ -26,6 +27,25 @@ export const toolsRoutes = defineRoutes((app) =>
       },
       {
         query: z.object({ url: z.string().optional() }),
+        detail: { tags: TAGS, hide: true },
+      }
+    )
+    .get(
+      '/tools/ai-crawler-check',
+      async ({ query, ctx, status }) => {
+        const outcome = await runAiCrawlerCheck(
+          ctx.config,
+          query.domain,
+          ctx.headers,
+          ctx.logger
+        );
+        if (outcome.status !== 200) {
+          return status(outcome.status, { error: outcome.error });
+        }
+        return outcome.result;
+      },
+      {
+        query: z.object({ domain: z.string().optional() }),
         detail: { tags: TAGS, hide: true },
       }
     )

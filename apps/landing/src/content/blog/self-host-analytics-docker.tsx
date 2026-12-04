@@ -134,7 +134,7 @@ docker compose --profile proxy up -d`}</Pre>
         <A href="https://dashboard.flarepanel.dev/onboarding">
           the hosted version
         </A>{' '}
-        starts with a 30-day free trial.
+        has a Free plan: 3,000 events a month, no card.
       </p>
     </>
   );

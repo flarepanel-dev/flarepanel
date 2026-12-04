@@ -240,7 +240,7 @@ alarm: close idle sessions (session_end), checkpoint,
         <A href="https://dashboard.flarepanel.dev/onboarding">
           create a project on the hosted service
         </A>
-        , which is free for the first 30 days.
+        , which is free up to 3,000 events a month.
       </p>
     </>
   );

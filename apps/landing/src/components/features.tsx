@@ -321,6 +321,8 @@ const BANDS: Array<{
   body: string;
   points: string[];
   link: { label: string; href: string };
+  /** A second, quieter link, such as a free tool. */
+  extra?: { label: string; href: string };
   visual: ReactNode;
 }> = [
   {
@@ -336,6 +338,10 @@ const BANDS: Array<{
     link: {
       label: 'AI crawler tracking',
       href: `${site.docs}/tracking/ai-crawlers`,
+    },
+    extra: {
+      label: 'Check your robots.txt for free',
+      href: '/tools/ai-crawler-checker',
     },
     visual: <CrawlerPanel />,
   },
@@ -434,6 +440,14 @@ export function Features() {
                     className="size-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5"
                   />
                 </a>
+                {band.extra ? (
+                  <a
+                    className="mt-6 ml-6 inline-flex items-center text-[15px] text-muted underline decoration-rule underline-offset-[0.3em] transition-colors hover:text-paper hover:decoration-rule-strong"
+                    href={band.extra.href}
+                  >
+                    {band.extra.label}
+                  </a>
+                ) : null}
               </div>
               <div className={`min-w-0 ${i % 2 === 1 ? 'lg:order-1' : ''}`}>
                 {band.visual}

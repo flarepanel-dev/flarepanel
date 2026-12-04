@@ -9,7 +9,7 @@ import { Container } from '@/components/ui';
 export const metadata: Metadata = {
   title: 'Free website tools: FlarePanel',
   description:
-    'Free tools from FlarePanel: check any page for status, speed, SEO tags and security headers, or look up where an IP address is.',
+    'Free tools from FlarePanel: check which AI crawlers your robots.txt allows, check any page for status, speed, SEO tags and security headers, or look up an IP address.',
   alternates: { canonical: '/tools' },
 };
 

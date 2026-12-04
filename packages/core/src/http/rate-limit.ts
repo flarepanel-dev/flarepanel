@@ -265,6 +265,13 @@ export const HTTP_RATE_LIMITS: readonly (HttpRateLimit & {
     windowMs: 60_000,
   },
   {
+    prefix: '/tools/ai-crawler-check',
+    scope: 'ai-crawler-check',
+    keyBy: 'ip',
+    max: 10,
+    windowMs: 60_000,
+  },
+  {
     prefix: '/tools/ip-lookup',
     scope: 'ip-lookup',
     keyBy: 'ip',

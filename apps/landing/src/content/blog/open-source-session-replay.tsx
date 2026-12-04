@@ -165,7 +165,7 @@ export const op = new FlarePanel({
         <A href="https://dashboard.flarepanel.dev/onboarding">
           create a project
         </A>
-        ; the first 30 days are free. Self-hosting is covered in the{' '}
+        ; the Free plan covers 3,000 events a month, no card needed. Self-hosting is covered in the{' '}
         <A href="https://docs.flarepanel.dev/self-hosting/deploy">
           deploy guide
         </A>

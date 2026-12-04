@@ -167,7 +167,7 @@ export default function Post() {
         . If you run your own FlarePanel, each one has a self-hosted setting for
         your API address. If you do not have an account yet,{' '}
         <A href="https://dashboard.flarepanel.dev/onboarding">
-          the first 30 days are free
+          the Free plan covers 3,000 events a month
         </A>
         , no card needed.
       </p>

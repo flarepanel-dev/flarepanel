@@ -20,7 +20,7 @@ export const meta: PostMeta = {
     },
     {
       q: 'Do I have to self-host?',
-      a: 'No. FlarePanel Cloud runs the same code for you, from $1 a month for 5,000 events, with a 30-day free trial and no card.',
+      a: 'No. FlarePanel Cloud runs the same code for you, from $1 a month for 5,000 events, with a Free plan of 3,000 events a month and no card.',
     },
   ],
 };

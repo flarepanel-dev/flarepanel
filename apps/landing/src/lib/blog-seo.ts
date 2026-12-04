@@ -221,4 +221,45 @@ export const BLOG_SEO: Record<string, PostSeo> = {
       'ClickHouse analytics',
     ],
   },
+  'ai-crawler-user-agents': {
+    title: 'AI crawler user agents list: GPTBot, ClaudeBot and more',
+    description:
+      'Every AI crawler user agent that matters for robots.txt: GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended and more, by operator and purpose.',
+    keywords: [
+      'AI crawler user agents',
+      'GPTBot user agent',
+      'ClaudeBot user agent',
+      'PerplexityBot user agent',
+      'AI bot list',
+      'OAI-SearchBot',
+      'Google-Extended',
+      'robots.txt AI bots',
+    ],
+  },
+  'self-hosted-analytics-cloudflare-workers': {
+    title: 'Self-hosted analytics on Cloudflare Workers, compared',
+    description:
+      'The open-source analytics tools you can run on your own Cloudflare account: FlarePanel, Counterscale and Agent Analytics. Storage, features and Workers plan.',
+    keywords: [
+      'self-hosted analytics Cloudflare Workers',
+      'Cloudflare Workers analytics',
+      'analytics on Cloudflare D1',
+      'Counterscale alternative',
+      'open-source analytics Cloudflare',
+      'serverless analytics',
+    ],
+  },
+  'cloudflare-web-analytics-alternatives': {
+    title: 'Cloudflare Web Analytics alternatives (events, funnels, replay)',
+    description:
+      'Five Cloudflare Web Analytics alternatives compared: custom events, UTM campaigns, funnels, replay, free plans and cookies for FlarePanel, Plausible, Umami, PostHog.',
+    keywords: [
+      'Cloudflare Web Analytics alternatives',
+      'Cloudflare analytics alternative',
+      'Cloudflare Web Analytics custom events',
+      'Plausible vs Cloudflare Web Analytics',
+      'Umami vs Cloudflare Web Analytics',
+      'privacy-friendly analytics',
+    ],
+  },
 };

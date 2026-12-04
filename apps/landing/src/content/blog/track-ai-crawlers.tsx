@@ -189,7 +189,7 @@ export default withCrawlCapture({
         <A href="https://dashboard.flarepanel.dev/onboarding">
           create a project
         </A>
-        . The first 30 days are free.
+        . The Free plan covers 3,000 events a month, no card needed.
       </p>
     </>
   );

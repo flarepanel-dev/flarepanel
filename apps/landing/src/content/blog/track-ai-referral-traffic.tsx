@@ -172,7 +172,7 @@ export default function Post() {
         <A href="https://dashboard.flarepanel.dev/onboarding">
           Create a project
         </A>
-        ; the first 30 days are free.
+        ; the Free plan covers 3,000 events a month, no card needed.
       </p>
     </>
   );

@@ -185,7 +185,7 @@ export const op = new FlarePanel({
       <p>
         FlarePanel runs entirely on Cloudflare: Workers, Durable Objects, D1, R2
         and Queues, with no servers or databases to run. You can use the hosted
-        service, which starts with a 30-day free trial, or deploy the same
+        service, which is free up to 3,000 events a month, or deploy the same
         AGPL-3.0 code to your own Cloudflare account. If you would rather keep a
         server, the same code also runs with Docker. The{' '}
         <A href="/blog/how-flarepanel-runs-on-cloudflare">architecture post</A>{' '}

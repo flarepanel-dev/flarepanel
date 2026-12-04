@@ -10,6 +10,7 @@ export const site = {
   api: 'https://api.flarepanel.dev',
   openpanel: 'https://github.com/Openpanel-dev/openpanel',
   x: 'https://x.com/FlarePanel',
+  youtube: 'https://www.youtube.com/@flarepanel',
   status: 'https://status.flarepanel.dev',
   contact: 'mailto:hello@flarepanel.dev',
   /** This site's own FlarePanel project (public client ID; see the privacy draft). */

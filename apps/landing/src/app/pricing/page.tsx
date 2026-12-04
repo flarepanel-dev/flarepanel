@@ -419,6 +419,20 @@ export default function PricingPage() {
         </section>
 
         <ClosingCta />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: QUESTIONS.map(({ q, a }) => ({
+                '@type': 'Question',
+                name: q,
+                acceptedAnswer: { '@type': 'Answer', text: a },
+              })),
+            }),
+          }}
+          type="application/ld+json"
+        />
       </main>
       <Footer />
     </>

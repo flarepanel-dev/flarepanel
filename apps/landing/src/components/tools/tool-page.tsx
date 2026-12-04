@@ -14,6 +14,11 @@ export const TOOLS_API =
 
 export const TOOLS = [
   {
+    href: '/tools/ai-crawler-checker',
+    name: 'AI crawler checker',
+    body: 'Is GPTBot, ClaudeBot or PerplexityBot blocked? Reads any site’s robots.txt and shows each AI crawler’s access.',
+  },
+  {
     href: '/tools/url-checker',
     name: 'URL checker',
     body: 'Status, speed, redirects, SEO tags, social previews and security headers of any public page.',
@@ -81,7 +86,8 @@ export function ToolPage({
               </div>
               <p className="mt-1.5 text-[15px] text-muted">
                 FlarePanel shows who visits, from where and what they do, with
-                one script and no cookie banner. 30 days free.
+                one script and no cookie banner. Free up to 3,000 events a
+                month.
               </p>
             </a>
           </div>

@@ -375,6 +375,8 @@ export {
 } from './modules/share/share.constants';
 export { createShareService } from './modules/share/share.service';
 export { toSubscriptionDiscount } from './modules/subscription/subscription.service';
+export type { AiCrawlerCheckResult } from './modules/tools/src/ai-crawler-access';
+export { runAiCrawlerCheck } from './modules/tools/src/ai-crawler-access';
 export { runIpLookup } from './modules/tools/src/ip-lookup';
 export type { SiteCheckResult } from './modules/tools/src/site-checker';
 export { runSiteCheck } from './modules/tools/src/site-checker';
