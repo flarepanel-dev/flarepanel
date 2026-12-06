@@ -104,7 +104,7 @@ const lines = [
   entry(
     'SEO and AI readiness checker',
     `${site.url}/tools/seo-checker`,
-    'about 40 SEO and AI search checks on any page, with a fix for each'
+    'about 50 SEO and AI search checks, broken links, 10 sampled pages and a Lighthouse browser test'
   ),
   entry(
     'SEO and AI readiness checklist',

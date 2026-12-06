@@ -29,6 +29,7 @@ const PUBLISHED_LIMITS = {
   '/tools/site-checker': { max: 10, windowMs: 60_000 },
   '/tools/ai-crawler-check': { max: 10, windowMs: 60_000 },
   '/tools/seo-audit': { max: 6, windowMs: 60_000 },
+  '/tools/pagespeed': { max: 6, windowMs: 60_000 },
   '/tools/ip-lookup': { max: 20, windowMs: 60_000 },
 } as const;
 

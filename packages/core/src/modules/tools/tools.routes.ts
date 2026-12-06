@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { defineRoutes } from '../../http/define';
 import { runAiCrawlerCheck } from './src/ai-crawler-access';
 import { runIpLookup } from './src/ip-lookup';
+import { runPageSpeed } from './src/pagespeed';
 import { runSeoAudit } from './src/seo-audit';
 import { runSiteCheck } from './src/site-checker';
 
@@ -54,6 +55,25 @@ export const toolsRoutes = defineRoutes((app) =>
       '/tools/seo-audit',
       async ({ query, ctx, status }) => {
         const outcome = await runSeoAudit(
+          ctx.config,
+          query.url,
+          ctx.headers,
+          ctx.logger
+        );
+        if (outcome.status !== 200) {
+          return status(outcome.status, { error: outcome.error });
+        }
+        return outcome.result;
+      },
+      {
+        query: z.object({ url: z.string().optional() }),
+        detail: { tags: TAGS, hide: true },
+      }
+    )
+    .get(
+      '/tools/pagespeed',
+      async ({ query, ctx, status }) => {
+        const outcome = await runPageSpeed(
           ctx.config,
           query.url,
           ctx.headers,

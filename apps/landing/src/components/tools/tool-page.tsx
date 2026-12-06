@@ -18,7 +18,7 @@ export const TOOLS = [
   {
     href: '/tools/seo-checker',
     name: 'SEO and AI readiness checker',
-    body: 'About 40 checks on one page: titles, canonicals, structured data, AI crawler access, llms.txt, speed and security, each with a fix.',
+    body: 'About 50 checks with fixes, broken links, 10 sampled pages and a real-browser Lighthouse test with Core Web Vitals.',
   },
   {
     href: '/tools/ai-crawler-checker',
