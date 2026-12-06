@@ -2,11 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://flarepanel.dev/</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/pricing</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://flarepanel.dev/tools</loc><lastmod>2026-12-06</lastmod></url>
-  <url><loc>https://flarepanel.dev/tools/seo-checker</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/seo-checker</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/url-checker</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/ai-crawler-checker</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/tools/ip-lookup</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/llms-txt-generator</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/robots-txt-generator</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/og-preview</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/utm-builder</loc><lastmod>2026-12-07</lastmod></url>
+  <url><loc>https://flarepanel.dev/tools/seo-badge</loc><lastmod>2026-12-07</lastmod></url>
   <url><loc>https://flarepanel.dev/compare</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/posthog</loc><lastmod>2026-12-06</lastmod></url>
   <url><loc>https://flarepanel.dev/compare/plausible</loc><lastmod>2026-12-06</lastmod></url>

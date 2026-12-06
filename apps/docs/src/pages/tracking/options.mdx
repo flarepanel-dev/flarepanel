@@ -2,13 +2,13 @@
 # Ask AI and feedback need a server; this site is static.
 showAskAi: false
 showFeedback: false
-title: SDK options
-description: Every option of the web and server SDKs.
+title: SDK options and methods
+description: Every option of the FlarePanel web and server SDKs, with defaults, and every method you can call to track events and users.
 ---
 
 # SDK options
 
-| Option | Type | Default | |
+| Option | Type | Default | Description |
 |---|---|---|---|
 | `clientId` | `string` | required | Your project's client ID |
 | `clientSecret` | `string` | | Server only. Never ship it to browsers |
@@ -23,7 +23,7 @@ description: Every option of the web and server SDKs.
 
 ## Methods
 
-| Method | |
+| Method | Description |
 |---|---|
 | `track(name, properties?)` | Send an event |
 | `identify({ profileId, ...})` | Tie events to a user and update their profile |

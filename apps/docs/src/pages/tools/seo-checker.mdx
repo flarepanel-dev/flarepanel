@@ -103,9 +103,23 @@ It answers with `scores`, `lab`, `field` (null without real-user data), `issues`
 
 Each endpoint allows 6 checks a minute per IP address and answers `429` above that. It is meant for spot checks, not for monitoring: the response format may change.
 
+## Score badge
+
+The [SEO score badge](https://flarepanel.dev/tools/seo-badge) shows a page's score as an SVG image for a README or footer:
+
+```md
+[![SEO score](https://api.flarepanel.dev/tools/seo-badge?url=example.com)](https://flarepanel.dev/tools/seo-checker?url=example.com)
+```
+
+The score is the checker's score without the Lighthouse test. It is kept for a day per address (only a hash of the address is stored), fresh checks across all badges are capped at 1,000 a day, and each IP address can load 60 badges a minute. When a check fails or the cap is reached, the badge says so instead of a score.
+
 ## Other free tools
 
+- [llms.txt generator](https://flarepanel.dev/tools/llms-txt-generator): an llms.txt built from a site's home page and up to 30 sitemap pages (`GET /tools/llms-txt?url=`, 6 a minute per IP).
+- [AI robots.txt generator](https://flarepanel.dev/tools/robots-txt-generator): a robots.txt that blocks or allows AI training and AI search crawlers separately, built in the browser.
 - [AI crawler checker](https://flarepanel.dev/tools/ai-crawler-checker): which AI crawlers a site's robots.txt allows, bot by bot.
+- [Open Graph preview](https://flarepanel.dev/tools/og-preview): how a link looks when shared, and which social tags are missing.
+- [UTM link builder](https://flarepanel.dev/tools/utm-builder): campaign links with consistent UTM values, built in the browser.
 - [URL checker](https://flarepanel.dev/tools/url-checker): status, redirects, response time, social tags and security headers.
 - [IP lookup](https://flarepanel.dev/tools/ip-lookup): country, region and city of an IP address.
 

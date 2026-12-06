@@ -40,7 +40,7 @@ const MAX_HTML_BYTES = 3_000_000;
 const MAX_TEXT_BYTES = 512 * 1024;
 const WINDOW_MS = 60 * 1000;
 const MAX_PER_WINDOW = 6;
-const USER_AGENT =
+export const USER_AGENT =
   'Mozilla/5.0 (compatible; FlarePanel-SEOChecker/1.0; +https://flarepanel.dev/tools/seo-checker)';
 
 export type SeoCategory =
@@ -173,7 +173,7 @@ function check(
     : { id, category, label, status, message, fix };
 }
 
-function absolute(href: string | undefined, base: string): URL | null {
+export function absolute(href: string | undefined, base: string): URL | null {
   if (!href) {
     return null;
   }
@@ -1298,11 +1298,27 @@ function articleTrust($: cheerio.CheerioAPI): SeoCheck[] {
   ];
 }
 
+/**
+ * Other sites often refuse automated requests (401, 403, 429, and 999 on
+ * LinkedIn) while the page works fine in a browser: those are not counted as
+ * broken. On your own site the same answers are worth fixing.
+ */
+const BOT_REFUSALS = new Set([401, 403, 429, 999]);
+
+export function isRefusedLink(l: LinkResult): boolean {
+  return !l.internal && l.status !== null && BOT_REFUSALS.has(l.status);
+}
+
+export function isBrokenLink(l: LinkResult): boolean {
+  return (l.status === null || l.status >= 400) && !isRefusedLink(l);
+}
+
 function linkChecks(links: LinkResult[] | undefined): SeoCheck[] {
   if (!links?.length) {
     return [];
   }
-  const broken = links.filter((l) => l.status === null || l.status >= 400);
+  const broken = links.filter(isBrokenLink);
+  const refused = links.filter(isRefusedLink).length;
   if (!broken.length) {
     return [
       check(
@@ -1310,7 +1326,9 @@ function linkChecks(links: LinkResult[] | undefined): SeoCheck[] {
         'broken-links',
         'No broken links',
         'pass',
-        `${links.length} links tested; all answered.`
+        refused
+          ? `${links.length} links tested; none broken. ${refused} on other sites refused automated checks (${refused === 1 ? 'a 401, 403 or 429' : '401, 403 or 429'}), which is normal and not counted.`
+          : `${links.length} links tested; all answered.`
       ),
     ];
   }
@@ -1548,9 +1566,7 @@ export function auditPage(
       words: wordCount,
     },
     sitePages: input.sitePages ?? [],
-    brokenLinks: (input.links ?? []).filter(
-      (l) => l.status === null || l.status >= 400
-    ),
+    brokenLinks: (input.links ?? []).filter(isBrokenLink),
     linksTested: input.links?.length ?? 0,
   };
 }
@@ -1585,7 +1601,7 @@ export function normalizePageUrl(input: string): URL | null {
   }
 }
 
-async function fetchText(
+export async function fetchText(
   url: URL,
   accept: string
 ): Promise<{ status: number; text: string } | null> {
@@ -1663,6 +1679,17 @@ export async function runSeoAudit(
     };
   }
 
+  return auditUrl(url, logger);
+}
+
+/**
+ * The audit itself, without the per-visitor limit: for callers that apply
+ * their own limits and caching (the SEO badge).
+ */
+export async function auditUrl(
+  url: URL,
+  logger?: Pick<Logger, 'error'>
+): Promise<SeoAuditOutcome> {
   try {
     await assertPublicUrl(url);
   } catch (error) {

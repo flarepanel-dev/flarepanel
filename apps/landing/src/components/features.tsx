@@ -80,7 +80,7 @@ export function Facts() {
 
 function SampleTag() {
   return (
-    <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[9.5px] text-faint uppercase tracking-[0.08em]">
+    <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-[9.5px] text-muted uppercase tracking-[0.08em]">
       Sample data
     </span>
   );

@@ -147,7 +147,7 @@ export function Footer() {
           </a>
         </span>
         <span>Served from Cloudflare Workers</span>
-        <p className="w-full text-[12px] text-faint/80">
+        <p className="w-full text-[12px] text-faint">
           Cloudflare, the Cloudflare logo, Cloudflare Workers, Durable Objects,
           R2, D1 and Queues, and their product icons are trademarks and/or
           registered trademarks of Cloudflare, Inc. in the United States and

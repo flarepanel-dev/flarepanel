@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import {
   LighthousePanel,
   type LighthouseState,
@@ -109,9 +109,10 @@ export function SeoChecker() {
     }
   }
 
-  async function run(event?: FormEvent) {
+  async function run(event?: FormEvent, preset?: string) {
     event?.preventDefault();
-    if (!url.trim()) {
+    const address = (preset ?? url).trim();
+    if (!address) {
       setError('Enter a page address, such as example.com');
       return;
     }
@@ -120,7 +121,7 @@ export function SeoChecker() {
     setLh(null);
     try {
       const response = await fetch(
-        `${TOOLS_API}/tools/seo-audit?url=${encodeURIComponent(url.trim())}`
+        `${TOOLS_API}/tools/seo-audit?url=${encodeURIComponent(address)}`
       );
       const body = (await response.json()) as Audit & { error?: string };
       if (!response.ok) {
@@ -141,6 +142,16 @@ export function SeoChecker() {
       setLoading(false);
     }
   }
+
+  // A link such as /tools/seo-checker?url=example.com (from a score badge)
+  // fills in the address and runs the check.
+  useEffect(() => {
+    const preset = new URLSearchParams(window.location.search).get('url');
+    if (preset) {
+      setUrl(preset);
+      run(undefined, preset);
+    }
+  }, []);
 
   const counts = result
     ? {
@@ -407,6 +418,17 @@ export function SeoChecker() {
                 Nothing to fix. Untick the box above to see every check.
               </p>
             ) : null}
+
+            <p className="text-[14.5px] text-muted">
+              Proud of the score?{' '}
+              <a
+                className="text-ember underline underline-offset-2"
+                href={`/tools/seo-badge?url=${encodeURIComponent(result.finalUrl)}`}
+              >
+                Get a badge for your README or footer
+              </a>{' '}
+              that shows it and updates daily.
+            </p>
 
             <a
               className="group flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-chart-ember/40 bg-panel p-6 transition-colors hover:border-chart-ember"

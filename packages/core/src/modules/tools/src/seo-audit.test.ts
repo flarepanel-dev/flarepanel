@@ -295,6 +295,31 @@ describe('site-wide checks', () => {
     expect(statusOf(external, 'broken-links')).toBe('warn');
   });
 
+  it('does not count other sites refusing bots as broken', () => {
+    const result = auditPage(
+      input({
+        links: [
+          { url: 'https://dash.other.test/', internal: false, status: 403 },
+          { url: 'https://linkedin.test/', internal: false, status: 999 },
+          { url: 'https://acme.test/admin', internal: true, status: 403 },
+        ],
+      })
+    );
+    // The internal 403 still counts; the external refusals do not.
+    expect(result.brokenLinks.map((l) => l.url)).toEqual([
+      'https://acme.test/admin',
+    ]);
+    const external = auditPage(
+      input({
+        links: [
+          { url: 'https://dash.other.test/', internal: false, status: 403 },
+        ],
+      })
+    );
+    expect(statusOf(external, 'broken-links')).toBe('pass');
+    expect(external.brokenLinks).toHaveLength(0);
+  });
+
   it('checks hreflang codes, image formats and article bylines', () => {
     const html = GOOD_HTML.replace(
       '</head>',

@@ -112,6 +112,31 @@ const lines = [
     'what search engines and AI assistants need from a page'
   ),
   entry(
+    'llms.txt generator',
+    `${site.url}/tools/llms-txt-generator`,
+    'writes an llms.txt from a site’s home page and sitemap'
+  ),
+  entry(
+    'AI robots.txt generator',
+    `${site.url}/tools/robots-txt-generator`,
+    'a robots.txt that blocks or allows AI training and AI search crawlers separately'
+  ),
+  entry(
+    'Open Graph preview',
+    `${site.url}/tools/og-preview`,
+    'how a link looks when shared on X, LinkedIn, Slack and Facebook'
+  ),
+  entry(
+    'UTM link builder',
+    `${site.url}/tools/utm-builder`,
+    'campaign links with utm_source, utm_medium and utm_campaign'
+  ),
+  entry(
+    'SEO score badge',
+    `${site.url}/tools/seo-badge`,
+    'an SEO and AI readiness score badge for a README or footer'
+  ),
+  entry(
     'AI crawler checker',
     `${site.url}/tools/ai-crawler-checker`,
     'is GPTBot, ClaudeBot or PerplexityBot blocked by a site’s robots.txt'
