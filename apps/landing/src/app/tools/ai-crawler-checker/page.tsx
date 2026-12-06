@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AiCrawlerChecker } from '@/components/tools/ai-crawler-checker';
 import { ToolPage } from '@/components/tools/tool-page';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'AI crawler checker: is GPTBot or ClaudeBot blocked? · FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'AI crawler checker: is GPTBot or ClaudeBot blocked?',
   description:
-    'Free check of any site’s robots.txt: see whether GPTBot, ClaudeBot, PerplexityBot, Google-Extended and other AI crawlers are allowed or blocked. No sign-up.',
-  alternates: { canonical: '/tools/ai-crawler-checker' },
+    'Free robots.txt check: see whether GPTBot, ClaudeBot, PerplexityBot, Google-Extended and other AI crawlers may visit any site. No sign-up.',
+  path: '/tools/ai-crawler-checker',
   keywords: [
     'AI crawler checker',
     'robots.txt checker',
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
     'Google-Extended',
     'PerplexityBot',
   ],
-};
+});
 
 const FAQ = [
   {

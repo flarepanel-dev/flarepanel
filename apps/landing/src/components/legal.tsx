@@ -6,9 +6,11 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Footer } from './footer';
+import { JsonLd } from './json-ld';
 import { Nav } from './nav';
 import { Container } from './ui';
 import { LEGAL_DRAFT, LEGAL_UPDATED } from '@/lib/legal';
+import { breadcrumbs } from '@/lib/seo';
 
 /**
  * Who runs FlarePanel Cloud. There is no company yet: the service is run as
@@ -59,7 +61,7 @@ export function LegalPage({
   return (
     <>
       <Nav />
-      <main className="border-rule border-t">
+      <main className="border-rule border-t" id="main">
         <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
           <nav aria-label="Legal" className="lg:sticky lg:top-24 lg:self-start">
             <p className="mb-3 text-[13px] text-faint uppercase tracking-[0.06em]">
@@ -106,6 +108,7 @@ export function LegalPage({
         </Container>
       </main>
       <Footer />
+      <JsonLd data={breadcrumbs([[title, path]])} />
     </>
   );
 }

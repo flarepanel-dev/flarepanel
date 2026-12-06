@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CloudflareIcon } from '@/components/cloudflare-icons';
 import { ClosingCta, Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { PlanPicker } from '@/components/pricing/plan-picker';
 import { Container, TextLink } from '@/components/ui';
@@ -15,14 +16,15 @@ import {
   TRIAL_EVENTS,
   yearly,
 } from '@/lib/pricing';
+import { breadcrumbs, pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Pricing: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'FlarePanel pricing: free plan, then pay per event',
   description:
-    'Pay for events, nothing else. A free plan with 3,000 events a month, paid plans from $1 a month for 5,000 events, every feature in every plan, and a 30-day free trial.',
-  alternates: { canonical: '/pricing' },
-};
+    'A free plan with 3,000 events a month, paid plans from $1 a month for 5,000 events, every feature in every plan, and a 30-day free trial.',
+  path: '/pricing',
+});
 
 const PROMISES = [
   {
@@ -439,6 +441,7 @@ export default function PricingPage() {
         />
       </main>
       <Footer />
+      <JsonLd data={breadcrumbs([['Pricing', '/pricing']])} />
     </>
   );
 }

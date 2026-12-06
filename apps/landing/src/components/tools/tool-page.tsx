@@ -4,8 +4,10 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container } from '@/components/ui';
+import { breadcrumbs } from '@/lib/seo';
 import { site } from '@/lib/site';
 
 /** The public API the tools call; a local build can point elsewhere. */
@@ -13,6 +15,11 @@ export const TOOLS_API =
   process.env.NEXT_PUBLIC_FLAREPANEL_API ?? 'https://api.flarepanel.dev';
 
 export const TOOLS = [
+  {
+    href: '/tools/seo-checker',
+    name: 'SEO and AI readiness checker',
+    body: 'About 40 checks on one page: titles, canonicals, structured data, AI crawler access, llms.txt, speed and security, each with a fix.',
+  },
   {
     href: '/tools/ai-crawler-checker',
     name: 'AI crawler checker',
@@ -94,6 +101,53 @@ export function ToolPage({
         </Container>
       </main>
       <Footer />
+      <JsonLd
+        data={breadcrumbs([
+          ['Free tools', '/tools'],
+          [title, path],
+        ])}
+      />
     </div>
+  );
+}
+
+/** Questions under a tool, with matching FAQPage structured data. */
+export function ToolFaq({
+  faq,
+  children,
+}: {
+  faq: { q: string; a: string }[];
+  children?: ReactNode;
+}) {
+  return (
+    <section className="mt-20 max-w-[72ch]">
+      <h2 className="font-semibold text-[26px] text-paper tracking-[-0.02em]">
+        Questions
+      </h2>
+      <dl className="mt-6 grid gap-6">
+        {faq.map(({ q, a }) => (
+          <div key={q}>
+            <dt className="font-medium text-[17px] text-paper">{q}</dt>
+            <dd className="mt-2 text-[16px] text-muted leading-[1.65]">{a}</dd>
+          </div>
+        ))}
+      </dl>
+      {children ? (
+        <div className="mt-8 text-[16px] text-muted leading-[1.65]">
+          {children}
+        </div>
+      ) : null}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: faq.map(({ q, a }) => ({
+            '@type': 'Question',
+            name: q,
+            acceptedAnswer: { '@type': 'Answer', text: a },
+          })),
+        }}
+      />
+    </section>
   );
 }

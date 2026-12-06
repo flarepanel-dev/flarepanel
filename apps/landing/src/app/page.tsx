@@ -9,35 +9,22 @@ import { HowItWorks } from '@/components/how-it-works';
 import { Nav } from '@/components/nav';
 import { ProductTour } from '@/components/product/product-tour';
 import { RunOptions } from '@/components/run-options';
+import { ORGANIZATION_ID, pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  alternates: {
-    canonical: '/',
-    types: { 'application/rss+xml': '/blog/rss.xml' },
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  title: 'FlarePanel: open-source analytics that runs on Cloudflare',
+  description:
+    'Open-source web and product analytics that runs entirely on Cloudflare: realtime dashboards, session replay, funnels and an AI analyst. No servers to run.',
+  path: '/',
+  alternateTypes: { 'application/rss+xml': '/blog/rss.xml' },
+});
 
-// Who we are and what the product is, for search engines and AI answers.
+// What the product is, for search engines and AI answers. The
+// Organization and WebSite it points at are in the layout.
 const JSON_LD = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${site.url}/#organization`,
-      name: site.name,
-      url: site.url,
-      logo: `${site.url}/logo.png`,
-      sameAs: [site.github, site.x, site.youtube],
-      email: 'hello@flarepanel.dev',
-    },
-    {
-      '@type': 'WebSite',
-      '@id': `${site.url}/#website`,
-      name: site.name,
-      url: site.url,
-      publisher: { '@id': `${site.url}/#organization` },
-    },
     {
       '@type': 'SoftwareApplication',
       name: site.name,
@@ -66,7 +53,7 @@ const JSON_LD = {
           url: `${site.url}/pricing`,
         },
       ],
-      publisher: { '@id': `${site.url}/#organization` },
+      publisher: { '@id': ORGANIZATION_ID },
     },
   ],
 };

@@ -31,10 +31,14 @@ const COLUMNS = [
   {
     title: 'Company',
     links: [
+      { label: 'About', href: '/about' },
       { label: 'Blog', href: '/blog' },
       { label: 'Contact', href: site.contact },
-      { label: 'X', href: site.x },
-      { label: 'GitHub', href: 'https://github.com/flarepanel-dev' },
+      { label: 'FlarePanel on X', href: site.x },
+      {
+        label: 'GitHub organization',
+        href: 'https://github.com/flarepanel-dev',
+      },
     ],
   },
   // Hidden while LEGAL_DRAFT (lib/legal.ts) is true.

@@ -11,6 +11,21 @@ export interface PostSeo {
 }
 
 export const BLOG_SEO: Record<string, PostSeo> = {
+  'seo-ai-readiness-checklist': {
+    title: 'SEO and AI readiness checklist: 40 checks to run',
+    description:
+      'What search engines and AI assistants need from a page, as about 40 checks with the fix for each, plus a free checker that grades any page in seconds.',
+    keywords: [
+      'SEO checklist',
+      'AI SEO checklist',
+      'AI readiness',
+      'GEO checklist',
+      'llms.txt',
+      'free SEO checker',
+      'SEO audit tool',
+      'AI search optimization',
+    ],
+  },
   'analytics-without-clickhouse': {
     title: 'Product analytics without ClickHouse on Cloudflare',
     description:
@@ -250,9 +265,9 @@ export const BLOG_SEO: Record<string, PostSeo> = {
     ],
   },
   'cloudflare-web-analytics-alternatives': {
-    title: 'Cloudflare Web Analytics alternatives (events, funnels, replay)',
+    title: 'Cloudflare Web Analytics alternatives: events and funnels',
     description:
-      'Five Cloudflare Web Analytics alternatives compared: custom events, UTM campaigns, funnels, replay, free plans and cookies for FlarePanel, Plausible, Umami, PostHog.',
+      'Five Cloudflare Web Analytics alternatives, compared on custom events, UTM campaigns, funnels, session replay, free plans and cookies.',
     keywords: [
       'Cloudflare Web Analytics alternatives',
       'Cloudflare analytics alternative',
@@ -265,7 +280,7 @@ export const BLOG_SEO: Record<string, PostSeo> = {
   'cloudflare-startup-credits-analytics': {
     title: 'Product analytics on Cloudflare for Startups credits',
     description:
-      'Cloudflare for Startups credits (up to $350k) cover Workers, Durable Objects, D1, Queues and R2: run open-source product analytics on them. Tiers, costs, caveats.',
+      'Cloudflare for Startups credits (up to $350k) cover Workers, Durable Objects, D1, Queues and R2: run open-source product analytics on them. Tiers and costs.',
     keywords: [
       'Cloudflare for Startups',
       'Cloudflare startup credits',

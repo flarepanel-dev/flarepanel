@@ -122,6 +122,12 @@ export default defineConfig({
         },
       ],
     },
+    {
+      text: 'Free tools',
+      items: [
+        { text: 'SEO and AI readiness checker', link: '/tools/seo-checker' },
+      ],
+    },
     { text: 'FAQ', link: '/faq' },
     { text: 'Security', link: '/security' },
     { text: 'Status page', link: '/status' },

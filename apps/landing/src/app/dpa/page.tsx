@@ -2,15 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COMPANY, ContactLink, LegalPage } from '@/components/legal';
 import { LEGAL_DRAFT } from '@/lib/legal';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Data processing agreement: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'Data processing agreement (DPA): FlarePanel',
   description:
     'How FlarePanel processes personal data for customers under GDPR Article 28: scope, security measures, subprocessors, breaches and deletion.',
-  alternates: { canonical: '/dpa' },
+  path: '/dpa',
   // Drafts stay out of search results.
-  robots: LEGAL_DRAFT ? { index: false } : undefined,
-};
+  noindex: LEGAL_DRAFT,
+});
 
 export default function DpaPage() {
   return (

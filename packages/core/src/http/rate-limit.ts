@@ -272,6 +272,13 @@ export const HTTP_RATE_LIMITS: readonly (HttpRateLimit & {
     windowMs: 60_000,
   },
   {
+    prefix: '/tools/seo-audit',
+    scope: 'seo-audit',
+    keyBy: 'ip',
+    max: 6,
+    windowMs: 60_000,
+  },
+  {
     prefix: '/tools/ip-lookup',
     scope: 'ip-lookup',
     keyBy: 'ip',

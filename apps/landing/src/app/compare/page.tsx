@@ -2,16 +2,18 @@ import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container } from '@/components/ui';
 import { COMPARISONS } from '@/lib/compare';
+import { breadcrumbs, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Compare FlarePanel with other analytics tools',
   description:
-    'Honest, sourced comparisons of FlarePanel with PostHog, Plausible, Google Analytics, Umami and Mixpanel: price, cookies, open source, hosting and features.',
-  alternates: { canonical: '/compare' },
-};
+    'Honest, sourced comparisons of FlarePanel with PostHog, Plausible, Google Analytics, Umami and Mixpanel on price, cookies, hosting and features.',
+  path: '/compare',
+});
 
 export default function CompareIndex() {
   return (
@@ -50,6 +52,7 @@ export default function CompareIndex() {
         </Container>
       </main>
       <Footer />
+      <JsonLd data={breadcrumbs([['Compare', '/compare']])} />
     </>
   );
 }

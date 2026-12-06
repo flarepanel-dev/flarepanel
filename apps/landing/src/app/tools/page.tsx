@@ -2,16 +2,19 @@ import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { TOOLS } from '@/components/tools/tool-page';
 import { Container } from '@/components/ui';
+import { breadcrumbs, pageMetadata } from '@/lib/seo';
+import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Free website tools: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'Free SEO, AI crawler and website tools: FlarePanel',
   description:
-    'Free tools from FlarePanel: check which AI crawlers your robots.txt allows, check any page for status, speed, SEO tags and security headers, or look up an IP address.',
-  alternates: { canonical: '/tools' },
-};
+    'Free website tools: an SEO and AI readiness checker, an AI crawler robots.txt checker, a URL and security header checker, and an IP lookup. No sign-up.',
+  path: '/tools',
+});
 
 export default function ToolsPage() {
   return (
@@ -46,9 +49,50 @@ export default function ToolsPage() {
               </Link>
             ))}
           </div>
+
+          <section className="mt-20 grid max-w-[72ch] gap-5 text-[16px] text-muted leading-[1.65]">
+            <h2 className="font-semibold text-[26px] text-paper tracking-[-0.02em]">
+              What the tools are for
+            </h2>
+            <p>
+              Each tool answers one question about a website in a few seconds.
+              The SEO and AI readiness checker grades a single page the way
+              search engines and AI assistants read it: title, description,
+              canonical, headings, structured data, robots rules, llms.txt,
+              speed and security headers. Every warning comes with the change
+              that fixes it.
+            </p>
+            <p>
+              The AI crawler checker reads a site’s robots.txt and applies the
+              crawlers’ own matching rules, so you can see whether GPTBot,
+              ClaudeBot, PerplexityBot or Google-Extended may visit. The URL
+              checker shows status codes, redirects, response time, social
+              previews and security headers, and the IP lookup tells you where
+              an address is.
+            </p>
+            <p>
+              The tools run on the same Cloudflare Workers as FlarePanel’s
+              analytics. They fetch only public addresses, are limited to a few
+              checks a minute per visitor, and do not store what you enter.
+            </p>
+          </section>
         </Container>
       </main>
       <Footer />
+      <JsonLd data={breadcrumbs([['Free tools', '/tools']])} />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: 'Free website tools',
+          itemListElement: TOOLS.map((tool, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            name: tool.name,
+            url: `${site.url}${tool.href}`,
+          })),
+        }}
+      />
     </>
   );
 }

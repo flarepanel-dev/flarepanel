@@ -2,6 +2,7 @@ import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { SITE_JSON_LD } from '@/lib/seo';
 import { site } from '@/lib/site';
 import './globals.css';
 
@@ -27,7 +28,6 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: 'website',
-    url: site.url,
     siteName: site.name,
     title,
     description: site.description,
@@ -54,6 +54,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             same script tag the docs tell customers to use. */}
         <script dangerouslySetInnerHTML={{ __html: ANALYTICS_SNIPPET }} />
         <script async defer src="/op1.js" />
+        {/* A plain-text map of the site for AI assistants (llmstxt.org). */}
+        <link
+          href="/llms.txt"
+          rel="alternate"
+          title="FlarePanel for AI assistants"
+          type="text/plain"
+        />
+        <script
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
+          type="application/ld+json"
+        />
       </head>
       <body className="min-h-dvh bg-ink text-paper">
         <a

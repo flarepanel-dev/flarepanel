@@ -33,6 +33,8 @@ export interface Comparison {
   slug: string;
   name: string;
   summary: string;
+  /** For search results: 110 to 155 characters. */
+  description: string;
   checked: string;
   facts: Partial<Record<RowKey, Fact>>;
   chooseUs: string[];
@@ -78,6 +80,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'PostHog',
     summary:
       'PostHog is a broad product platform with a large free tier and US or EU hosting. FlarePanel is focused analytics that sets no cookies, costs from $1 a month, and self-hosts with every feature on Cloudflare.',
+    description:
+      'FlarePanel vs PostHog: a broad product platform with a big free tier, or focused cookieless analytics from $1 a month that self-hosts on Cloudflare.',
     checked: CHECKED,
     facts: {
       price: {
@@ -155,6 +159,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'Plausible',
     summary:
       'Plausible is simple, cookieless website analytics hosted only in the EU. FlarePanel is also cookieless, adds product analytics on every plan, and starts at $1 a month.',
+    description:
+      'Plausible is simple, cookieless analytics hosted in the EU. FlarePanel is also cookieless, adds product analytics on every plan, and starts at $1 a month.',
     checked: CHECKED,
     facts: {
       price: {
@@ -222,7 +228,9 @@ export const COMPARISONS: Comparison[] = [
     slug: 'google-analytics',
     name: 'Google Analytics',
     summary:
-      'Google Analytics 4 is free and deeply tied to Google’s ecosystem, but it sets cookies and keeps detailed data for up to 14 months on the free version. FlarePanel sets no cookies and keeps your raw data for as long as your project exists.',
+      'Google Analytics 4 is free and deeply tied to Google’s ecosystem, but it sets cookies and keeps detailed data for up to 14 months on the free version. FlarePanel sets no cookies and keeps your raw data as long as your project exists.',
+    description:
+      'GA4 is free but sets cookies and keeps detailed data for up to 14 months. FlarePanel sets no cookies and keeps your raw data as long as your project exists.',
     checked: CHECKED,
     facts: {
       price: {
@@ -290,6 +298,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'Umami',
     summary:
       'Umami is open-source, cookieless analytics with a free hobby plan and US or EU hosting. FlarePanel adds session replay and an AI assistant on every plan and self-hosts on Cloudflare with no servers to run.',
+    description:
+      'Umami is open-source, cookieless analytics with a free hobby plan. FlarePanel adds session replay and an AI assistant to every plan and runs on Cloudflare.',
     checked: CHECKED,
     facts: {
       price: {
@@ -354,6 +364,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'Mixpanel',
     summary:
       'Mixpanel is a mature product analytics platform with a big free plan and US, EU or India data residency. FlarePanel is open source, sets no cookies by default, and tracks revenue without a data warehouse.',
+    description:
+      'Mixpanel is mature product analytics with a big free plan. FlarePanel is open source, sets no cookies and tracks revenue without a data warehouse.',
     checked: CHECKED,
     facts: {
       price: {
@@ -418,6 +430,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'OpenPanel',
     summary:
       'FlarePanel is a fork of OpenPanel rebuilt to run natively on Cloudflare: Workers, D1, Durable Objects and R2 instead of ClickHouse, Postgres and Redis. Same kind of product analytics (funnels, retention, session replay, MCP), with no database servers to run when you self-host.',
+    description:
+      'FlarePanel is a fork of OpenPanel rebuilt on Cloudflare Workers, D1, Durable Objects and R2 instead of ClickHouse, Postgres and Redis. No servers to run.',
     checked: '29 November 2026',
     facts: {
       price: {
@@ -494,6 +508,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'Counterscale',
     summary:
       'Counterscale and FlarePanel both run on your own Cloudflare account. Counterscale is a small, MIT-licensed pageview counter on Workers Analytics Engine. FlarePanel is full product analytics on Workers, D1, Durable Objects and R2: events, funnels, retention, profiles, session replay and AI crawler tracking.',
+    description:
+      'Both run on your own Cloudflare account: Counterscale is a small pageview counter, FlarePanel is full product analytics with funnels, retention and replay.',
     checked: '29 November 2026',
     facts: {
       price: {
@@ -546,6 +562,8 @@ export const COMPARISONS: Comparison[] = [
     name: 'Cloudflare Web Analytics',
     summary:
       "Cloudflare Web Analytics is Cloudflare's free, cookieless pageview counter with Core Web Vitals. FlarePanel also runs on Cloudflare and adds what Web Analytics does not do: custom events, UTM campaigns, funnels, retention, user profiles and session replay. Many sites run both.",
+    description:
+      'Cloudflare Web Analytics is a free, cookieless pageview counter. FlarePanel also runs on Cloudflare and adds custom events, UTM campaigns and funnels.',
     checked: '3 December 2026',
     facts: {
       price: {

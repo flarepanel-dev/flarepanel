@@ -2,16 +2,17 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { COMPANY, ContactLink, LegalPage, MERCHANT } from '@/components/legal';
 import { LEGAL_DRAFT } from '@/lib/legal';
+import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Privacy policy: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'Privacy policy: what FlarePanel collects and why',
   description:
     'What FlarePanel collects, why, where it is stored and for how long, for account holders and for the visitors our customers measure.',
-  alternates: { canonical: '/privacy' },
+  path: '/privacy',
   // Drafts stay out of search results.
-  robots: LEGAL_DRAFT ? { index: false } : undefined,
-};
+  noindex: LEGAL_DRAFT,
+});
 
 export default function PrivacyPage() {
   return (

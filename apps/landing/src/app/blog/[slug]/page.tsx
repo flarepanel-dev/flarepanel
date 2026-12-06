@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostMetaLine } from '@/components/blog/post-meta';
 import { Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container, EarlyAccessButton } from '@/components/ui';
 import { getPost, POSTS } from '@/lib/blog';
 import { BLOG_SEO } from '@/lib/blog-seo';
+import { breadcrumbs, ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo';
 import { site } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -43,6 +45,7 @@ export async function generateMetadata({
     openGraph: {
       type: 'article',
       url: `${site.url}/blog/${meta.slug}`,
+      siteName: site.name,
       title: meta.title,
       description,
       publishedTime: meta.date,
@@ -52,6 +55,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
+      site: '@FlarePanel',
       title: meta.title,
       description,
       images: ['/og.png'],
@@ -81,10 +85,19 @@ export default async function BlogPost({
     keywords: BLOG_SEO[meta.slug]?.keywords.join(', '),
     image: `${site.url}/og.png`,
     inLanguage: 'en',
-    author: { '@type': 'Organization', name: meta.author },
-    publisher: { '@type': 'Organization', name: 'FlarePanel', url: site.url },
+    author: {
+      '@type': 'Organization',
+      name: meta.author,
+      url: `${site.url}/about`,
+    },
+    publisher: { '@id': ORGANIZATION_ID },
+    isPartOf: { '@id': WEBSITE_ID },
     mainEntityOfPage: `${site.url}/blog/${meta.slug}`,
   };
+  const crumbs = breadcrumbs([
+    ['Blog', '/blog'],
+    [meta.title, `/blog/${meta.slug}`],
+  ]);
 
   return (
     <div>
@@ -108,7 +121,14 @@ export default async function BlogPost({
               {meta.description}
             </p>
             <p className="mt-6 border-rule border-b pb-8 text-[14px] text-faint">
-              By {meta.author}
+              By{' '}
+              <Link
+                className="text-muted underline decoration-rule-strong underline-offset-2 hover:text-paper"
+                href="/about"
+                rel="author"
+              >
+                {meta.author}
+              </Link>
             </p>
             <div className="legal-body blog-body mt-10">
               <Body />
@@ -139,7 +159,8 @@ export default async function BlogPost({
               Try FlarePanel
             </h2>
             <p className="mt-2 text-[15px] text-muted leading-[1.6]">
-              Open-source analytics on Cloudflare. Free for 3,000 events a month, no card needed.
+              Open-source analytics on Cloudflare. Free for 3,000 events a
+              month, no card needed.
             </p>
             <div className="mt-5">
               <EarlyAccessButton />
@@ -169,10 +190,8 @@ export default async function BlogPost({
             </nav>
           ) : null}
         </Container>
-        <script
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-          type="application/ld+json"
-        />
+        <JsonLd data={jsonLd} />
+        <JsonLd data={crumbs} />
         {meta.faq?.length ? (
           <script
             dangerouslySetInnerHTML={{

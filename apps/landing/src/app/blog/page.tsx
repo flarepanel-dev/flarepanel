@@ -2,19 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PostMetaLine } from '@/components/blog/post-meta';
 import { Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container } from '@/components/ui';
 import { POSTS } from '@/lib/blog';
+import { breadcrumbs, ORGANIZATION_ID, pageMetadata } from '@/lib/seo';
+import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Blog: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'FlarePanel blog: analytics, privacy and Cloudflare guides',
   description:
-    'Product news, engineering notes and guides from the team building FlarePanel, open-source analytics on Cloudflare.',
-  alternates: {
-    canonical: '/blog',
-    types: { 'application/rss+xml': '/blog/rss.xml' },
-  },
-};
+    'Product news, engineering notes and practical guides on privacy-first web analytics, AI crawlers and Cloudflare Workers from the team building FlarePanel.',
+  path: '/blog',
+  alternateTypes: { 'application/rss+xml': '/blog/rss.xml' },
+});
 
 export default function BlogIndex() {
   const [latest, ...rest] = POSTS;
@@ -91,6 +92,22 @@ export default function BlogIndex() {
         </Container>
       </main>
       <Footer />
+      <JsonLd data={breadcrumbs([['Blog', '/blog']])} />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Blog',
+          name: 'FlarePanel blog',
+          url: `${site.url}/blog`,
+          publisher: { '@id': ORGANIZATION_ID },
+          blogPost: POSTS.map(({ meta }) => ({
+            '@type': 'BlogPosting',
+            headline: meta.title,
+            url: `${site.url}/blog/${meta.slug}`,
+            datePublished: meta.date,
+          })),
+        }}
+      />
     </>
   );
 }

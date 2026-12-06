@@ -1,0 +1,88 @@
+---
+# Ask AI and feedback need a server; this site is static.
+showAskAi: false
+showFeedback: false
+title: SEO and AI readiness checker
+description: A free check of any page for about 40 SEO and AI search issues, with the fix for each, and the public API behind it.
+---
+
+# SEO and AI readiness checker
+
+The [SEO and AI readiness checker](https://flarepanel.dev/tools/seo-checker) grades one page the way search engines and AI assistants read it. It runs about 40 checks in eight groups, scores the page out of 100 and gives the fix for every warning. It is free, needs no account, and does not store the addresses you check.
+
+It is a separate tool from FlarePanel analytics: you do not need a project or the tracking script to use it.
+
+## What it fetches
+
+For the address you enter, the checker requests:
+
+| Request | Used for |
+|---|---|
+| The page itself, following up to 10 redirects | Every page-level check |
+| `/robots.txt` | Crawl rules for Googlebot and AI crawlers, the sitemap line, Content Signals |
+| `/llms.txt` | Whether the site publishes an llms.txt file |
+| The sitemap named in robots.txt, or `/sitemap.xml` | Whether a sitemap answers |
+| `http://<host>/` without following redirects | Whether plain HTTP redirects to HTTPS |
+
+It reads the HTML the server sends and does not run JavaScript, which is also how most AI crawlers see a page. Pages larger than 3 MB, non-HTML responses and private or local addresses are refused.
+
+## The checks
+
+| Group | Checks |
+|---|---|
+| Search basics | Status 200, at most one redirect, title (30 to 60 characters), meta description (70 to 160), canonical points to the page, no `noindex` in meta tags or `X-Robots-Tag`, one H1, `lang`, viewport, favicon |
+| Crawling and indexing | robots.txt answers, Googlebot may crawl the page, a sitemap answers |
+| AI readiness | OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User and PerplexityBot may read the page; `/llms.txt` exists; no `nosnippet` or `max-snippet:0`; content in `<main>`; headings do not skip levels. AI training crawlers and Content Signals are shown as notes |
+| Social previews | `og:title`, `og:description`, `og:image`; `og:url` matches the canonical; `og:image` is https; `twitter:card` |
+| Structured data | JSON-LD or microdata present, every JSON-LD block parses, Organization (or Person) on the home page |
+| Speed and page weight | Response under 800 ms, HTML under 150 KB, no render-blocking scripts in `<head>`, images have width and height |
+| Security | HTTPS, a permanent HTTP to HTTPS redirect, HSTS, `X-Content-Type-Options: nosniff`, a Content Security Policy, no mixed content |
+| Content and accessibility | At least 250 words, image alt text, every link has a name, no "click here" link text |
+
+## The score
+
+Each graded check counts 1 when it passes, 0.5 for a warning and 0 when it fails. The page score and each group score are the average, out of 100. Notes (`info`) are shown but not scored: blocking AI training crawlers, for example, is a choice rather than an error.
+
+## API
+
+The page calls a public endpoint that you can also call yourself:
+
+```bash
+curl "https://api.flarepanel.dev/tools/seo-audit?url=example.com/pricing"
+```
+
+`url` may leave out the scheme; `https://` is added. The response:
+
+```json
+{
+  "url": "https://example.com/pricing",
+  "finalUrl": "https://example.com/pricing",
+  "httpStatus": 200,
+  "score": 86,
+  "categories": [{ "id": "search", "label": "Search basics", "score": 95 }],
+  "checks": [
+    {
+      "id": "description",
+      "category": "search",
+      "label": "Meta description",
+      "status": "warn",
+      "message": "Description is 182 characters.",
+      "fix": "Aim for 70 to 160 characters; longer text is cut off in results."
+    }
+  ],
+  "page": { "title": "Pricing", "responseMs": 212, "htmlBytes": 48211, "redirects": 0, "words": 912 },
+  "checkedAt": "2026-12-06T08:00:00.000Z"
+}
+```
+
+The values above are an example. `status` is one of `pass`, `warn`, `fail` or `info`; `fix` is present on `warn` and `fail`. Errors answer `400` with `{ "error": "..." }`.
+
+The endpoint allows 6 checks a minute per IP address and answers `429` above that. It is meant for spot checks, not for monitoring: the response format may change.
+
+## Other free tools
+
+- [AI crawler checker](https://flarepanel.dev/tools/ai-crawler-checker): which AI crawlers a site's robots.txt allows, bot by bot.
+- [URL checker](https://flarepanel.dev/tools/url-checker): status, redirects, response time, social tags and security headers.
+- [IP lookup](https://flarepanel.dev/tools/ip-lookup): country, region and city of an IP address.
+
+To see which AI crawlers actually visit your site, rather than what robots.txt asks of them, see [AI crawlers and bots](/tracking/ai-crawlers).

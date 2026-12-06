@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ComparePage } from '@/components/compare-page';
 import { COMPARISONS } from '@/lib/compare';
+import { pageMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
@@ -19,11 +20,11 @@ export async function generateMetadata({
   if (!comparison) {
     return {};
   }
-  return {
+  return pageMetadata({
     title: `FlarePanel vs ${comparison.name}: an honest comparison`,
-    description: comparison.summary,
-    alternates: { canonical: `/compare/${comparison.slug}` },
-  };
+    description: comparison.description,
+    path: `/compare/${comparison.slug}`,
+  });
 }
 
 export default async function ComparisonRoute({

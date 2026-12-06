@@ -2,15 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ContactLink, LegalPage, MERCHANT } from '@/components/legal';
 import { LEGAL_DRAFT } from '@/lib/legal';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Refund policy: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'Refund policy: 14-day refunds on FlarePanel plans',
   description:
-    'A full refund of your first payment within 14 days, how to ask for one, and how cancelling and renewals work.',
-  alternates: { canonical: '/refunds' },
+    'A full refund of your first FlarePanel payment within 14 days, how to ask for one, and how cancelling and renewals work on every paid plan.',
+  path: '/refunds',
   // Drafts stay out of search results.
-  robots: LEGAL_DRAFT ? { index: false } : undefined,
-};
+  noindex: LEGAL_DRAFT,
+});
 
 export default function RefundsPage() {
   return (

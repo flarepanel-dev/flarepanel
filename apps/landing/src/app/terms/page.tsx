@@ -8,16 +8,17 @@ import {
   TRIAL_DAYS,
   TRIAL_EVENTS,
 } from '@/lib/pricing';
+import { pageMetadata } from '@/lib/seo';
 import { site } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Terms of service: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'Terms of service for FlarePanel Cloud',
   description:
     'The terms for using FlarePanel Cloud: accounts, acceptable use, plans, payment through Polar, refunds, your data, and our responsibilities.',
-  alternates: { canonical: '/terms' },
+  path: '/terms',
   // Drafts stay out of search results.
-  robots: LEGAL_DRAFT ? { index: false } : undefined,
-};
+  noindex: LEGAL_DRAFT,
+});
 
 export default function TermsPage() {
   return (

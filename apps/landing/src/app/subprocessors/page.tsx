@@ -2,15 +2,16 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage } from '@/components/legal';
 import { LEGAL_DRAFT } from '@/lib/legal';
+import { pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Subprocessors: FlarePanel',
+export const metadata: Metadata = pageMetadata({
+  title: 'Subprocessors: who processes data for FlarePanel',
   description:
-    'The companies that process personal data for FlarePanel Cloud, what each one does and where.',
-  alternates: { canonical: '/subprocessors' },
+    'The companies that process personal data on behalf of FlarePanel Cloud, what each of them does for the service, and where they do it.',
+  path: '/subprocessors',
   // Drafts stay out of search results.
-  robots: LEGAL_DRAFT ? { index: false } : undefined,
-};
+  noindex: LEGAL_DRAFT,
+});
 
 const SUBPROCESSORS = [
   {

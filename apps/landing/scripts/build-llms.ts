@@ -94,8 +94,23 @@ const lines = [
     "read-only dashboard of flarepanel.dev's own real analytics, no sign-up"
   ),
   entry('Script tag', `${site.url}/op1.js`, 'the hosted browser tracker'),
+  entry(
+    'About',
+    `${site.url}/about`,
+    'who makes FlarePanel and how to reach us'
+  ),
   '',
   '## Free tools and guides',
+  entry(
+    'SEO and AI readiness checker',
+    `${site.url}/tools/seo-checker`,
+    'about 40 SEO and AI search checks on any page, with a fix for each'
+  ),
+  entry(
+    'SEO and AI readiness checklist',
+    `${site.url}/blog/seo-ai-readiness-checklist`,
+    'what search engines and AI assistants need from a page'
+  ),
   entry(
     'AI crawler checker',
     `${site.url}/tools/ai-crawler-checker`,

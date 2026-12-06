@@ -1,0 +1,266 @@
+import { describe, expect, it } from 'bun:test';
+import { testCoreConfig } from '../../../../test/config-fixture';
+import {
+  auditPage,
+  normalizePageUrl,
+  runSeoAudit,
+  type SeoAuditInput,
+} from './seo-audit';
+
+const GOOD_HTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acme analytics: privacy-first product stats</title>
+  <meta name="description" content="Acme shows you who visits your site, where they come from and what they do, without cookies or consent banners.">
+  <link rel="canonical" href="https://acme.test/">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:title" content="Acme analytics">
+  <meta property="og:description" content="Privacy-first product stats.">
+  <meta property="og:image" content="https://acme.test/og.png">
+  <meta property="og:url" content="https://acme.test/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Acme"},{"@type":"WebSite","name":"Acme"}]}</script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Privacy-first analytics</h1>
+    <p>${'Acme counts visits without cookies and keeps the data in your region. '.repeat(30)}</p>
+    <h2>Features</h2>
+    <img src="/a.png" alt="Dashboard" width="800" height="600">
+    <a href="/pricing">See pricing</a>
+    <a href="https://x.com/acme" aria-label="Acme on X"><svg></svg></a>
+  </main>
+</body>
+</html>`;
+
+function input(overrides: Partial<SeoAuditInput> = {}): SeoAuditInput {
+  return {
+    url: 'https://acme.test/',
+    finalUrl: 'https://acme.test/',
+    status: 200,
+    headers: new Headers({
+      'content-type': 'text/html',
+      'strict-transport-security': 'max-age=31536000',
+      'x-content-type-options': 'nosniff',
+      'content-security-policy': "default-src 'self'",
+    }),
+    html: GOOD_HTML,
+    chain: [{ url: 'https://acme.test/', status: 200 }],
+    responseMs: 120,
+    robots: {
+      status: 200,
+      text: 'User-agent: *\nAllow: /\nSitemap: https://acme.test/sitemap.xml',
+    },
+    llmsStatus: 200,
+    sitemapFound: true,
+    httpHome: { status: 301, location: 'https://acme.test/' },
+    ...overrides,
+  };
+}
+
+const statusOf = (result: ReturnType<typeof auditPage>, id: string) =>
+  result.checks.find((c) => c.id === id)?.status;
+
+describe('auditPage', () => {
+  it('passes every graded check on a well-built page', () => {
+    const result = auditPage(input());
+    const notPassing = result.checks.filter(
+      (c) => c.status !== 'pass' && c.status !== 'info'
+    );
+    expect(notPassing).toEqual([]);
+    expect(result.score).toBe(100);
+    expect(result.page.title).toBe(
+      'Acme analytics: privacy-first product stats'
+    );
+    expect(result.page.words).toBeGreaterThan(250);
+    expect(result.categories.every((c) => c.score === 100)).toBe(true);
+  });
+
+  it('fails an empty page on the basics and gives a fix for each', () => {
+    const result = auditPage(
+      input({ html: '<html><head></head><body><p>Hi</p></body></html>' })
+    );
+    for (const id of ['title', 'description', 'h1', 'viewport', 'words']) {
+      expect(statusOf(result, id)).toBe('fail');
+    }
+    expect(statusOf(result, 'lang')).toBe('warn');
+    expect(statusOf(result, 'present')).toBe('warn');
+    for (const c of result.checks) {
+      if (c.status === 'warn' || c.status === 'fail') {
+        expect(c.fix).toBeTruthy();
+      }
+    }
+    expect(result.score).toBeLessThan(80);
+  });
+
+  it('flags a missing HTTP to HTTPS redirect, and accepts no port 80', () => {
+    expect(
+      statusOf(
+        auditPage(input({ httpHome: { status: 200, location: null } })),
+        'http-redirect'
+      )
+    ).toBe('fail');
+    expect(
+      statusOf(
+        auditPage(
+          input({ httpHome: { status: 302, location: 'https://acme.test/' } })
+        ),
+        'http-redirect'
+      )
+    ).toBe('warn');
+    expect(
+      auditPage(input({ httpHome: null })).checks.some(
+        (c) => c.id === 'http-redirect'
+      )
+    ).toBe(false);
+  });
+
+  it('warns when og:url and the canonical disagree', () => {
+    const html = GOOD_HTML.replace(
+      '<link rel="canonical" href="https://acme.test/">',
+      '<link rel="canonical" href="https://acme.test/tools">'
+    );
+    const result = auditPage(
+      input({
+        html,
+        url: 'https://acme.test/tools',
+        finalUrl: 'https://acme.test/tools',
+      })
+    );
+    expect(statusOf(result, 'og-url')).toBe('warn');
+    expect(statusOf(result, 'canonical')).toBe('pass');
+    // Organization markup is only expected on the home page.
+    expect(result.checks.some((c) => c.id === 'organization')).toBe(false);
+  });
+
+  it('fails noindex from the header and a robots.txt that blocks Googlebot', () => {
+    const headers = new Headers({ 'x-robots-tag': 'noindex, nosnippet' });
+    const result = auditPage(
+      input({
+        headers,
+        robots: { status: 200, text: 'User-agent: *\nDisallow: /' },
+      })
+    );
+    expect(statusOf(result, 'indexable')).toBe('fail');
+    expect(statusOf(result, 'googlebot')).toBe('fail');
+    expect(statusOf(result, 'snippets')).toBe('warn');
+    expect(statusOf(result, 'ai-search-bots')).toBe('warn');
+  });
+
+  it('treats blocked training bots as information, not a failure', () => {
+    const result = auditPage(
+      input({
+        robots: {
+          status: 200,
+          text: 'User-agent: GPTBot\nUser-agent: CCBot\nDisallow: /\n\nUser-agent: *\nAllow: /\nContent-Signal: search=yes, ai-train=no',
+        },
+      })
+    );
+    const training = result.checks.find((c) => c.id === 'ai-training-bots');
+    expect(training?.status).toBe('info');
+    expect(training?.message).toContain('GPTBot, CCBot');
+    expect(statusOf(result, 'ai-search-bots')).toBe('pass');
+    expect(
+      result.checks.find((c) => c.id === 'content-signal')?.message
+    ).toContain('ai-train=no');
+    expect(result.score).toBe(100);
+  });
+
+  it('reads a missing robots.txt as allow-all and warns about it', () => {
+    const result = auditPage(input({ robots: { status: 404, text: '' } }));
+    expect(statusOf(result, 'robots')).toBe('warn');
+    expect(statusOf(result, 'googlebot')).toBe('pass');
+  });
+
+  it('catches render-blocking scripts, unsized images, vague and empty links', () => {
+    const html = GOOD_HTML.replace(
+      '<script src="/app.js" defer></script>',
+      '<script src="/a.js"></script><script src="/b.js" type="module"></script>'
+    ).replace(
+      '<a href="/pricing">See pricing</a>',
+      '<a href="/pricing">Click here</a><a href="/x"><svg></svg></a><img src="/b.png">'
+    );
+    const result = auditPage(input({ html }));
+    const render = result.checks.find((c) => c.id === 'render-blocking');
+    expect(render?.status).toBe('warn');
+    expect(render?.message).toContain('1 script');
+    expect(statusOf(result, 'image-size')).toBe('warn');
+    expect(statusOf(result, 'alt')).toBe('warn');
+    expect(statusOf(result, 'vague-links')).toBe('warn');
+    expect(statusOf(result, 'empty-links')).toBe('warn');
+  });
+
+  it('fails JSON-LD that does not parse and spots skipped heading levels', () => {
+    const html = GOOD_HTML.replace(
+      '</head>',
+      '<script type="application/ld+json">{oops</script></head>'
+    ).replace('<h2>Features</h2>', '<h4>Features</h4>');
+    const result = auditPage(input({ html }));
+    expect(statusOf(result, 'valid')).toBe('fail');
+    expect(statusOf(result, 'headings')).toBe('warn');
+  });
+
+  it('flags slow, heavy pages and many redirects', () => {
+    const result = auditPage(
+      input({
+        responseMs: 2500,
+        html: GOOD_HTML.replace(
+          '</body>',
+          `<!-- ${'x'.repeat(200 * 1024)} --></body>`
+        ),
+        chain: [
+          { url: 'http://acme.test/', status: 301 },
+          { url: 'https://acme.test', status: 301 },
+          { url: 'https://acme.test/', status: 200 },
+        ],
+      })
+    );
+    expect(statusOf(result, 'response-time')).toBe('fail');
+    expect(statusOf(result, 'html-size')).toBe('warn');
+    expect(statusOf(result, 'redirects')).toBe('warn');
+    expect(result.page.redirects).toBe(2);
+  });
+});
+
+describe('normalizePageUrl', () => {
+  it('adds https and keeps the path and query', () => {
+    expect(normalizePageUrl('Example.com/pricing?a=1#x')?.toString()).toBe(
+      'https://example.com/pricing?a=1'
+    );
+    expect(normalizePageUrl('http://example.com')?.toString()).toBe(
+      'http://example.com/'
+    );
+  });
+
+  it('rejects other schemes, credentials, bare IPs and single labels', () => {
+    for (const bad of [
+      '',
+      'ftp://example.com',
+      'https://user:pw@example.com',
+      '10.0.0.1',
+      'localhost',
+      'javascript:alert(1)',
+    ]) {
+      expect(normalizePageUrl(bad)).toBeNull();
+    }
+  });
+});
+
+describe('runSeoAudit', () => {
+  it('asks for an address when none is given', async () => {
+    const outcome = await runSeoAudit(testCoreConfig(), undefined, {});
+    expect(outcome.status).toBe(400);
+  });
+
+  it('refuses private addresses before fetching', async () => {
+    const outcome = await runSeoAudit(
+      testCoreConfig(),
+      'localhost.localdomain',
+      {}
+    );
+    expect(outcome.status).toBe(400);
+  });
+});

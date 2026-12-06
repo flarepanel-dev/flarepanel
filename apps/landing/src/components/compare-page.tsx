@@ -5,6 +5,7 @@
 import { ArrowRight, Check, Minus } from 'lucide-react';
 import Link from 'next/link';
 import { Footer } from '@/components/footer';
+import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container } from '@/components/ui';
 import {
@@ -14,6 +15,7 @@ import {
   type Fact,
   FLAREPANEL,
 } from '@/lib/compare';
+import { breadcrumbs } from '@/lib/seo';
 import { site } from '@/lib/site';
 
 function Cell({ fact }: { fact: Fact | undefined }) {
@@ -45,6 +47,19 @@ function Cell({ fact }: { fact: Fact | undefined }) {
       ) : null}
     </span>
   );
+}
+
+/** "https://posthog.com/docs/x" → "posthog.com › docs › x", readable as link text. */
+function sourceLabel(source: string): string {
+  try {
+    const url = new URL(source);
+    const parts = url.pathname.split('/').filter(Boolean);
+    const host = url.hostname.replace(/^www\./, '');
+    const label = [host, ...parts].join(' › ');
+    return url.hash ? `${label} (${url.hash.slice(1)})` : label;
+  } catch {
+    return source;
+  }
 }
 
 export function ComparePage({ comparison }: { comparison: Comparison }) {
@@ -148,8 +163,8 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
 
           <div className="mt-14 flex flex-wrap items-center gap-4 rounded-2xl border border-chart-ember/40 bg-panel p-7">
             <p className="flex-1 text-[16px] text-soft">
-              Try FlarePanel free up to 3,000 events a month, no card needed, and keep{' '}
-              {comparison.name} running side by side while you compare.
+              Try FlarePanel free up to 3,000 events a month, no card needed,
+              and keep {comparison.name} running side by side while you compare.
             </p>
             <a
               className="inline-flex h-11 items-center gap-2 rounded-[9px] bg-paper px-[18px] font-medium text-[15px] text-ink transition-colors hover:bg-paper-hover"
@@ -176,7 +191,7 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
                     rel="noopener noreferrer"
                     target="_blank"
                   >
-                    {source}
+                    {sourceLabel(source)}
                   </a>
                 </li>
               ))}
@@ -232,6 +247,12 @@ export function ComparePage({ comparison }: { comparison: Comparison }) {
         </Container>
       </main>
       <Footer />
+      <JsonLd
+        data={breadcrumbs([
+          ['Compare', '/compare'],
+          [`FlarePanel vs ${comparison.name}`, `/compare/${comparison.slug}`],
+        ])}
+      />
     </div>
   );
 }
