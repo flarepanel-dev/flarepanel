@@ -27,8 +27,11 @@ function normalize(input: string): string | null {
 }
 
 export function badgeSnippets(address: string) {
-  const image = `${TOOLS_API}/tools/seo-badge?url=${encodeURIComponent(address)}`;
-  const link = `${site.url}/tools/seo-checker?url=${encodeURIComponent(address)}`;
+  // example.com/pricing reads better in a README than an encoded https URL.
+  const short = address.replace(/^https:\/\//, '').replace(/\/$/, '');
+  const query = encodeURIComponent(short).replace(/%2F/g, '/');
+  const image = `${TOOLS_API}/tools/seo-badge?url=${query}`;
+  const link = `${site.url}/tools/seo-checker?url=${query}`;
   return {
     image,
     link,

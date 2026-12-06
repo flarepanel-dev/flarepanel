@@ -173,12 +173,17 @@ export function OgPreview() {
       setError('Enter a page address, such as example.com');
       return;
     }
+    const trimmed = url.trim();
+    // The checker API expects a full address.
+    const withScheme = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
     setLoading(true);
     setError(null);
     setImage(null);
     try {
       const response = await fetch(
-        `${TOOLS_API}/tools/site-checker?url=${encodeURIComponent(url.trim())}`
+        `${TOOLS_API}/tools/site-checker?url=${encodeURIComponent(withScheme)}`
       );
       const body = (await response.json()) as SiteCheck & { error?: string };
       if (!response.ok) {
@@ -251,7 +256,7 @@ export function OgPreview() {
         {result && view ? (
           <div className="grid gap-8">
             <div className="grid gap-6 md:grid-cols-2">
-              <figure className="grid gap-2">
+              <figure className="grid content-start gap-2">
                 <figcaption className="text-[13.5px] text-faint">
                   X (formerly Twitter)
                 </figcaption>
@@ -285,7 +290,7 @@ export function OgPreview() {
                 )}
               </figure>
 
-              <figure className="grid gap-2">
+              <figure className="grid content-start gap-2">
                 <figcaption className="text-[13.5px] text-faint">
                   LinkedIn
                 </figcaption>
@@ -302,7 +307,7 @@ export function OgPreview() {
                 </div>
               </figure>
 
-              <figure className="grid gap-2">
+              <figure className="grid content-start gap-2">
                 <figcaption className="text-[13.5px] text-faint">
                   Slack
                 </figcaption>
@@ -327,7 +332,7 @@ export function OgPreview() {
                 </div>
               </figure>
 
-              <figure className="grid gap-2">
+              <figure className="grid content-start gap-2">
                 <figcaption className="text-[13.5px] text-faint">
                   Facebook, WhatsApp and iMessage
                 </figcaption>

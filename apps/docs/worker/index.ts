@@ -15,8 +15,10 @@ const REDIRECTS: Record<string, string> = {
   '/features': '/features/ai-keys',
 };
 
-// The docs are static and same-origin: scripts, styles and fonts come from
-// this site; images may be remote (badges, screenshots in examples).
+// The docs are static: scripts, styles and fonts come from this site, plus
+// our own tracker from flarepanel.dev, which reports to api.flarepanel.dev.
+// The docs theme rebuilds config functions with Function(), so it needs
+// 'unsafe-eval'. Images may be remote (badges, screenshots in examples).
 const SECURITY_HEADERS: Record<string, string> = {
   'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
   'X-Content-Type-Options': 'nosniff',
@@ -25,11 +27,11 @@ const SECURITY_HEADERS: Record<string, string> = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy': [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://flarepanel.dev",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: https:",
     "font-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' https://api.flarepanel.dev",
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
