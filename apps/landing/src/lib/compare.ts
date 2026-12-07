@@ -29,9 +29,60 @@ export const COMPARE_ROWS = [
 
 export type RowKey = (typeof COMPARE_ROWS)[number]['key'];
 
+export interface Glance {
+  free: string;
+  paid: string;
+  openSource: string;
+  selfHost: string;
+}
+
+export const GLANCE_COLUMNS: { key: keyof Glance; label: string }[] = [
+  { key: 'free', label: 'Free plan' },
+  { key: 'paid', label: 'Paid from' },
+  { key: 'openSource', label: 'Open source' },
+  { key: 'selfHost', label: 'Self-host' },
+];
+
+/** FlarePanel's row on the index, from the same pricing and licence facts. */
+export const FLAREPANEL_GLANCE: Glance = {
+  free: '3K events',
+  paid: '$1 / month',
+  openSource: 'AGPL-3.0',
+  selfHost: 'Every feature',
+};
+
+export type CompareGroup = 'cloudflare' | 'product' | 'web';
+
+export const COMPARE_GROUPS: {
+  id: CompareGroup;
+  title: string;
+  intro: string;
+}[] = [
+  {
+    id: 'cloudflare',
+    title: 'Also on Cloudflare',
+    intro: 'Tools that, like FlarePanel, run on Cloudflare’s own services.',
+  },
+  {
+    id: 'product',
+    title: 'Product analytics platforms',
+    intro: 'Events, funnels, retention and replay for apps and SaaS.',
+  },
+  {
+    id: 'web',
+    title: 'Website analytics',
+    intro: 'Traffic, sources and pages for sites and blogs.',
+  },
+];
+
 export interface Comparison {
   slug: string;
   name: string;
+  group: CompareGroup;
+  /** The difference in one line, for the index: under 60 characters. */
+  tagline: string;
+  /** Short values for the index columns; the facts below are the source. */
+  glance: Glance;
   summary: string;
   /** For search results: 110 to 155 characters. */
   description: string;
@@ -78,6 +129,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'posthog',
     name: 'PostHog',
+    group: 'product',
+    tagline: 'Broad platform with a big free tier; cookies by default.',
+    glance: {
+      free: '1M events',
+      paid: 'Usage-based',
+      openSource: 'MIT core',
+      selfHost: 'Limited',
+    },
     summary:
       'PostHog is a broad product platform with a large free tier and US or EU hosting. FlarePanel is focused analytics that sets no cookies, costs from $1 a month, and self-hosts with every feature on Cloudflare.',
     description:
@@ -157,6 +216,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'plausible',
     name: 'Plausible',
+    group: 'web',
+    tagline: 'Simple and cookieless, hosted only in the EU.',
+    glance: {
+      free: 'Trial only',
+      paid: '$9 / month',
+      openSource: 'AGPL-3.0',
+      selfHost: 'Limited',
+    },
     summary:
       'Plausible is simple, cookieless website analytics hosted only in the EU. FlarePanel is also cookieless, adds product analytics on every plan, and starts at $1 a month.',
     description:
@@ -227,6 +294,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'google-analytics',
     name: 'Google Analytics',
+    group: 'web',
+    tagline: 'Free, but sets cookies and keeps 14 months.',
+    glance: {
+      free: 'Yes',
+      paid: '360 contract',
+      openSource: 'No',
+      selfHost: 'No',
+    },
     summary:
       'Google Analytics 4 is free and deeply tied to Google’s ecosystem, but it sets cookies and keeps detailed data for up to 14 months on the free version. FlarePanel sets no cookies and keeps your raw data as long as your project exists.',
     description:
@@ -296,6 +371,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'umami',
     name: 'Umami',
+    group: 'web',
+    tagline: 'Open source and cookieless; replay on Business only.',
+    glance: {
+      free: '100K events',
+      paid: '$20 / month',
+      openSource: 'MIT',
+      selfHost: 'Yes',
+    },
     summary:
       'Umami is open-source, cookieless analytics with a free hobby plan and US or EU hosting. FlarePanel adds session replay and an AI assistant on every plan and self-hosts on Cloudflare with no servers to run.',
     description:
@@ -362,6 +445,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'mixpanel',
     name: 'Mixpanel',
+    group: 'product',
+    tagline: 'Mature and generous, cookies on by default.',
+    glance: {
+      free: '1M events',
+      paid: 'Usage-based',
+      openSource: 'SDK only',
+      selfHost: '—',
+    },
     summary:
       'Mixpanel is a mature product analytics platform with a big free plan and US, EU or India data residency. FlarePanel is open source, sets no cookies by default, and tracks revenue without a data warehouse.',
     description:
@@ -428,6 +519,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'openpanel',
     name: 'OpenPanel',
+    group: 'product',
+    tagline: 'Our upstream: same SDKs, ClickHouse to self-host.',
+    glance: {
+      free: 'Trial only',
+      paid: '$2.50 / month',
+      openSource: 'AGPL-3.0',
+      selfHost: 'Docker',
+    },
     summary:
       'FlarePanel is a fork of OpenPanel rebuilt to run natively on Cloudflare: Workers, D1, Durable Objects and R2 instead of ClickHouse, Postgres and Redis. Same kind of product analytics (funnels, retention, session replay, MCP), with no database servers to run when you self-host.',
     description:
@@ -506,6 +605,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'counterscale',
     name: 'Counterscale',
+    group: 'cloudflare',
+    tagline: 'A small pageview counter on your own account.',
+    glance: {
+      free: 'Self-host',
+      paid: 'None',
+      openSource: 'MIT',
+      selfHost: 'Cloudflare',
+    },
     summary:
       'Counterscale and FlarePanel both run on your own Cloudflare account. Counterscale is a small, MIT-licensed pageview counter on Workers Analytics Engine. FlarePanel is full product analytics on Workers, D1, Durable Objects and R2: events, funnels, retention, profiles, session replay and AI crawler tracking.',
     description:
@@ -560,6 +667,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'cloudflare-web-analytics',
     name: 'Cloudflare Web Analytics',
+    group: 'cloudflare',
+    tagline: 'Free pageviews and Web Vitals, no custom events.',
+    glance: {
+      free: 'Yes',
+      paid: 'None',
+      openSource: 'No',
+      selfHost: 'No',
+    },
     summary:
       "Cloudflare Web Analytics is Cloudflare's free, cookieless pageview counter with Core Web Vitals. FlarePanel also runs on Cloudflare and adds what Web Analytics does not do: custom events, UTM campaigns, funnels, retention, user profiles and session replay. Many sites run both.",
     description:
@@ -625,6 +740,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'flareboard',
     name: 'Flareboard',
+    group: 'cloudflare',
+    tagline: 'Bigger free plan; self-hosting is noncommercial.',
+    glance: {
+      free: '100K events',
+      paid: '$19 / month',
+      openSource: 'Noncommercial',
+      selfHost: 'Noncommercial',
+    },
     summary:
       'Flareboard and FlarePanel both run natively on Cloudflare. Flareboard has a larger free plan and more tools (error tracking, heatmaps, feature flags), but self-hosting is for noncommercial use only. FlarePanel is AGPL-3.0, self-hosts for any use with every feature, and tracks AI crawlers and AI answers.',
     description:
@@ -707,6 +830,14 @@ export const COMPARISONS: Comparison[] = [
   {
     slug: 'dataflare',
     name: 'Dataflare',
+    group: 'cloudflare',
+    tagline: 'MIT, installed by CLI, built for coding agents.',
+    glance: {
+      free: 'Self-host',
+      paid: 'None',
+      openSource: 'MIT',
+      selfHost: 'Cloudflare only',
+    },
     summary:
       'Dataflare and FlarePanel both run natively on Cloudflare. Dataflare is MIT-licensed, installs into your own account from a CLI and is built for AI agents, with feature flags and experiments. FlarePanel is a dashboard-first product with a hosted Free plan, AI crawler tracking and cookieless tracking by default.',
     description:
