@@ -201,7 +201,7 @@ function Consent({ request }: { request: string }) {
                 setOrganizationId(value);
                 setProjectId(null);
               }}
-              value={organizationId ?? undefined}
+              value={organizationId ?? ''}
             >
               <SelectTrigger className="w-full" id={orgFieldId}>
                 <SelectValue placeholder="Choose a workspace" />
@@ -222,7 +222,7 @@ function Consent({ request }: { request: string }) {
           <Select
             disabled={!projects.data?.length}
             onValueChange={setProjectId}
-            value={projectId ?? undefined}
+            value={projectId ?? ''}
           >
             <SelectTrigger className="w-full" id={projectFieldId}>
               <SelectValue
