@@ -9,6 +9,7 @@ export const meta: PostMeta = {
   description:
     'FlarePanel has an MCP server, so Claude, Cursor, Windsurf, VS Code and Raycast can read your analytics: traffic, pages, funnels, retention, Search Console and AI crawler hits. Here is how to connect it in two minutes.',
   date: '2026-11-29',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Guides'],
   faq: [

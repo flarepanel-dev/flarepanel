@@ -9,6 +9,7 @@ export const meta: PostMeta = {
   description:
     'AI crawlers never run JavaScript, so normal analytics cannot see them. Here is how FlarePanel records GPTBot, ClaudeBot, PerplexityBot and hundreds more from your server, your Cloudflare Worker or straight from your Cloudflare zone.',
   date: '2026-11-28',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Guides', 'Engineering'],
   faq: [

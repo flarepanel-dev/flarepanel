@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   description:
     'Follow one analytics event from the SDK through a Worker, a per-project Durable Object, the R2 archive, D1 and Queues, and see what that design means for running it.',
   date: '2026-11-26',
+  updated: '2026-12-07',
   author: 'FlarePanel team',
   tags: ['Engineering'],
 };

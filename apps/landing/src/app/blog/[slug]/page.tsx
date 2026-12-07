@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PostMetaLine } from '@/components/blog/post-meta';
+import { PostVideo } from '@/components/blog/post-video';
 import { Footer } from '@/components/footer';
 import { JsonLd } from '@/components/json-ld';
 import { Nav } from '@/components/nav';
 import { Container, EarlyAccessButton } from '@/components/ui';
 import { getPost, POSTS, postCover } from '@/lib/blog';
 import { BLOG_SEO } from '@/lib/blog-seo';
+import { POST_VIDEOS, postVideoThumb } from '@/lib/blog-videos';
 import { breadcrumbs, ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo';
 import { site } from '@/lib/site';
 
@@ -88,6 +90,22 @@ export default async function BlogPost({
   const { meta, Body } = post;
   const others = POSTS.filter((p) => p.meta.slug !== slug).slice(0, 2);
   const cover = postCover(meta.slug);
+  const video = POST_VIDEOS[meta.slug];
+  const videoLd = video
+    ? {
+        '@type': 'VideoObject',
+        name: video.title,
+        description: video.description,
+        thumbnailUrl: `${site.url}${postVideoThumb(meta.slug).jpg}`,
+        uploadDate: video.uploadDate,
+        duration: video.duration,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${video.youtubeId}`,
+        url: `https://www.youtube.com/watch?v=${video.youtubeId}`,
+        inLanguage: 'en',
+        transcript: video.transcript.join(' '),
+        publisher: { '@id': ORGANIZATION_ID },
+      }
+    : undefined;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -112,6 +130,7 @@ export default async function BlogPost({
     publisher: { '@id': ORGANIZATION_ID },
     isPartOf: { '@id': WEBSITE_ID },
     mainEntityOfPage: `${site.url}/blog/${meta.slug}`,
+    ...(videoLd ? { video: videoLd } : {}),
   };
   const crumbs = breadcrumbs([
     ['Blog', '/blog'],
@@ -149,6 +168,7 @@ export default async function BlogPost({
                 {meta.author}
               </Link>
             </p>
+            {video ? <PostVideo slug={meta.slug} video={video} /> : null}
             <div className="legal-body blog-body mt-10">
               <Body />
             </div>
