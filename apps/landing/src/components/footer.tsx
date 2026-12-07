@@ -9,7 +9,6 @@ const COLUMNS = [
     links: [
       { label: 'Features', href: '/features' },
       { label: 'Pricing', href: '/pricing' },
-      { label: 'Live demo', href: site.demo },
       { label: 'Compare', href: '/compare' },
       { label: 'Hosted or self-hosted', href: '/#run' },
       { label: 'How it works', href: '/#how-it-works' },

@@ -1,5 +1,6 @@
+import Link from 'next/link';
 import { HeroStage } from './product/hero-stage';
-import { Container, LiveDemoButton, StartFreeButton } from './ui';
+import { Container, StartFreeButton } from './ui';
 
 const TERMS = ['3,000 free events a month', 'No card', 'Open source'];
 
@@ -23,7 +24,12 @@ export function Hero() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <StartFreeButton />
-              <LiveDemoButton />
+              <Link
+                className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-[9px] border border-rule-strong px-[18px] font-medium text-[15px] text-paper transition-colors duration-200 hover:border-faint hover:bg-raised"
+                href="/features"
+              >
+                See all features
+              </Link>
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[13.5px] text-faint">
               {TERMS.map((item) => (

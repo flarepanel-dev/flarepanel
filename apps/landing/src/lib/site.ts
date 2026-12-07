@@ -27,7 +27,8 @@ export const site = {
   /**
    * Read-only public overview of this site's own project (dashboard → Website →
    * Public). Referrers and campaigns from private or one-off sources are
-   * folded into "Other" on shared views.
+   * folded into "Other" on shared views. Not linked while the share is
+   * private; a sample-data demo will replace it.
    */
   demo: 'https://dashboard.flarepanel.dev/share/overview/IZWMRR',
   description:
