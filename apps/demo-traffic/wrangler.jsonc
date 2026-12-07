@@ -10,8 +10,8 @@
   //   bunx wrangler secret put SAAS_CLIENT_ID      # and SAAS_CLIENT_SECRET
   // A project without both is skipped.
   //
-  // Volume (packages/seed/src/demo/config.ts): about 3,500 to 4,000 events
-  // and identifies a day, one /track request each (~115,000 a month, sent at
+  // Volume (packages/seed/src/demo/config.ts): about 4,000 events and
+  // identifies a day, one /track request each (~120,000 a month, sent at
   // most 5 a second). 144 runs a day; each rebuilds up to 273 days of the
   // world, measured at 0.3 s (60 days) to 3 s (273 days) of CPU in Bun, so at
   // most ~13M CPU-ms a month. Inside the Workers Paid plan's included usage
