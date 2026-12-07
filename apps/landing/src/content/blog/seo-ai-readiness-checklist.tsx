@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'seo-ai-readiness-checklist',
+  coverTitle: 'The SEO and AI readiness checklist',
   title:
     'The SEO and AI readiness checklist: 40 checks, and a free tool that runs them',
   description:

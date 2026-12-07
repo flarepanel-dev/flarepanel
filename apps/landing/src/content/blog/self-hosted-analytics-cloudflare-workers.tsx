@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'self-hosted-analytics-cloudflare-workers',
+  coverTitle: 'Analytics on Cloudflare, compared',
   title:
     'Cloudflare-native analytics: the open-source tools on Workers, compared',
   description:

@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'analytics-mcp-server',
+  coverTitle: 'Ask your analytics from Claude',
   title:
     'Analytics with an MCP server: ask Claude or Cursor about your traffic',
   description:

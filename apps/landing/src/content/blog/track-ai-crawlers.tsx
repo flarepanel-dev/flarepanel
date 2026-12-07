@@ -3,6 +3,7 @@ import type { PostMeta } from '@/lib/blog';
 
 export const meta: PostMeta = {
   slug: 'track-ai-crawlers',
+  coverTitle: 'See which AI crawlers read your site',
   title:
     'GPTBot, ClaudeBot and friends: how to see which AI crawlers read your site',
   description:

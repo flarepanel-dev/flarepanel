@@ -30,6 +30,8 @@ export type PostTag = 'Announcement' | 'Engineering' | 'Privacy' | 'Guides';
 export interface PostMeta {
   slug: string;
   title: string;
+  /** A short title for the cover image, readable at thumbnail size. */
+  coverTitle?: string;
   description: string;
   /** ISO date, YYYY-MM-DD. */
   date: string;

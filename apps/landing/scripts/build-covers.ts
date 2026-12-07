@@ -22,7 +22,7 @@ const LANDING = resolve(import.meta.dir, '..');
 const OUT = join(LANDING, 'public/blog/covers');
 const MANIFEST = join(LANDING, 'scripts/covers-manifest.json');
 // Bump to re-render every cover after a design change.
-const DESIGN_VERSION = 3;
+const DESIGN_VERSION = 4;
 
 const args = new Set(process.argv.slice(2));
 const manifest: Record<string, string> = existsSync(MANIFEST)
@@ -30,7 +30,7 @@ const manifest: Record<string, string> = existsSync(MANIFEST)
   : {};
 
 const key = (p: (typeof POSTS)[number]['meta']) =>
-  JSON.stringify([DESIGN_VERSION, p.title]);
+  JSON.stringify([DESIGN_VERSION, p.coverTitle ?? p.title]);
 
 const stale = POSTS.filter(
   ({ meta }) =>
@@ -80,16 +80,13 @@ const esc = (s: string) =>
 
 /** Title size steps down with length, so every title fits in four lines. */
 function titleSize(title: string): number {
-  if (title.length <= 36) {
-    return 72;
+  if (title.length <= 24) {
+    return 96;
   }
-  if (title.length <= 56) {
-    return 62;
+  if (title.length <= 34) {
+    return 86;
   }
-  if (title.length <= 76) {
-    return 54;
-  }
-  return 48;
+  return 76;
 }
 
 const cover = (meta: (typeof POSTS)[number]['meta']) => `<!doctype html>
@@ -99,12 +96,12 @@ body{width:1200px;height:630px;background:#0D0D10;font-family:Geist;overflow:hid
 .glow{position:absolute;right:-200px;bottom:-300px;width:900px;height:900px;background:radial-gradient(closest-side,rgba(255,106,77,.15),rgba(255,61,110,.045) 55%,transparent)}
 .mark{position:absolute;right:-90px;bottom:-230px;opacity:.9}
 .brand{position:absolute;left:72px;top:56px;display:flex;align-items:center;gap:12px;font-size:26px;font-weight:640;letter-spacing:-.035em}
-h1{position:absolute;left:72px;top:176px;width:780px;font-size:${titleSize(meta.title)}px;line-height:1.02;font-weight:700;letter-spacing:-.045em;text-wrap:balance}
+h1{position:absolute;left:72px;top:168px;width:820px;font-size:${titleSize(meta.coverTitle ?? meta.title)}px;line-height:.98;font-weight:700;letter-spacing:-.045em;text-wrap:balance}
 </style></head><body>
 <div class="glow"></div>
 <div class="mark">${sized(560, ' style="overflow:visible"')}</div>
 <div class="brand">${sized(40)}FlarePanel</div>
-<h1>${esc(meta.title)}</h1>
+<h1>${esc(meta.coverTitle ?? meta.title)}</h1>
 </body></html>`;
 
 mkdirSync(OUT, { recursive: true });
