@@ -622,6 +622,162 @@ export const COMPARISONS: Comparison[] = [
       },
     ],
   },
+  {
+    slug: 'flareboard',
+    name: 'Flareboard',
+    summary:
+      'Flareboard and FlarePanel both run natively on Cloudflare. Flareboard has a larger free plan and more tools (error tracking, heatmaps, feature flags), but self-hosting is for noncommercial use only. FlarePanel is AGPL-3.0, self-hosts for any use with every feature, and tracks AI crawlers and AI answers.',
+    description:
+      'Both run natively on Cloudflare. Flareboard has a bigger free plan and flags; FlarePanel self-hosts for commercial use and tracks AI crawlers.',
+    checked: '7 December 2026',
+    facts: {
+      price: {
+        value: '$19 a month',
+        note: 'Cloud: 1M events, 5K replays',
+        source: 'https://flareboard.dev/pricing',
+      },
+      free: {
+        value: true,
+        note: '100K events a month, 1 website; no replay or heatmaps',
+        source: 'https://flareboard.dev/pricing',
+      },
+      cookies: {
+        value: 'None by default',
+        note: 'An opt-in setting keeps a visitor id in localStorage',
+        source: 'https://flareboard.dev/',
+      },
+      license: {
+        value: 'PolyForm Noncommercial',
+        note: 'Browser SDK MIT',
+        source: 'https://github.com/Go7hic/flareboard',
+      },
+      selfHost: {
+        value: 'Noncommercial only',
+        note: 'On your Cloudflare account; commercial use needs a separate licence',
+        source: 'https://github.com/Go7hic/flareboard',
+      },
+      hosting: {
+        value: "Cloudflare's network",
+        note: 'Region not stated',
+        source: 'https://flareboard.dev/llms-full.txt',
+      },
+      funnels: { value: true, source: 'https://flareboard.dev/pricing' },
+      retention: { value: true, source: 'https://flareboard.dev/pricing' },
+      replay: {
+        value: true,
+        note: 'Paid plans only',
+        source: 'https://flareboard.dev/pricing',
+      },
+      revenue: {
+        value: true,
+        note: 'Stripe MRR, churn and ARPU',
+        source: 'https://flareboard.dev/llms-full.txt',
+      },
+      ai: {
+        value: true,
+        note: 'Uses DeepSeek; questions are sent to DeepSeek',
+        source: 'https://github.com/Go7hic/flareboard/blob/main/docs/mcp.md',
+      },
+      mcp: {
+        value: true,
+        source: 'https://github.com/Go7hic/flareboard/blob/main/docs/mcp.md',
+      },
+    },
+    chooseUs: [
+      'You want to self-host for a business: FlarePanel is AGPL-3.0, Flareboard’s self-hosting licence is noncommercial.',
+      'You want to see AI crawlers like GPTBot and ClaudeBot, and whether ChatGPT and Claude name you in their answers.',
+      'You want session replay on every plan, including Free, and an AI assistant on your own OpenAI or Anthropic key.',
+    ],
+    chooseThem: [
+      'You want a larger free plan: 100K events a month.',
+      'You need error tracking, heatmaps, feature flags, experiments or surveys in the same tool.',
+      'You already use PostHog SDKs: Flareboard accepts them.',
+    ],
+    faq: [
+      {
+        q: 'Can I self-host Flareboard for my company?',
+        a: 'Not under its public licence. Flareboard is licensed under PolyForm Noncommercial 1.0.0, which allows personal and noncommercial use; commercial use needs separate permission. FlarePanel is AGPL-3.0, so a company can self-host it on its own Cloudflare account with every feature.',
+      },
+      {
+        q: 'Do Flareboard and FlarePanel both run on Cloudflare?',
+        a: 'Yes. Both use Workers, Durable Objects, D1 and R2, with no ClickHouse or Postgres. Flareboard keeps one SQLite store per website in a Durable Object; FlarePanel keeps each project’s events in its own Durable Object and archives raw events to R2.',
+      },
+    ],
+  },
+  {
+    slug: 'dataflare',
+    name: 'Dataflare',
+    summary:
+      'Dataflare and FlarePanel both run natively on Cloudflare. Dataflare is MIT-licensed, installs into your own account from a CLI and is built for AI agents, with feature flags and experiments. FlarePanel is a dashboard-first product with a hosted Free plan, AI crawler tracking and cookieless tracking by default.',
+    description:
+      'Both run natively on Cloudflare. Dataflare is an agent-first CLI install with flags; FlarePanel adds a hosted free plan and AI crawler tracking.',
+    checked: '7 December 2026',
+    facts: {
+      price: {
+        value: 'No plans',
+        note: 'Runs in your account; Cloudflare bills you directly',
+        source: 'https://dataflare.dev/pricing/',
+      },
+      free: {
+        value: true,
+        note: 'Small sites fit Cloudflare’s Workers Free plan',
+        source: 'https://dataflare.dev/',
+      },
+      cookies: {
+        value: 'localStorage by default',
+        note: 'Cookieless mode is opt-in',
+        source: 'https://dataflare.dev/docs/sdk/',
+      },
+      license: {
+        value: 'MIT',
+        source: 'https://github.com/ISNIT0/glass-analytics',
+      },
+      selfHost: {
+        value: 'Yes, the only option',
+        note: 'Installed with npx dataflare-cli init',
+        source: 'https://dataflare.dev/',
+      },
+      hosting: {
+        value: 'Your own Cloudflare account',
+        note: 'EU jurisdiction with --eu',
+        source: 'https://dataflare.dev/',
+      },
+      funnels: { value: true, source: 'https://dataflare.dev/' },
+      retention: { value: true, source: 'https://dataflare.dev/llms-full.txt' },
+      replay: { value: true, source: 'https://dataflare.dev/' },
+      revenue: {
+        value: 'From event properties',
+        note: 'No dedicated revenue report stated',
+        source: 'https://dataflare.dev/llms-full.txt',
+      },
+      ai: {
+        value: 'Through your coding agent',
+        note: 'No in-product assistant stated',
+        source: 'https://dataflare.dev/llms.txt',
+      },
+      mcp: { value: true, source: 'https://dataflare.dev/' },
+    },
+    chooseUs: [
+      'You want a hosted option: FlarePanel Cloud is free up to 3,000 events a month, with nothing to deploy.',
+      'You want analytics without cookies or a stored device id by default.',
+      'You want to see AI crawlers like GPTBot and ClaudeBot, and whether ChatGPT and Claude name you in their answers.',
+    ],
+    chooseThem: [
+      'You want an MIT licence rather than AGPL.',
+      'You want feature flags and A/B experiments in the same tool.',
+      'Your coding agent will set up and read analytics, through a CLI, MCP and SQL.',
+    ],
+    faq: [
+      {
+        q: 'Is there a hosted version of Dataflare?',
+        a: 'Dataflare’s pricing page says there is no Dataflare subscription: it runs in your own Cloudflare account and Cloudflare bills you directly. FlarePanel can run either way: hosted, free up to 3,000 events a month, or self-hosted on your own account.',
+      },
+      {
+        q: 'Do Dataflare and FlarePanel both run on Cloudflare?',
+        a: 'Yes. Dataflare stores events in D1 and replays in R2. FlarePanel keeps each project’s events in a Durable Object, accounts in D1, and the raw archive and replays in R2.',
+      },
+    ],
+  },
 ];
 
 export const compareUrl = (slug: string) => `${site.url}/compare/${slug}`;

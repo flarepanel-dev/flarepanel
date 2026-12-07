@@ -36,7 +36,7 @@ export const site = {
 
 export const nav = [
   { label: 'Product', href: '/#product' },
-  { label: 'Features', href: '/#features' },
+  { label: 'Features', href: '/features' },
   { label: 'Pricing', href: '/pricing' },
   { label: 'Compare', href: '/compare' },
   { label: 'Docs', href: site.docs },

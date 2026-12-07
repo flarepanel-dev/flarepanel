@@ -17,6 +17,7 @@ description: Every option of the FlarePanel web and server SDKs, with defaults, 
 | `trackOutgoingLinks` | `boolean` | `false` | A `link_out` event for clicks to other sites |
 | `trackAttributes` | `boolean` | `false` | Events from `data-track` attributes |
 | `trackHashChanges` | `boolean` | `false` | Treat `#hash` changes as route changes |
+| `trackWebVitals` | `boolean` | `false` | One `web_vitals` event per page load with LCP, INP, CLS, FCP and TTFB. See [Web Vitals](/tracking/web-vitals) |
 | `filter` | `(payload) => boolean` | | Return `false` to drop an event |
 | `disabled` | `boolean` | `false` | Queue events until `op.ready()` is called, for example after cookie consent |
 | `debug` | `boolean` | `false` | Log every call to the console |

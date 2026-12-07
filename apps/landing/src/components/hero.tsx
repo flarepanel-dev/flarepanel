@@ -12,13 +12,14 @@ export function Hero() {
             className="display max-w-[14ch] text-[44px] sm:text-[60px] lg:text-[74px] lg:leading-[0.97]"
             id="hero-title"
           >
-            Open-source product analytics, native to&nbsp;Cloudflare.
+            Open-source analytics that sees AI&nbsp;crawlers&nbsp;too.
           </h1>
           <div className="lg:pb-2">
             <p className="max-w-[50ch] text-[16px] text-muted leading-[1.6] sm:text-[17px]">
-              Traffic, events, funnels, retention, session replay and an AI
-              analyst in one dashboard. Hosted by us, or deployed to your own
-              Cloudflare account, with no servers or database to run.
+              Traffic, events, funnels, session replay and Web Vitals, plus what
+              script-based analytics cannot see: the AI crawlers reading your
+              pages, and whether ChatGPT and Claude name you in their answers.
+              Native to Cloudflare, hosted by us or on your own account.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <StartFreeButton />

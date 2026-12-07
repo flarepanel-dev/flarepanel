@@ -13,6 +13,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     'Honest, sourced comparisons of FlarePanel with PostHog, Plausible, Google Analytics, Umami and Mixpanel on price, cookies, hosting and features.',
   path: '/compare',
+  alternateTypes: { 'text/markdown': '/compare.md' },
 });
 
 export default function CompareIndex() {
