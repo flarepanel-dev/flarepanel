@@ -36,7 +36,7 @@ export const site = {
    * Acme data (https://dashboard.flarepanel.dev/share/overview/<id>). Every
    * "Live demo" link stays hidden while this is empty.
    */
-  liveDemo: '' as string,
+  liveDemo: 'https://dashboard.flarepanel.dev/share/overview/kHeVH0' as string,
   description:
     'Open-source web and product analytics that runs entirely on Cloudflare. Realtime dashboards, session replay, funnels and an AI analyst, with no servers to run.',
 } as const;
