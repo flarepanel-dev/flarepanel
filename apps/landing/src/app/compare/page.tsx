@@ -7,6 +7,7 @@ import { Nav } from '@/components/nav';
 import { Container, StartFreeButton } from '@/components/ui';
 import {
   COMPARE_GROUPS,
+  COMPARE_LOGOS,
   COMPARISONS,
   type Comparison,
   FLAREPANEL_GLANCE,
@@ -30,17 +31,26 @@ const ROW_GRID =
 
 const QUIET = new Set(['—', 'No', 'None']);
 
-function Mark({ name, own = false }: { name: string; own?: boolean }) {
+function Mark({ slug, name }: { slug?: string; name: string }) {
+  const logo = slug ? COMPARE_LOGOS[slug] : { src: '/mark.svg' };
   return (
     <span
       aria-hidden
-      className={`grid size-10 shrink-0 place-items-center rounded-[10px] border font-semibold text-[16px] tracking-[-0.02em] ${
-        own
-          ? 'border-paper bg-paper text-ink'
-          : 'border-rule bg-raised text-soft'
-      }`}
+      className="grid size-10 shrink-0 place-items-center rounded-[10px] border border-rule bg-raised font-semibold text-[16px] text-soft"
     >
-      {name.charAt(0)}
+      {logo ? (
+        <img
+          alt=""
+          className={`object-contain ${logo.wide ? 'h-5 w-7' : 'size-[22px]'}`}
+          decoding="async"
+          height={22}
+          loading="lazy"
+          src={logo.src}
+          width={logo.wide ? 28 : 22}
+        />
+      ) : (
+        name.charAt(0)
+      )}
     </span>
   );
 }
@@ -74,15 +84,17 @@ function Values({ glance, own = false }: { glance: Glance; own?: boolean }) {
 function Name({
   name,
   tagline,
+  slug,
   own = false,
 }: {
   name: string;
   tagline: string;
+  slug?: string;
   own?: boolean;
 }) {
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <Mark name={name} own={own} />
+      <Mark name={name} slug={slug} />
       <div className="min-w-0">
         <p className="font-semibold text-[17px] text-paper tracking-[-0.01em]">
           {own ? null : <span className="font-normal text-faint">vs </span>}
@@ -103,7 +115,11 @@ function Row({ comparison }: { comparison: Comparison }) {
         className={`group -mx-4 block rounded-xl px-4 py-5 transition-colors duration-200 hover:bg-panel focus-visible:bg-panel sm:-mx-5 sm:px-5 ${ROW_GRID}`}
         href={`/compare/${comparison.slug}`}
       >
-        <Name name={comparison.name} tagline={comparison.tagline} />
+        <Name
+          name={comparison.name}
+          slug={comparison.slug}
+          tagline={comparison.tagline}
+        />
         <Values glance={comparison.glance} />
         <ArrowRight
           aria-hidden

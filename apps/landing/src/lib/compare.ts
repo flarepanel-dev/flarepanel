@@ -912,3 +912,21 @@ export const COMPARISONS: Comparison[] = [
 ];
 
 export const compareUrl = (slug: string) => `${site.url}/compare/${slug}`;
+
+/**
+ * Each tool's own icon, copied from its official site (or its Simple Icons
+ * mark in brand colour) into public/logos, so no request leaves our site.
+ * Shown only to identify the tool being compared.
+ */
+export const COMPARE_LOGOS: Record<string, { src: string; wide?: boolean }> = {
+  posthog: { src: '/logos/posthog.svg', wide: true },
+  plausible: { src: '/logos/plausible.svg' },
+  'google-analytics': { src: '/logos/google-analytics.svg' },
+  umami: { src: '/logos/umami.svg' },
+  mixpanel: { src: '/logos/mixpanel.svg' },
+  openpanel: { src: '/logos/openpanel.png' },
+  counterscale: { src: '/logos/counterscale.svg' },
+  'cloudflare-web-analytics': { src: '/logos/cloudflare-web-analytics.svg' },
+  flareboard: { src: '/logos/flareboard.png' },
+  dataflare: { src: '/logos/dataflare.svg' },
+};
