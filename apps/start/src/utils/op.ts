@@ -12,9 +12,11 @@ export const op = new OpenPanel({
   trackOutgoingLinks: true,
   trackAttributes: true,
   filter: shouldSendAnalyticsEvent,
-  // sessionReplay: {
-  //   enabled: true,
-  // }
+  // Text and inputs stay masked (the SDK default): the dashboard shows
+  // customers' own analytics data.
+  sessionReplay: {
+    enabled: true,
+  },
 });
 
 // Every funnel event carries the marketing first touch, so sign-ups and
