@@ -152,12 +152,12 @@ export default function PrivacyPage() {
         choice in your browser's local storage, which never leaves your device.
       </p>
       <p>
-        We also record session replays on these sites and in the dashboard, to
-        see where pages are hard to use. A replay shows the page and how the
-        pointer, scrolling and clicks moved through it. Anything typed into a
-        form is masked before it leaves your browser, and in the dashboard all
-        text on the page is masked too. Replays are kept 30 days, like the
-        replays our customers record.
+        We also record session replays on these three sites, to see where pages
+        are hard to use. A replay shows the page and how the pointer, scrolling
+        and clicks moved through it. Anything typed into a form is masked
+        before it leaves your browser. Replays are kept 30 days, like the
+        replays our customers record. We do not record session replays in the
+        dashboard.
       </p>
       <p>
         The website shows public widgets with the aggregate numbers of its own
