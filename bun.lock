@@ -549,9 +549,9 @@
     },
     "packages/sdks/astro": {
       "name": "@flarepanel/astro",
-      "version": "1.4.5-local",
+      "version": "1.5.0-local",
       "dependencies": {
-        "@flarepanel/web": "workspace:1.4.5-local",
+        "@flarepanel/web": "workspace:1.5.0-local",
       },
       "devDependencies": {
         "astro": "6.4.2",
@@ -579,9 +579,9 @@
     },
     "packages/sdks/nextjs": {
       "name": "@flarepanel/nextjs",
-      "version": "1.5.5-local",
+      "version": "1.6.0-local",
       "dependencies": {
-        "@flarepanel/web": "workspace:1.4.5-local",
+        "@flarepanel/web": "workspace:1.5.0-local",
       },
       "devDependencies": {
         "@flarepanel/tsconfig": "workspace:*",
@@ -600,9 +600,9 @@
     },
     "packages/sdks/nuxt": {
       "name": "@flarepanel/nuxt",
-      "version": "0.4.5-local",
+      "version": "0.5.0-local",
       "dependencies": {
-        "@flarepanel/web": "workspace:1.4.5-local",
+        "@flarepanel/web": "workspace:1.5.0-local",
       },
       "devDependencies": {
         "@flarepanel/tsconfig": "workspace:*",
@@ -651,7 +651,7 @@
     },
     "packages/sdks/web": {
       "name": "@flarepanel/web",
-      "version": "1.4.5-local",
+      "version": "1.5.0-local",
       "dependencies": {
         "@flarepanel/sdk": "workspace:1.3.5-local",
         "@rrweb/types": "2.0.0-alpha.20",
