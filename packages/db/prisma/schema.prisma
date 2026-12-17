@@ -395,6 +395,7 @@ model Project {
   imports           Import[]
   gscConnection     GscConnection?
   cloudflareConnection CloudflareConnection?
+  paymentConnections PaymentConnection[]
   aiAnswerTracker      AiAnswerTracker?
   aiAnswerPrompts      AiAnswerPrompt[]
   cohorts           Cohort[]
@@ -930,6 +931,43 @@ model CloudflareConnection {
   updatedAt       DateTime  @default(now()) @updatedAt
 
   @@map("cloudflare_connections")
+}
+
+// A project's payment provider (Polar). A job reads its orders and refunds
+// every hour and records them as revenue. The token only needs read access
+// and never leaves the API.
+model PaymentConnection {
+  id              String    @id @default(uuid())
+  projectId       String
+  project         Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  /// polar
+  provider        String
+  // encryptCredential(ENCRYPTION_KEY, token): `enc:` + AES-256-GCM.
+  encryptedToken  String
+  // Last 4 characters, to tell tokens apart without decrypting.
+  tokenHint       String
+  // The one currency that is counted, lower case; set by the first payment.
+  currency        String?
+  // Orders before this instant are recorded.
+  syncedThrough   DateTime?
+  // The last sync that looked back a month for late payments and refunds.
+  lastDeepSyncAt  DateTime?
+  lastSyncedAt    DateTime?
+  /// success | error | auth_error | rate_limited
+  lastSyncStatus  String?
+  lastSyncError   String?
+  // False when the token cannot read refunds.
+  refundsReadable Boolean   @default(true)
+  paymentCount    Int       @default(0)
+  matchedCount    Int       @default(0)
+  // Payments in another currency the last sync left out.
+  otherCurrencyCount Int    @default(0)
+  createdByUserId String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now()) @updatedAt
+
+  @@unique([projectId, provider])
+  @@map("payment_connections")
 }
 
 // A workspace's own AI provider key (bring your own key). The assistant uses

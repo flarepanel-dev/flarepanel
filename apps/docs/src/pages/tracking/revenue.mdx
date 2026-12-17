@@ -8,17 +8,19 @@ description: 'Track purchases with the FlarePanel revenue call, from your server
 
 # Revenue
 
+Selling with Polar? [Connect it](/tracking/payments) and payments arrive by themselves, without this code.
+
 ```ts
-op.revenue(49.0, { currency: 'USD', plan: 'team' });
+op.revenue(4900, { currency: 'USD', plan: 'team' }); // $49.00
 ```
 
-`revenue(amount, properties)` sends a `revenue` event. Revenue is summed per day in the overview and attributed to the pages, sources and countries it came from.
+`revenue(amount, properties)` sends a `revenue` event. **The amount is a whole number in cents**: `4900` is $49.00. Revenue is summed per day in the overview and attributed to the pages, sources and countries it came from.
 
 Track revenue from your server once payment succeeds, so refunds and failed payments never count:
 
 ```ts
 // server, after the payment provider confirms
-await op.revenue(49.0, { profileId: user.id, invoice: invoice.id });
+await op.revenue(4900, { profileId: user.id, invoice: invoice.id });
 ```
 
 In the browser, `pendingRevenue(amount)` stores an amount and `flushRevenue()` sends everything stored, which helps when the purchase confirmation happens on a later page.

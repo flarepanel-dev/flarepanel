@@ -68,6 +68,7 @@ function stubJobCtx(
     assistant: {} as Services['assistant'],
     mcp: {} as Services['mcp'],
     cloudflareAnalytics: {} as Services['cloudflareAnalytics'],
+    paymentConnections: {} as Services['paymentConnections'],
     aiAnswers: {} as Services['aiAnswers'],
     ai: {} as Services['ai'],
   };
@@ -208,6 +209,7 @@ test('gscSync fans out one gscProjectSync enqueue per connected project', async 
       assistant: {} as Services['assistant'],
       mcp: {} as Services['mcp'],
       cloudflareAnalytics: {} as Services['cloudflareAnalytics'],
+      paymentConnections: {} as Services['paymentConnections'],
       aiAnswers: {} as Services['aiAnswers'],
       ai: {} as Services['ai'],
     },

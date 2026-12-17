@@ -2779,6 +2779,26 @@ export async function openProjectEventsEngine({
     return row ? (JSON.parse(String(row.body)) as IClickhouseSession) : null;
   }
 
+  /** The earliest stored session of a profile, ended or still open. */
+  function firstSession(profileId: string): IClickhouseSession | null {
+    const [row] = sql.exec(
+      'SELECT body FROM session_log WHERE profile_id = ? ORDER BY created_at LIMIT 1',
+      profileId
+    );
+    if (row) {
+      return JSON.parse(String(row.body)) as IClickhouseSession;
+    }
+    for (const entry of sessions.values()) {
+      if (
+        entry.session.profile_id === profileId ||
+        entry.session.device_id === profileId
+      ) {
+        return entry.session;
+      }
+    }
+    return null;
+  }
+
   function pruneSessionLog(beforeMs: number): number {
     const [row] = sql.exec(
       'SELECT count(*) AS n FROM session_log WHERE created_at < ?',
@@ -3077,6 +3097,7 @@ export async function openProjectEventsEngine({
     visitSessions,
     countBillableEvents,
     getSession,
+    firstSession,
     pruneSessionLog,
     projectCard,
     dailyStats,

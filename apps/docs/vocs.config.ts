@@ -94,6 +94,7 @@ export default defineConfig({
         { text: 'Events and properties', link: '/tracking/events' },
         { text: 'Identify users', link: '/tracking/identify' },
         { text: 'Revenue', link: '/tracking/revenue' },
+        { text: 'Payment connections', link: '/tracking/payments' },
         { text: 'Web Vitals', link: '/tracking/web-vitals' },
         { text: 'AI crawlers and bots', link: '/tracking/ai-crawlers' },
         { text: 'AI answers', link: '/tracking/ai-answers' },

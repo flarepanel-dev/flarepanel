@@ -81,6 +81,7 @@ import { Route as AppOrganizationIdProjectIdEventsTabsIndexRouteImport } from '.
 import { Route as AppOrganizationIdProjectIdAiTabsIndexRouteImport } from './routes/_app.$organizationId.$projectId.ai._tabs.index'
 import { Route as AppOrganizationIdProjectIdSettingsTabsWidgetsRouteImport } from './routes/_app.$organizationId.$projectId.settings._tabs.widgets'
 import { Route as AppOrganizationIdProjectIdSettingsTabsTrackingRouteImport } from './routes/_app.$organizationId.$projectId.settings._tabs.tracking'
+import { Route as AppOrganizationIdProjectIdSettingsTabsPaymentsRouteImport } from './routes/_app.$organizationId.$projectId.settings._tabs.payments'
 import { Route as AppOrganizationIdProjectIdSettingsTabsMcpRouteImport } from './routes/_app.$organizationId.$projectId.settings._tabs.mcp'
 import { Route as AppOrganizationIdProjectIdSettingsTabsImportsRouteImport } from './routes/_app.$organizationId.$projectId.settings._tabs.imports'
 import { Route as AppOrganizationIdProjectIdSettingsTabsGscRouteImport } from './routes/_app.$organizationId.$projectId.settings._tabs.gsc'
@@ -596,6 +597,12 @@ const AppOrganizationIdProjectIdSettingsTabsTrackingRoute =
     path: '/tracking',
     getParentRoute: () => AppOrganizationIdProjectIdSettingsTabsRoute,
   } as any)
+const AppOrganizationIdProjectIdSettingsTabsPaymentsRoute =
+  AppOrganizationIdProjectIdSettingsTabsPaymentsRouteImport.update({
+    id: '/payments',
+    path: '/payments',
+    getParentRoute: () => AppOrganizationIdProjectIdSettingsTabsRoute,
+  } as any)
 const AppOrganizationIdProjectIdSettingsTabsMcpRoute =
   AppOrganizationIdProjectIdSettingsTabsMcpRouteImport.update({
     id: '/mcp',
@@ -868,6 +875,7 @@ export interface FileRoutesByFullPath {
   '/$organizationId/$projectId/settings/gsc': typeof AppOrganizationIdProjectIdSettingsTabsGscRoute
   '/$organizationId/$projectId/settings/imports': typeof AppOrganizationIdProjectIdSettingsTabsImportsRoute
   '/$organizationId/$projectId/settings/mcp': typeof AppOrganizationIdProjectIdSettingsTabsMcpRoute
+  '/$organizationId/$projectId/settings/payments': typeof AppOrganizationIdProjectIdSettingsTabsPaymentsRoute
   '/$organizationId/$projectId/settings/tracking': typeof AppOrganizationIdProjectIdSettingsTabsTrackingRoute
   '/$organizationId/$projectId/settings/widgets': typeof AppOrganizationIdProjectIdSettingsTabsWidgetsRoute
   '/$organizationId/$projectId/ai/': typeof AppOrganizationIdProjectIdAiTabsIndexRoute
@@ -964,6 +972,7 @@ export interface FileRoutesByTo {
   '/$organizationId/$projectId/settings/gsc': typeof AppOrganizationIdProjectIdSettingsTabsGscRoute
   '/$organizationId/$projectId/settings/imports': typeof AppOrganizationIdProjectIdSettingsTabsImportsRoute
   '/$organizationId/$projectId/settings/mcp': typeof AppOrganizationIdProjectIdSettingsTabsMcpRoute
+  '/$organizationId/$projectId/settings/payments': typeof AppOrganizationIdProjectIdSettingsTabsPaymentsRoute
   '/$organizationId/$projectId/settings/tracking': typeof AppOrganizationIdProjectIdSettingsTabsTrackingRoute
   '/$organizationId/$projectId/settings/widgets': typeof AppOrganizationIdProjectIdSettingsTabsWidgetsRoute
   '/$organizationId/$projectId/cohorts/$cohortId/events': typeof AppOrganizationIdProjectIdCohortsCohortIdTabsEventsRoute
@@ -1071,6 +1080,7 @@ export interface FileRoutesById {
   '/_app/$organizationId/$projectId/settings/_tabs/gsc': typeof AppOrganizationIdProjectIdSettingsTabsGscRoute
   '/_app/$organizationId/$projectId/settings/_tabs/imports': typeof AppOrganizationIdProjectIdSettingsTabsImportsRoute
   '/_app/$organizationId/$projectId/settings/_tabs/mcp': typeof AppOrganizationIdProjectIdSettingsTabsMcpRoute
+  '/_app/$organizationId/$projectId/settings/_tabs/payments': typeof AppOrganizationIdProjectIdSettingsTabsPaymentsRoute
   '/_app/$organizationId/$projectId/settings/_tabs/tracking': typeof AppOrganizationIdProjectIdSettingsTabsTrackingRoute
   '/_app/$organizationId/$projectId/settings/_tabs/widgets': typeof AppOrganizationIdProjectIdSettingsTabsWidgetsRoute
   '/_app/$organizationId/$projectId/ai/_tabs/': typeof AppOrganizationIdProjectIdAiTabsIndexRoute
@@ -1173,6 +1183,7 @@ export interface FileRouteTypes {
     | '/$organizationId/$projectId/settings/gsc'
     | '/$organizationId/$projectId/settings/imports'
     | '/$organizationId/$projectId/settings/mcp'
+    | '/$organizationId/$projectId/settings/payments'
     | '/$organizationId/$projectId/settings/tracking'
     | '/$organizationId/$projectId/settings/widgets'
     | '/$organizationId/$projectId/ai/'
@@ -1269,6 +1280,7 @@ export interface FileRouteTypes {
     | '/$organizationId/$projectId/settings/gsc'
     | '/$organizationId/$projectId/settings/imports'
     | '/$organizationId/$projectId/settings/mcp'
+    | '/$organizationId/$projectId/settings/payments'
     | '/$organizationId/$projectId/settings/tracking'
     | '/$organizationId/$projectId/settings/widgets'
     | '/$organizationId/$projectId/cohorts/$cohortId/events'
@@ -1375,6 +1387,7 @@ export interface FileRouteTypes {
     | '/_app/$organizationId/$projectId/settings/_tabs/gsc'
     | '/_app/$organizationId/$projectId/settings/_tabs/imports'
     | '/_app/$organizationId/$projectId/settings/_tabs/mcp'
+    | '/_app/$organizationId/$projectId/settings/_tabs/payments'
     | '/_app/$organizationId/$projectId/settings/_tabs/tracking'
     | '/_app/$organizationId/$projectId/settings/_tabs/widgets'
     | '/_app/$organizationId/$projectId/ai/_tabs/'
@@ -1981,6 +1994,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrganizationIdProjectIdSettingsTabsTrackingRouteImport
       parentRoute: typeof AppOrganizationIdProjectIdSettingsTabsRoute
     }
+    '/_app/$organizationId/$projectId/settings/_tabs/payments': {
+      id: '/_app/$organizationId/$projectId/settings/_tabs/payments'
+      path: '/payments'
+      fullPath: '/$organizationId/$projectId/settings/payments'
+      preLoaderRoute: typeof AppOrganizationIdProjectIdSettingsTabsPaymentsRouteImport
+      parentRoute: typeof AppOrganizationIdProjectIdSettingsTabsRoute
+    }
     '/_app/$organizationId/$projectId/settings/_tabs/mcp': {
       id: '/_app/$organizationId/$projectId/settings/_tabs/mcp'
       path: '/mcp'
@@ -2441,6 +2461,7 @@ interface AppOrganizationIdProjectIdSettingsTabsRouteChildren {
   AppOrganizationIdProjectIdSettingsTabsGscRoute: typeof AppOrganizationIdProjectIdSettingsTabsGscRoute
   AppOrganizationIdProjectIdSettingsTabsImportsRoute: typeof AppOrganizationIdProjectIdSettingsTabsImportsRoute
   AppOrganizationIdProjectIdSettingsTabsMcpRoute: typeof AppOrganizationIdProjectIdSettingsTabsMcpRoute
+  AppOrganizationIdProjectIdSettingsTabsPaymentsRoute: typeof AppOrganizationIdProjectIdSettingsTabsPaymentsRoute
   AppOrganizationIdProjectIdSettingsTabsTrackingRoute: typeof AppOrganizationIdProjectIdSettingsTabsTrackingRoute
   AppOrganizationIdProjectIdSettingsTabsWidgetsRoute: typeof AppOrganizationIdProjectIdSettingsTabsWidgetsRoute
   AppOrganizationIdProjectIdSettingsTabsIndexRoute: typeof AppOrganizationIdProjectIdSettingsTabsIndexRoute
@@ -2462,6 +2483,8 @@ const AppOrganizationIdProjectIdSettingsTabsRouteChildren: AppOrganizationIdProj
       AppOrganizationIdProjectIdSettingsTabsImportsRoute,
     AppOrganizationIdProjectIdSettingsTabsMcpRoute:
       AppOrganizationIdProjectIdSettingsTabsMcpRoute,
+    AppOrganizationIdProjectIdSettingsTabsPaymentsRoute:
+      AppOrganizationIdProjectIdSettingsTabsPaymentsRoute,
     AppOrganizationIdProjectIdSettingsTabsTrackingRoute:
       AppOrganizationIdProjectIdSettingsTabsTrackingRoute,
     AppOrganizationIdProjectIdSettingsTabsWidgetsRoute:

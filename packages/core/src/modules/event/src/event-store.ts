@@ -56,6 +56,10 @@ import type {
   PageSeriesRow,
   PagesScanQuery,
 } from '../../ingest/cloudflare/pages-scan';
+import type {
+  PaymentBatchResult,
+  PaymentRecord,
+} from '../../ingest/cloudflare/payment-store';
 import type { ProfileSummary } from '../../ingest/cloudflare/profile-scan';
 import type {
   ProfileListPage,
@@ -253,6 +257,11 @@ export interface EventStore {
     projectId: string,
     batch: BotImportBatch
   ): Promise<BotImportResult>;
+  /** Records a connected provider's payments as revenue, each one once. */
+  recordPayments?(
+    projectId: string,
+    payments: PaymentRecord[]
+  ): Promise<PaymentBatchResult>;
   /**
    * A page of a session's replay chunks in playback order (started, ended,
    * index), each with its rrweb events as JSON text. `offset` counts chunks.

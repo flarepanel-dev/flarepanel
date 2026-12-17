@@ -57,11 +57,14 @@ import {
   openGroupStore,
   openGscStore,
   openImportStore,
+  openPaymentStore,
   openProfileStore,
   openProjectEventsEngine,
   openReplayIndex,
   type PageSeriesQuery,
   type PagesScanQuery,
+  type PaymentRecord,
+  type PaymentStore,
   type ProfileListQuery,
   type ProfileLookup,
   type ProfileStore,
@@ -178,6 +181,7 @@ interface State {
   imports: ImportStore;
   replays: ReplayIndex;
   bots: BotStore;
+  payments: PaymentStore;
   sql: EngineSql;
   service: ProjectEventsService;
 }
@@ -284,6 +288,7 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
     const replays = openReplayIndex(sql);
     const bots = openBotStore(sql);
     const imports = openImportStore(sql);
+    const payments = openPaymentStore(sql, () => Date.now());
     const service = createProjectEventsService({
       engine,
       logger: this.logger,
@@ -337,6 +342,7 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
       imports,
       replays,
       bots,
+      payments,
       sql,
     };
   }
@@ -1148,6 +1154,23 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
   async importBotHours(batch: BotImportBatch) {
     const { bots } = await this.state;
     return bots.importHours(batch);
+  }
+
+  /** Payments of a connected provider, as revenue events; each one once. */
+  async recordPayments(projectId: string, batch: PaymentRecord[]) {
+    const { engine, payments } = await this.state;
+    await this.rememberProject(projectId);
+    const result = await payments.record(batch, {
+      projectId,
+      getSession: (id) => engine.getSession(id),
+      firstSession: (id) => engine.firstSession(id),
+      appendEvents: (events) => engine.importEvents(events),
+    });
+    if (result.recorded > 0) {
+      // New chunks: the alarm archives them.
+      this.afterStore();
+    }
+    return result;
   }
 
   /** Whether a session is unknown, already recorded, or new to replay. */

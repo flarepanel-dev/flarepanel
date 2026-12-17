@@ -333,6 +333,8 @@ export function createWorkerEventStore(
       projectEventsStub(env, projectId).botStats(query),
     botImport: (projectId, batch) =>
       projectEventsStub(env, projectId).importBotHours(batch),
+    recordPayments: (projectId, payments) =>
+      projectEventsStub(env, projectId).recordPayments(projectId, payments),
     replayChunks: env.EVENTS_ARCHIVE
       ? (projectId, sessionId, page) =>
           readReplayChunks(

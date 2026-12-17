@@ -127,6 +127,13 @@ export type {
   PagesScanQuery,
   PagesSortColumn,
 } from './pages-scan';
+export {
+  openPaymentStore,
+  PAYMENTS_PER_BATCH,
+  type PaymentBatchResult,
+  type PaymentRecord,
+  type PaymentStore,
+} from './payment-store';
 export type { ProfileSummary } from './profile-scan';
 export {
   openProfileStore,

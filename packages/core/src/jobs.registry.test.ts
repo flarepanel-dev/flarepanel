@@ -22,6 +22,7 @@ const GOLDEN_SCHEDULER_IDS = [
   'insightCleanup',
   'insightsDaily',
   'onboarding',
+  'paymentSync',
   'ping',
   'salt',
   'sessionReaper',
@@ -136,6 +137,7 @@ test('the cron queue carries the insight module cron fragment', () => {
       'insightCleanup',
       'insightsDaily',
       'onboarding',
+      'paymentSync',
       'ping',
       'salt',
       'sessionReaper',
@@ -159,6 +161,7 @@ test('the gsc queue carries the gsc module jobs, the Cloudflare crawler sync and
       'cloudflareProjectSync',
       'gscProjectBackfill',
       'gscProjectSync',
+      'paymentProjectSync',
     ].sort()
   );
   for (const name of ['gscProjectSync', 'gscProjectBackfill']) {

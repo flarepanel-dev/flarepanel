@@ -171,6 +171,11 @@ export const PROJECT_ROUTES: RouteSpec[] = [
     scope: 'project',
   },
   { route: 'settings/mcp', path: fixed('/settings/mcp'), scope: 'project' },
+  {
+    route: 'settings/payments',
+    path: fixed('/settings/payments'),
+    scope: 'project',
+  },
   { route: 'settings/gsc', path: fixed('/settings/gsc'), scope: 'project' },
 ];
 

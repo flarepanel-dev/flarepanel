@@ -26,6 +26,7 @@ import { notificationRouter } from './modules/notification/notification.rpc';
 import { onboardingRouter } from './modules/onboarding/onboarding.rpc';
 import { organizationRouter } from './modules/organization/organization.rpc';
 import { overviewRouter } from './modules/overview/overview.rpc';
+import { paymentConnectionsRouter } from './modules/payment-connections/payment-connections.rpc';
 import { profileRouter } from './modules/profile/profile.rpc';
 import { projectRouter } from './modules/project/project.rpc';
 import { realtimeRouter } from './modules/realtime/realtime.rpc';
@@ -43,6 +44,7 @@ export const appRouter = createTRPCRouter({
   insight: insightRouter,
   gsc: gscRouter,
   cloudflareAnalytics: cloudflareAnalyticsRouter,
+  paymentConnections: paymentConnectionsRouter,
   aiAnswers: aiAnswersRouter,
   cohort: cohortRouter,
   import: importRouter,

@@ -29,6 +29,7 @@ import { createOnboardingService } from './modules/onboarding/onboarding.service
 import { createOrganizationService } from './modules/organization/organization.service';
 import { createOverviewService } from './modules/overview/overview.service';
 import { createPagesService } from './modules/overview/pages.service';
+import { createPaymentConnectionsService } from './modules/payment-connections/payment-connections.service';
 import { createProfileService } from './modules/profile/profile.service';
 import { createProjectService } from './modules/project/project.service';
 import { createRealtimeService } from './modules/realtime/realtime.service';
@@ -68,6 +69,7 @@ export interface Services {
   insight: ReturnType<typeof createInsightService>;
   gsc: ReturnType<typeof createGscService>;
   cloudflareAnalytics: ReturnType<typeof createCloudflareAnalyticsService>;
+  paymentConnections: ReturnType<typeof createPaymentConnectionsService>;
   aiAnswers: ReturnType<typeof createAiAnswersService>;
   cohort: ReturnType<typeof createCohortService>;
   import: ReturnType<typeof createImportService>;
@@ -121,6 +123,7 @@ export function createServices(deps: ServiceDeps): Services {
     insight: createInsightService(deps, services),
     gsc: createGscService(deps, services),
     cloudflareAnalytics: createCloudflareAnalyticsService(deps, services),
+    paymentConnections: createPaymentConnectionsService(deps, services),
     aiAnswers: createAiAnswersService(deps, services),
     cohort: createCohortService(deps, services),
     import: createImportService(deps, services),

@@ -1,6 +1,7 @@
 import {
   BotIcon,
   CodeIcon,
+  CreditCardIcon,
   DownloadIcon,
   KeyRoundIcon,
   LayoutGridIcon,
@@ -61,6 +62,12 @@ export const PROJECT_SETTINGS_TABS: SettingsTab[] = [
     label: 'Imports',
     icon: DownloadIcon,
     accent: 'var(--chart-7)',
+  },
+  {
+    id: 'payments',
+    label: 'Payments',
+    icon: CreditCardIcon,
+    accent: 'var(--chart-5)',
   },
   {
     id: 'gsc',

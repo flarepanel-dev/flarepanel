@@ -34,6 +34,10 @@ import { miscCronJobs } from './modules/misc/misc.jobs';
 import { notificationQueueJobs } from './modules/notification/notification.jobs';
 import { onboardingCronJobs } from './modules/onboarding/onboarding.jobs';
 import { organizationCronJobs } from './modules/organization/organization.jobs';
+import {
+  paymentConnectionsCronJobs,
+  paymentConnectionsQueueJobs,
+} from './modules/payment-connections/payment-connections.jobs';
 import { profileCronJobs } from './modules/profile/profile.jobs';
 import { saltCronJobs } from './modules/salt/salt.jobs';
 import {
@@ -91,6 +95,7 @@ const cron = defineQueue('cron', {
     ...insightCronJobs,
     ...gscCronJobs,
     ...cloudflareAnalyticsCronJobs,
+    ...paymentConnectionsCronJobs,
     ...aiAnswersCronJobs,
     ...cohortCronJobs,
     ...organizationCronJobs,
@@ -135,7 +140,7 @@ const insights = defineQueue('insights', {
 });
 
 // Per-project pulls from third-party APIs: Search Console, the Cloudflare
-// crawler import and AI answer checks.
+// crawler import, payment providers and AI answer checks.
 const gsc = defineQueue('gsc', {
   defaults: { removeOnComplete: 50, removeOnFail: 100 },
   worker: { concurrency: CONCURRENCY.gsc },
@@ -143,6 +148,7 @@ const gsc = defineQueue('gsc', {
   jobs: {
     ...gscQueueJobs,
     ...cloudflareAnalyticsQueueJobs,
+    ...paymentConnectionsQueueJobs,
     ...aiAnswersQueueJobs,
   },
 });

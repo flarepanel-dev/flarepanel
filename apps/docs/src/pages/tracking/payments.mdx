@@ -1,0 +1,55 @@
+---
+# Ask AI and feedback need a server; this site is static.
+showAskAi: false
+showFeedback: false
+title: Payment connections
+description: 'Connect Polar to FlarePanel with a read-only token and see which sources, pages and countries bring paying customers.'
+---
+
+# Payment connections
+
+Connect your payment provider, and FlarePanel records its payments as revenue, credited to the visit that first brought the customer. **Polar** is supported.
+
+## Connect Polar
+
+1. In Polar, open your organization's settings and create an access token with only `orders:read` and `refunds:read`.
+2. In FlarePanel, open **Project settings → Payments**, paste the token and choose **Connect**.
+
+The first sync reads the last 12 months. After that, FlarePanel checks for new payments and refunds every hour. The token is stored encrypted and can only read.
+
+If your code already calls `op.revenue()` for these payments, remove it, or they count twice.
+
+## Tell FlarePanel who paid
+
+A payment needs a link to a visit. Pass the visitor's session ID into the checkout as metadata:
+
+```ts
+// browser: send the session ID to your server with the checkout request
+const sessionId = op.getSessionId();
+```
+
+```ts
+// server: create the checkout
+await polar.checkouts.create({
+  products: [productId],
+  metadata: { flarepanel_session_id: sessionId },
+});
+```
+
+You can also set `flarepanel_profile_id` (the ID you pass to `identify`) or `flarepanel_device_id`. Without metadata, FlarePanel compares Polar's external customer ID and the customer's email with your [identified profiles](/tracking/identify). The email is only compared, not stored with the payment.
+
+## How payments are credited
+
+- **First visit:** the source, landing page and country of the person's first stored session get the credit. Visits are linked across days when you use [identify](/tracking/identify).
+- **Renewals** go to the same source as the customer's first payment.
+- **Refunds** are subtracted from the source of the payment they refund, on the day of the refund.
+- **No match:** the payment still counts, with the source "Unknown (payment not matched)". This includes customers who paid before you started tracking.
+
+Amounts are after discounts and before tax. Trials and free orders are left out.
+
+## Limits
+
+- One currency is counted per connection: that of the first payment found. The settings page says when payments in another currency were left out.
+- The dashboard shows every amount with a $ sign and does not convert currencies.
+- Each recorded payment counts as one event of your plan.
+- Payment connections need the Cloudflare Workers deployment.

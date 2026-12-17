@@ -27,6 +27,7 @@ const ALWAYS_ALLOWED = new Set<string>([
   'countEvents',
   'deleteProjects',
   'botImport',
+  'recordPayments',
 ]);
 
 /** Kinds of the multi-purpose calls that write rather than read. */
