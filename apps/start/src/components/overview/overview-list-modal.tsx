@@ -101,7 +101,7 @@ export function OverviewListModal<T extends OverviewListItem>({
         (sum, item) => sum + (item.revenue ?? 0),
         0
       );
-      const hasRevenue = filteredData.some((item) => (item.revenue ?? 0) > 0);
+      const hasRevenue = filteredData.some((item) => (item.revenue ?? 0) !== 0);
       const hasPageviews =
         showPageviews && filteredData.some((item) => item.pageviews > 0);
       return { maxSessions, totalRevenue, hasRevenue, hasPageviews };
@@ -173,7 +173,9 @@ export function OverviewListModal<T extends OverviewListItem>({
 
             const percentage = item.sessions / maxSessions;
             const revenuePercentage =
-              totalRevenue > 0 ? (item.revenue ?? 0) / totalRevenue : 0;
+              totalRevenue > 0
+                ? Math.max(0, item.revenue ?? 0) / totalRevenue
+                : 0;
 
             return (
               <div
@@ -208,7 +210,7 @@ export function OverviewListModal<T extends OverviewListItem>({
                         className="font-semibold text-sm tabular-nums"
                         style={{ color: '#3ba974' }}
                       >
-                        {(item.revenue ?? 0) > 0
+                        {(item.revenue ?? 0) !== 0
                           ? number.currency((item.revenue ?? 0) / 100, {
                               short: true,
                             })

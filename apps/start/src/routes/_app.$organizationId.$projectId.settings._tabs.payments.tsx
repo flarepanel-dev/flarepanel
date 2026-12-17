@@ -11,22 +11,11 @@ export const Route = createFileRoute(
   component: PaymentsSettings,
 });
 
-const PENDING_REFETCH_MS = 10_000;
-
 function PaymentsSettings() {
   const { projectId } = useAppParams();
   const trpc = useTRPC();
   const { data: setup, isError } = useQuery(
-    trpc.paymentConnections.getSetup.queryOptions(
-      { projectId },
-      {
-        // Poll while a first sync is pending, so the card updates by itself.
-        refetchInterval: (query) =>
-          query.state.data?.connections.some((item) => !item.lastSyncedAt)
-            ? PENDING_REFETCH_MS
-            : false,
-      }
-    )
+    trpc.paymentConnections.getSetup.queryOptions({ projectId })
   );
 
   if (isError) {

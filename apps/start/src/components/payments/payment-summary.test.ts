@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   matchedPaymentsText,
+  needsMatchGuide,
   paymentNotices,
   paymentSyncSummary,
 } from './payment-summary';
@@ -13,6 +14,12 @@ describe('payment summary', () => {
     expect(matchedPaymentsText({ matchedCount: 8, paymentCount: 12 })).toBe(
       '8 of 12 (67%)'
     );
+  });
+
+  it('opens the guide until half of the payments have a source', () => {
+    expect(needsMatchGuide({ matchedCount: 0, paymentCount: 0 })).toBe(true);
+    expect(needsMatchGuide({ matchedCount: 1, paymentCount: 3 })).toBe(true);
+    expect(needsMatchGuide({ matchedCount: 1, paymentCount: 2 })).toBe(false);
   });
 
   it('marks only states the user has to look at as errors', () => {

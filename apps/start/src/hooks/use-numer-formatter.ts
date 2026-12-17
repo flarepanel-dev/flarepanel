@@ -59,8 +59,9 @@ export const formatCurrency =
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 1,
+      // $450, but $8.40 rather than $8.4.
+      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+      maximumFractionDigits: 2,
     }).format(amount);
   };
 

@@ -437,7 +437,7 @@ function Chart({
             const revenue = (point.total_revenue as number | undefined) ?? 0;
             const prevRevenue =
               (point.prev_total_revenue as number | undefined) ?? 0;
-            if (revenue > 0) {
+            if (revenue !== 0) {
               rows.push({
                 color: REVENUE_COLOR,
                 label: 'Revenue',

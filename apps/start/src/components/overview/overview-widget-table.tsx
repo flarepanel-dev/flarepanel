@@ -283,7 +283,7 @@ export function OverviewWidgetTablePages({
   const number = useNumber();
   const maxSessions = Math.max(...data.map((item) => item.sessions));
   const totalRevenue = data.reduce((sum, item) => sum + (item.revenue ?? 0), 0);
-  const hasRevenue = data.some((item) => (item.revenue ?? 0) > 0);
+  const hasRevenue = data.some((item) => (item.revenue ?? 0) !== 0);
   return (
     <OverviewWidgetTable
       className={className}
@@ -343,14 +343,14 @@ export function OverviewWidgetTablePages({
                 render(item: (typeof data)[number]) {
                   const revenue = item.revenue ?? 0;
                   const revenuePercentage =
-                    totalRevenue > 0 ? revenue / totalRevenue : 0;
+                    totalRevenue > 0 ? Math.max(0, revenue) / totalRevenue : 0;
                   return (
                     <div className="row items-center justify-end gap-2">
                       <span
                         className="font-semibold"
                         style={{ color: '#3ba974' }}
                       >
-                        {revenue > 0 ? number.currency(revenue / 100) : '-'}
+                        {revenue !== 0 ? number.currency(revenue / 100) : '-'}
                       </span>
                       <RevenuePieChart percentage={revenuePercentage} />
                     </div>
@@ -418,7 +418,7 @@ export function OverviewWidgetTableEntries({
   const number = useNumber();
   const maxSessions = Math.max(...data.map((item) => item.sessions));
   const totalRevenue = data.reduce((sum, item) => sum + (item.revenue ?? 0), 0);
-  const hasRevenue = data.some((item) => (item.revenue ?? 0) > 0);
+  const hasRevenue = data.some((item) => (item.revenue ?? 0) !== 0);
   return (
     <OverviewWidgetTable
       className={className}
@@ -478,14 +478,14 @@ export function OverviewWidgetTableEntries({
                 render(item: (typeof data)[number]) {
                   const revenue = item.revenue ?? 0;
                   const revenuePercentage =
-                    totalRevenue > 0 ? revenue / totalRevenue : 0;
+                    totalRevenue > 0 ? Math.max(0, revenue) / totalRevenue : 0;
                   return (
                     <div className="row items-center justify-end gap-2">
                       <span
                         className="font-semibold"
                         style={{ color: '#3ba974' }}
                       >
-                        {revenue > 0 ? number.currency(revenue / 100) : '-'}
+                        {revenue !== 0 ? number.currency(revenue / 100) : '-'}
                       </span>
                       <RevenuePieChart percentage={revenuePercentage} />
                     </div>
@@ -614,7 +614,7 @@ export function OverviewWidgetTableGeneric({
   const number = useNumber();
   const maxSessions = Math.max(...data.map((item) => item.sessions));
   const totalRevenue = data.reduce((sum, item) => sum + (item.revenue ?? 0), 0);
-  const hasRevenue = data.some((item) => (item.revenue ?? 0) > 0);
+  const hasRevenue = data.some((item) => (item.revenue ?? 0) !== 0);
   const hasPageviews = data.some((item) => item.pageviews > 0);
   return (
     <OverviewWidgetTable
@@ -637,14 +637,14 @@ export function OverviewWidgetTableGeneric({
                 render(item: RouterOutputs['overview']['topGeneric'][number]) {
                   const revenue = item.revenue ?? 0;
                   const revenuePercentage =
-                    totalRevenue > 0 ? revenue / totalRevenue : 0;
+                    totalRevenue > 0 ? Math.max(0, revenue) / totalRevenue : 0;
                   return (
                     <div className="row items-center justify-end gap-2">
                       <span
                         className="font-semibold"
                         style={{ color: '#3ba974' }}
                       >
-                        {revenue > 0
+                        {revenue !== 0
                           ? number.currency(revenue / 100, { short: true })
                           : '-'}
                       </span>

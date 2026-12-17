@@ -38,6 +38,13 @@ export function matchedPaymentsText(
   return `${NUMBER.format(matchedCount)} of ${NUMBER.format(paymentCount)} (${share}%)`;
 }
 
+/** True until at least half of the payments have a source. */
+export function needsMatchGuide(
+  connection: Pick<IPaymentConnection, 'matchedCount' | 'paymentCount'>
+): boolean {
+  return connection.matchedCount * 2 < Math.max(connection.paymentCount, 1);
+}
+
 /** What the numbers leave out or cannot say, one sentence each. */
 export function paymentNotices(
   connection: Pick<

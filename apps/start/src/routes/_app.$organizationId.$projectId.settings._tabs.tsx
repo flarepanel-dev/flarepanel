@@ -5,6 +5,7 @@ import {
   useRouter,
 } from '@tanstack/react-router';
 import type React from 'react';
+import { useEffect, useRef } from 'react';
 import FullPageLoadingState from '@/components/full-page-loading-state';
 import { PageHeader } from '@/components/page-header';
 import { PROJECT_SETTINGS_TABS } from '@/components/settings/settings-tabs';
@@ -47,6 +48,16 @@ function ProjectDashboard() {
   const hosted = !isSelfHosted;
   const active = PROJECT_SETTINGS_TABS.find((item) => item.id === tab);
 
+  // On a narrow screen the open tab can be outside the scrolled row.
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (tab) {
+      tabsRef.current
+        ?.querySelector('[role=tab][data-state=active]')
+        ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+  }, [tab]);
+
   const handleTabChange = (tabId: string) => {
     router.navigate({
       from: Route.fullPath,
@@ -69,7 +80,12 @@ function ProjectDashboard() {
         title="Project settings"
       />
 
-      <Tabs className="mt-2 mb-8" onValueChange={handleTabChange} value={tab}>
+      <Tabs
+        className="mt-2 mb-8"
+        onValueChange={handleTabChange}
+        ref={tabsRef}
+        value={tab}
+      >
         <TabsList className="hide-scrollbar max-w-full overflow-x-auto">
           {PROJECT_SETTINGS_TABS.map((item) => (
             <TabsTrigger
