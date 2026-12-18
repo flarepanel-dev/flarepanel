@@ -4,6 +4,7 @@ import {
   type CrawlCaptureEnv,
   reportCrawl,
 } from '../../../tooling/workers/crawl-capture';
+import { githubStars, STARS_PATH, type StarsCache } from './github-stars';
 
 interface Env extends CrawlCaptureEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -65,6 +66,11 @@ export default {
     const redirect = canonicalRedirect(request);
     if (redirect) {
       return redirect;
+    }
+    const url = new URL(request.url);
+    if (url.pathname === STARS_PATH && request.method === 'GET') {
+      const { default: cache } = caches as unknown as { default: StarsCache };
+      return githubStars(url.origin, cache);
     }
     const markdown = markdownPath(request);
     const response = markdown

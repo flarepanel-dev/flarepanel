@@ -6,15 +6,36 @@ import { Container, Logo } from './ui';
 import githubStars from '@/lib/github-stars.json';
 import { nav, site } from '@/lib/site';
 
-const STARS = githubStars.stars;
-const starsLabel = new Intl.NumberFormat('en-US', {
+const starsFormat = new Intl.NumberFormat('en-US', {
   notation: 'compact',
   maximumFractionDigits: 1,
-}).format(STARS);
+});
+
+/** Starts with the count from the last build, then shows the current one. */
+function useGithubStars(): number {
+  const [stars, setStars] = useState(githubStars.stars);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch('/github-stars.json', { signal: abort.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { stars?: unknown } | null) => {
+        if (typeof data?.stars === 'number') {
+          setStars(data.stars);
+        }
+      })
+      .catch(() => {
+        // Keep the count from the build.
+      });
+    return () => abort.abort();
+  }, []);
+  return stars;
+}
 
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const stars = useGithubStars();
+  const starsLabel = starsFormat.format(stars);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -64,7 +85,7 @@ export function Nav() {
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <a
-            aria-label={`Star FlarePanel on GitHub, ${STARS.toLocaleString('en-US')} stars`}
+            aria-label={`Star FlarePanel on GitHub, ${stars.toLocaleString('en-US')} stars`}
             className="group inline-flex h-9 items-stretch overflow-hidden rounded-lg border border-rule-strong text-[13.5px] transition-colors duration-200 hover:border-faint"
             href={site.github}
             rel="noopener"

@@ -1,6 +1,6 @@
-// Writes the GitHub star count for the nav's Star button at build time, so
-// visitors' browsers never call GitHub. Keeps the last count if the API
-// cannot be reached.
+// Writes the star count the nav's Star button starts with. The page then asks
+// our Worker for the current one (worker/github-stars.ts). Keeps the last
+// count if the API cannot be reached.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
