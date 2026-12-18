@@ -4,7 +4,25 @@
 
 export const STARS_PATH = '/github-stars.json';
 
-const REPO_API = 'https://api.github.com/repos/flarepanel-dev/flarepanel';
+interface Source {
+  url: string;
+  pick(data: unknown): unknown;
+}
+
+/**
+ * GitHub limits anonymous requests per address, and Workers share addresses,
+ * so a public mirror of the same number is the second choice.
+ */
+const SOURCES: Source[] = [
+  {
+    url: 'https://api.github.com/repos/flarepanel-dev/flarepanel',
+    pick: (data) => (data as { stargazers_count?: unknown }).stargazers_count,
+  },
+  {
+    url: 'https://ungh.cc/repos/flarepanel-dev/flarepanel',
+    pick: (data) => (data as { repo?: { stars?: unknown } }).repo?.stars,
+  },
+];
 const FRESH_MS = 60 * 60 * 1000;
 const KEEP_SECONDS = 7 * 24 * 60 * 60;
 /** After a failed refresh, wait this long before asking GitHub again. */
@@ -21,25 +39,39 @@ export interface StarsCache {
   put(key: Request, response: Response): Promise<void>;
 }
 
-async function readStars(fetcher: typeof fetch): Promise<number | null> {
+async function readSource(
+  { url, pick }: Source,
+  fetcher: typeof fetch
+): Promise<number | null> {
+  const { host } = new URL(url);
   try {
-    const res = await fetcher(REPO_API, {
+    const res = await fetcher(url, {
       headers: {
-        accept: 'application/vnd.github+json',
+        accept: 'application/json',
         'user-agent': 'flarepanel-landing',
       },
       signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) {
+      console.warn(`stars: ${host} answered ${res.status}`);
       return null;
     }
-    const data = (await res.json()) as { stargazers_count?: unknown };
-    return typeof data.stargazers_count === 'number'
-      ? data.stargazers_count
-      : null;
-  } catch {
+    const stars = pick(await res.json());
+    return typeof stars === 'number' ? stars : null;
+  } catch (error) {
+    console.warn(`stars: ${host}: ${String(error)}`);
     return null;
   }
+}
+
+async function readStars(fetcher: typeof fetch): Promise<number | null> {
+  for (const source of SOURCES) {
+    const stars = await readSource(source, fetcher);
+    if (stars !== null) {
+      return stars;
+    }
+  }
+  return null;
 }
 
 /** Answers `{ stars }`, or 503 when no count is known yet. */
@@ -49,7 +81,8 @@ export async function githubStars(
   fetcher: typeof fetch = fetch,
   now = Date.now()
 ): Promise<Response> {
-  const key = new Request(new URL(STARS_PATH, origin));
+  // Not the public address: this entry also holds the refresh time.
+  const key = new Request(new URL(`${STARS_PATH}?stored`, origin));
   const hit = await cache.match(key);
   let stored = hit ? ((await hit.json()) as Stored) : null;
 

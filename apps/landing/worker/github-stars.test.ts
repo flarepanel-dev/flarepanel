@@ -57,7 +57,17 @@ describe('githubStars', () => {
       const res = await githubStars(ORIGIN, cache, fetcher, now);
       expect(await res.json()).toEqual({ stars: 8 });
     }
-    expect(state.calls).toBe(1);
+    // One refresh tried both sources; the second request used the cache.
+    expect(state.calls).toBe(2);
+  });
+
+  test('uses the mirror when GitHub limits the Worker', async () => {
+    const fetcher = (async (url: string) =>
+      url.includes('api.github.com')
+        ? new Response('', { status: 403 })
+        : Response.json({ repo: { stars: 12 } })) as unknown as typeof fetch;
+    const res = await githubStars(ORIGIN, memoryCache(), fetcher, 0);
+    expect(await res.json()).toEqual({ stars: 12 });
   });
 
   test('answers 503 when no count is known, so the page keeps its own', async () => {
