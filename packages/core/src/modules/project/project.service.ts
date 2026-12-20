@@ -337,15 +337,30 @@ export function createProjectService(
       cors: string[];
       crossDomain: boolean;
       types: ProjectType[];
+      /** Absent for API clients, which have no membership to extend. */
+      createdByUserId?: string;
     }
   ): Promise<{
     project: IServiceProject;
     client: CreatedProjectClient | null;
   }> {
     const secret = newClientSecret();
-    const project = await deps.db.project.create({
+    const hashedSecret = await hashClientSecret(secret);
+    const id = await getId(deps, 'project', input.name);
+    // A batch, not an interactive transaction: Cloudflare D1 has none.
+    const creator = input.createdByUserId
+      ? await deps.db.member.findFirst({
+          where: {
+            organizationId,
+            userId: input.createdByUserId,
+            projectScope: 'selected',
+          },
+          select: { id: true },
+        })
+      : null;
+    const createProject = deps.db.project.create({
       data: {
-        id: await getId(deps, 'project', input.name),
+        id,
         organizationId,
         name: input.name,
         domain: input.domain ? stripTrailingSlash(input.domain) : null,
@@ -359,7 +374,7 @@ export function createProjectService(
             organizationId,
             name: 'First client',
             type: 'write',
-            secret: await hashClientSecret(secret),
+            secret: hashedSecret,
           },
         },
       },
@@ -371,6 +386,17 @@ export function createProjectService(
         },
       },
     });
+    const [project] = (await deps.db.$transaction([
+      createProject,
+      // A creator limited to selected projects keeps access to this one.
+      ...(creator
+        ? [
+            deps.db.memberProject.create({
+              data: { memberId: creator.id, projectId: id },
+            }),
+          ]
+        : []),
+    ])) as [Awaited<typeof createProject>, ...unknown[]];
 
     await Promise.all([
       getProjectByIdCached.clear(deps, project.id),

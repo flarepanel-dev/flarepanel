@@ -222,6 +222,14 @@ export async function createOnboardingProject(
   // with an error and no credentials to retry with. A batch, not an
   // interactive transaction: Cloudflare D1 runs a batch atomically but has no
   // interactive transactions, and nothing here reads before it writes.
+  const selectedScopeCreator = await db.member.findFirst({
+    where: {
+      organizationId: organization.id,
+      userId,
+      projectScope: 'selected',
+    },
+    select: { id: true },
+  });
   const [, client, mcpClient] = await db.$transaction([
     db.project.create({
       data: {
@@ -251,6 +259,14 @@ export async function createOnboardingProject(
         secret: hashedMcpSecret,
       },
     }),
+    // A creator limited to selected projects keeps access to this one.
+    ...(selectedScopeCreator
+      ? [
+          db.memberProject.create({
+            data: { memberId: selectedScopeCreator.id, projectId },
+          }),
+        ]
+      : []),
   ]);
 
   return { ...client, secret, mcpToken: toMcpToken(mcpClient.id, mcpSecret) };
