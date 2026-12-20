@@ -138,8 +138,9 @@ export class RetentionAccumulator {
         }
       }
     }
+    // Every cohort counts, with zeros where nobody came back: leaving those
+    // out made retention look better than it was.
     return [...cohorts.entries()]
-      .filter(([, entry]) => entry.columns.some((column) => column.size > 0))
       .sort(([a], [b]) => a - b)
       .map(([cohort, entry]) => {
         const row: RetentionRow = {

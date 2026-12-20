@@ -314,6 +314,24 @@ describe('retention from stored events', () => {
       interval_3_user_count: 1,
     });
   });
+  it('keeps a cohort where nobody did the return event, with zeros', () => {
+    const rows = feed(
+      new RetentionAccumulator({ ...base, secondEvent: ['purchase'] }),
+      events
+    ).rows();
+    expect(rows).toEqual([
+      expect.objectContaining({
+        cohort_interval: '2026-11-16',
+        total_first_event_count: 1,
+        interval_0_user_count: 0,
+      }),
+      expect.objectContaining({
+        cohort_interval: '2026-11-17',
+        total_first_event_count: 1,
+        interval_3_user_count: 0,
+      }),
+    ]);
+  });
 });
 
 describe('distribution, conversion and user flow from stored events', () => {
