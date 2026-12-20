@@ -37,6 +37,43 @@ The body is `{ "type": ..., "payload": ... }`:
 
 Successful requests answer `200` with the visitor's `deviceId` and `sessionId`. A request repeated within one second is dropped as a duplicate.
 
+## Location and IP address
+
+FlarePanel looks up an event's location from the IP address of the request. When your backend sends the event, that is your server's address, so the event gets your server's location. To avoid that:
+
+| Your backend has | Do this |
+|---|---|
+| The visitor's IP address | Send it in the `x-client-ip` header, or as `__ip` in the properties of a `track` call |
+| No IP address, for example in a cron job or a webhook | Set `__geo: false` in the properties to skip the location lookup |
+
+```bash
+curl -X POST https://api.flarepanel.dev/track \
+  -H "Content-Type: application/json" \
+  -H "openpanel-client-id: YOUR_CLIENT_ID" \
+  -H "openpanel-client-secret: YOUR_CLIENT_SECRET" \
+  -d '{"type":"track","payload":{"name":"subscription_renewed","profileId":"user_123","properties":{"plan":"pro","__geo":false}}}'
+```
+
+### `__ip`
+
+- Works on `track` only. For `identify` and `ai`, send the `x-client-ip` header.
+- Replaces the request's IP address for the location lookup, the device id and bot detection.
+- Is stored with the event as a property. The `x-client-ip` header is not stored.
+- Is not validated. An empty value falls back to the request's IP address. Any other value that is not an IP address gives an event without a location.
+
+### `__geo`
+
+- Works on `track`, `identify` and `ai`.
+- Only the boolean `false` turns the location off. `"false"`, `0` or `null` do not.
+- Turns off the location and nothing else. The device id and bot detection still use the IP address.
+- Is removed before the event or profile is stored.
+- Does nothing inside `__identify`. Set it next to `__identify` and it covers both the event and the profile.
+
+### Sessions and known profiles
+
+- **Active session**: a server event or an `ai` call with a `profileId` takes the location of that profile's active session, even with `__ip` or `__geo: false`. Events backdated by more than 15 minutes do not.
+- **Known profile**: `identify` with `__geo: false` keeps the location the profile already has. It does not clear it.
+
 ## Limits
 
 - 600 tracking requests per minute per IP address; above that, `429`.
