@@ -37,6 +37,12 @@ import { sessionEndsEnqueued } from '../../session/src/session.metrics';
 import type { EnqueueSessionEndInput } from '../../session/src/session-end';
 import type { IncomingEventPayload } from './incoming-event';
 import { sessionsStarted } from './ingest.metrics';
+import {
+  sanitizeReferrerName,
+  sanitizeTrackedProperties,
+  sanitizeTrackedUrl,
+  toOriginAndPath,
+} from './tracked-url';
 
 // Read at ingest, never stored: `__ip` is a visitor's address a server SDK
 // passes for geolocation (privacy policy: IPs are not kept with events).
@@ -238,7 +244,7 @@ async function createEventAndNotify(
     return null;
   }
 
-  logger.info({ event: payload }, 'Creating event');
+  logger.debug({ event: payload.name, projectId }, 'Creating event');
   const [event] = await Promise.all([
     deps.createEvent(payload),
     deps.checkNotificationRulesForEvent(payload).catch(() => null),
@@ -337,7 +343,12 @@ async function ingestIncomingEvent(
     // falls back to a fresh uuid.
     id: eventId,
   } = jobPayload;
-  const properties: Record<string, unknown> = body.properties ?? {};
+  // Again here, not only at the producer: messages queued before the producer
+  // sanitized, and dead-letter replays, still carry the raw URLs.
+  const properties: Record<string, unknown> = sanitizeTrackedProperties(
+    body.name,
+    body.properties ?? {}
+  );
   const getProperty = (name: string): string | undefined => {
     // replace thing is just for older sdks when we didn't have `__`
     // remove when kiddokitchen app (24.09.02) is not used anymore
@@ -426,10 +437,17 @@ async function ingestIncomingEvent(
       properties: session
         ? inheritSessionUtm(baseEvent.properties, session)
         : baseEvent.properties,
-      referrer: session?.referrer ?? undefined,
-      referrerName: session?.referrer_name ?? undefined,
+      // A session stored before referrers were cut may still carry a query.
+      referrer: session ? toOriginAndPath(session.referrer) : undefined,
+      referrerName: session
+        ? sanitizeReferrerName(session.referrer_name)
+        : undefined,
       referrerType: session?.referrer_type ?? undefined,
-      path: session?.exit_path ?? baseEvent.path,
+      // A named route stored before this change may still carry its query.
+      path:
+        session?.exit_path == null
+          ? baseEvent.path
+          : sanitizeTrackedUrl(session.exit_path),
       origin: session?.exit_origin ?? baseEvent.origin,
       os: session?.os ?? baseEvent.os,
       osVersion: session?.os_version ?? baseEvent.osVersion,
@@ -502,7 +520,7 @@ async function ingestIncomingEvent(
       deps
     ).catch((error) => {
       logger.error(
-        { err: error, event: baseEvent },
+        { err: error, event: baseEvent.name, projectId },
         'Error creating session start event'
       );
       throw error;
@@ -520,8 +538,8 @@ async function ingestIncomingEvent(
         // count an unknown referrer as a search engine.
         ...(session.current.referrer_name || session.current.referrer
           ? {
-              referrer: session.current.referrer,
-              referrerName: session.current.referrer_name,
+              referrer: toOriginAndPath(session.current.referrer),
+              referrerName: sanitizeReferrerName(session.current.referrer_name),
               referrerType: session.current.referrer_type,
             }
           : {}),

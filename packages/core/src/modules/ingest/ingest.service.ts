@@ -54,6 +54,7 @@ import { createBunIngestBackend } from './src/bun-backend';
 import { isDuplicatedEvent } from './src/deduplicate';
 import type { DeviceIdResult } from './src/device-id';
 import type { IncomingEventProducer } from './src/incoming-event';
+import { sanitizeTrackedProperties } from './src/tracked-url';
 
 export type { IngestHeaders } from '../../shared/headers';
 export type {
@@ -377,6 +378,12 @@ async function handleTrack(
     clientSecretAuth: context.clientSecretAuth,
     isServer: uaInfo.isServer,
   });
+  // Secret-looking query parameters, fragments with parameters and URL
+  // credentials never reach the queue or storage.
+  payload.properties = sanitizeTrackedProperties(
+    payload.name,
+    payload.properties
+  );
   const serverPartition: PartitionBy = payload.profileId
     ? { by: 'key', key: `${projectId}:${payload.profileId}` }
     : { by: 'random' };
@@ -871,12 +878,15 @@ export async function ingestLegacyEvent(
   // Mark (never block) likely bot traffic with __bot / __bot_reasons props.
   // This deprecated route has no body schema, so body can be null/undefined.
   if (request.body) {
-    request.body.properties = applyBotSuspicion(request.body.properties, {
-      asnInfo,
-      headers: request.headers,
-      clientSecretAuth: request.clientSecretAuth,
-      isServer: uaInfo.isServer,
-    });
+    request.body.properties = sanitizeTrackedProperties(
+      name,
+      applyBotSuspicion(request.body.properties, {
+        asnInfo,
+        headers: request.headers,
+        clientSecretAuth: request.clientSecretAuth,
+        isServer: uaInfo.isServer,
+      })
+    );
   }
 
   const partitionBy: PartitionBy = uaInfo.isServer

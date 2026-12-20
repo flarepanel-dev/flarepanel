@@ -194,7 +194,6 @@ function mountWith(
     router,
     logger,
     cookieOptions: COOKIE_OPTIONS,
-    ipHeaders: testCoreConfig().ipHeaders,
   });
   return {
     logger,
@@ -328,7 +327,6 @@ test('the rate limit middleware hands the limiter ctx fields, not a request', as
     router,
     logger,
     cookieOptions: COOKIE_OPTIONS,
-    ipHeaders: testCoreConfig().ipHeaders,
   });
 
   await handler(postTo('signIn'), ctx);
@@ -365,7 +363,6 @@ test('a limiter rejection stops the procedure and surfaces as 429', async () => 
     router,
     logger,
     cookieOptions: COOKIE_OPTIONS,
-    ipHeaders: testCoreConfig().ipHeaders,
   });
 
   const response = await handler(postTo('signIn'), ctx);

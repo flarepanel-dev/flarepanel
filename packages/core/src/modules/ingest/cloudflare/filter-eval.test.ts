@@ -19,10 +19,7 @@ describe('array properties on stored rows', () => {
       '12',
       '80',
     ]);
-    expect(readFieldValues(row, 'properties.tags[*]')).toEqual([
-      'red',
-      'blue',
-    ]);
+    expect(readFieldValues(row, 'properties.tags[*]')).toEqual(['red', 'blue']);
     expect(readFieldValues(row, 'properties.plan')).toEqual(['pro']);
     expect(readFieldValues(row, 'properties.missing')).toEqual([]);
   });

@@ -33,6 +33,7 @@ export {
   isBlockedIp,
   isEncrypted,
   parseUserAgent,
+  redactSensitive,
   safeFetch,
   safeFetchStream,
   verifyPassword,
@@ -435,13 +436,13 @@ export {
   getProjectAccess,
   resolveProjectAccess,
 } from './shared/access-lookups';
-export { startDiagnosticsListener } from './shared/diagnostics';
 export {
   ANALYTICS_PAUSED_MESSAGE,
   AnalyticsPausedError,
   isAnalyticsPaused,
   type PauseOrganization,
 } from './shared/analytics-pause';
+export { startDiagnosticsListener } from './shared/diagnostics';
 export {
   DEFAULT_IP_HEADER_ORDER,
   getClientIpFromHeaders,
@@ -454,6 +455,5 @@ export {
   setSandboxRunner,
 } from './shared/js-runtime';
 export { getReferrerWithQuery, parseReferrer } from './shared/parse-referrer';
-export { redactSensitive } from './shared/sanitize-url';
 // Shared by `rpc/base.ts`, which may not deep-import a module.
 export { EMPTY_SESSION } from './shared/session';

@@ -1,11 +1,12 @@
 import { createRequire } from 'node:module';
+import { redactLogArguments, redactSensitive } from '@flarepanel/shared/server';
 import * as HyperDX from '@hyperdx/node-opentelemetry';
-import pino, { type Logger as PinoLogger } from 'pino';
+import pino, {
+  type DestinationStream,
+  type LoggerOptions,
+  type Logger as PinoLogger,
+} from 'pino';
 import type { CoreConfig } from './config';
-import { redactSensitive } from './shared/sanitize-url';
-
-// Kept here for existing imports; the Worker logger uses the same function.
-export { redactSensitive } from './shared/sanitize-url';
 
 export type ILogger = PinoLogger;
 
@@ -50,9 +51,12 @@ export function hyperdxTransport(
 export function createLogger({
   name,
   config,
+  destination,
 }: {
   name: string;
   config: CoreConfig;
+  /** Where lines go instead of the configured transport; tests read them back. */
+  destination?: DestinationStream;
 }): ILogger {
   const service = getServiceName(config, name);
   const { level, silent, exporter, hyperdxApiKey } = config.logging;
@@ -60,13 +64,21 @@ export function createLogger({
   const useHyperDX = exporter === 'otlp' && !!hyperdxApiKey;
   const usePretty = !(useHyperDX || isBun || config.isProduction);
 
-  return pino({
+  const options: LoggerOptions = {
     name: service,
     level,
     enabled: !silent,
     formatters: {
       log: (obj) => {
         return redactSensitive(obj) as Record<string, unknown>;
+      },
+    },
+    hooks: {
+      logMethod(args, method) {
+        method.apply(
+          this,
+          redactLogArguments(args) as Parameters<typeof method>
+        );
       },
     },
     // Keep trace_id/span_id on every line even in stdout mode so trace↔log
@@ -84,7 +96,12 @@ export function createLogger({
             },
           }
         : undefined,
-  });
+  };
+
+  if (destination) {
+    return pino({ ...options, transport: undefined }, destination);
+  }
+  return pino(options);
 }
 
 const MAX_INTERCEPTED_LINE_LENGTH = 8192;

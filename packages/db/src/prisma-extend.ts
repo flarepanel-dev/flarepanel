@@ -14,6 +14,12 @@ import { yearlyPlanCycle } from './billing-cycle';
 import type { PrismaClient } from './generated/prisma/client';
 import { logger } from './logger';
 
+const PRISMA_ERROR_CODE = /\bP\d{4}\b/;
+
+function prismaErrorCode(message: string): string | undefined {
+  return PRISMA_ERROR_CODE.exec(message)?.[0];
+}
+
 const subscriptionStateNeeds = {
   subscriptionStatus: true,
   subscriptionCanceledAt: true,
@@ -23,11 +29,19 @@ const subscriptionStateNeeds = {
 
 export function extendPrismaClient(client: PrismaClient<'error' | 'warn'>) {
   // $on only exists on the base client — keep it before $extends.
+  // Prisma's message can quote the rejected values, so only its target and
+  // error code are logged. The query's caller still gets the full error.
   client.$on('error', (event) => {
-    logger.error({ target: event.target }, `prisma: ${event.message}`);
+    logger.error(
+      { target: event.target, code: prismaErrorCode(event.message) },
+      'prisma error'
+    );
   });
   client.$on('warn', (event) => {
-    logger.warn({ target: event.target }, `prisma: ${event.message}`);
+    logger.warn(
+      { target: event.target, code: prismaErrorCode(event.message) },
+      'prisma warning'
+    );
   });
 
   const prisma = client.$extends({
