@@ -20,6 +20,7 @@ description: Every option of the FlarePanel web and server SDKs, with defaults, 
 | `trackWebVitals` | `boolean` | `false` | One `web_vitals` event per page load with LCP, INP, CLS, FCP and TTFB. See [Web Vitals](/tracking/web-vitals) |
 | `filter` | `(payload) => boolean` | | Return `false` to drop an event |
 | `disabled` | `boolean` | `false` | Queue events until `op.ready()` is called, for example after cookie consent |
+| `deviceId` | `string` | | A device id you keep in your own first-party cookie, so a returning visitor stays one device across days. See [Returning visitors](/tracking/device-id) |
 | `debug` | `boolean` | `false` | Log every call to the console |
 
 ## Methods
@@ -33,4 +34,5 @@ description: Every option of the FlarePanel web and server SDKs, with defaults, 
 | `setGlobalProperties(properties)` | Add properties to every event |
 | `screenView(path?, properties?)` | Send a screen view manually |
 | `ready()` | Start sending queued events (with `disabled: true`) |
+| `setDeviceId(id?)` | Switch to a stored device id, or back to the cookieless one without an id |
 | `clear()` | Forget the current profile and device |

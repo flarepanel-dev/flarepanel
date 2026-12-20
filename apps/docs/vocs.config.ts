@@ -93,6 +93,7 @@ export default defineConfig({
       items: [
         { text: 'Events and properties', link: '/tracking/events' },
         { text: 'Identify users', link: '/tracking/identify' },
+        { text: 'Returning visitors', link: '/tracking/device-id' },
         { text: 'Revenue', link: '/tracking/revenue' },
         { text: 'Payment connections', link: '/tracking/payments' },
         { text: 'Web Vitals', link: '/tracking/web-vitals' },
