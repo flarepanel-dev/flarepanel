@@ -318,7 +318,7 @@ export const zAliasPayload = z.object({
 
 export const zReplayPayload = z.object({
   chunk_index: z.number().int().min(0).max(65_535),
-  events_count: z.number().int().min(1),
+  events_count: z.number().int().min(1).max(65_535),
   is_full_snapshot: z.boolean(),
   started_at: z.string().datetime(),
   ended_at: z.string().datetime(),
