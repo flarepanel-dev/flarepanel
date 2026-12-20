@@ -308,6 +308,17 @@ async function buildContext(
   const ip = overrideIp ? (overrideIp as string) : request.clientIp;
   const ua = headerValue(request.headers, 'user-agent') ?? FALLBACK_USER_AGENT;
 
+  const properties =
+    request.body.type === 'track' ||
+    request.body.type === 'identify' ||
+    request.body.type === 'ai'
+      ? request.body.payload.properties
+      : undefined;
+  const skipGeolocation = properties?.__geo === false;
+  if (properties) {
+    delete properties.__geo;
+  }
+
   const headers = getStringHeaders(request.headers);
   const identity = getIdentity(request.body);
   const profileId = identity?.profileId;
@@ -319,10 +330,22 @@ async function buildContext(
   const overrideDeviceId = getOverrideDeviceId(request.body);
 
   // Get geo location (needed for track and identify) + ASN (bot detection).
-  const [{ geo, asnInfo }, salts] = await Promise.all([
+  // Skipping location must not change the IP used for identity or bot
+  // detection, so the lookup still runs and only its location is dropped.
+  const [{ geo: located, asnInfo }, salts] = await Promise.all([
     backend.geo({ ip, ipOverridden: Boolean(overrideIp), cf: request.cf }),
     getSalts(deps),
   ]);
+  const geo = skipGeolocation
+    ? {
+        ...located,
+        country: undefined,
+        city: undefined,
+        region: undefined,
+        longitude: undefined,
+        latitude: undefined,
+      }
+    : located;
 
   // The ip + user-agent hash identifies a browser; for an AI call it would
   // only name the backend that made it, and show up as an anonymous user.

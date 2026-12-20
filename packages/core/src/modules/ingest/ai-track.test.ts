@@ -136,4 +136,19 @@ describe('ingestTrack with an ai body', () => {
     });
     expect(produced[0]!.payload.deviceId).toBe('device-from-caller');
   });
+
+  it('skips the location lookup when __geo is false and drops the flag', async () => {
+    getGeoLocation.mockClear();
+
+    await ingestTrack(
+      aiRequest({ properties: { __geo: false, feature: 'chat' } }),
+      transport()
+    );
+
+    const { payload } = produced.at(-1)!;
+    expect(payload.geo.country).toBeUndefined();
+    expect(payload.event.properties).toMatchObject({ feature: 'chat' });
+    expect(payload.event.properties).not.toHaveProperty('__geo');
+    expect(payload.ai?.properties).toEqual({ feature: 'chat' });
+  });
 });
