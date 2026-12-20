@@ -59,7 +59,7 @@ op.identify({ profileId: user.id, email: user.email });
 | `trackScreenViews` | `true` | A screen view on every route change |
 | `trackOutgoingLinks` | `true` | Clicks on links to other sites |
 | `trackAttributes` | `true` | Events from `data-track` attributes |
-| `trackHashChanges` | `false` | Also count `#hash` changes as screen views |
+| `trackHashChanges` | `false` | Also count `#hash` changes as screen views (the `#…` part is not stored) |
 | `disabled` | `false` | Turn tracking off, for example in development |
 | `proxy` | `false` | Send events through your app at `/api/openpanel`, so ad blockers do not stop them. Hosted service only |
 | `apiUrl` | `https://api.flarepanel.dev` | Your own API when self-hosting |

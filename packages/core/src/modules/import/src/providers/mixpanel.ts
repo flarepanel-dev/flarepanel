@@ -483,7 +483,6 @@ export class MixpanelProvider extends BaseImportProvider<MixpanelRawEvent> {
     const fullUrl = props.$current_url;
     let path = '';
     let origin = '';
-    let hash = '';
     let query: Record<string, string> = {};
     // Names what to strip from the properties below; only the sanitized query
     // is stored.
@@ -493,7 +492,6 @@ export class MixpanelProvider extends BaseImportProvider<MixpanelRawEvent> {
       const parsed = parsePath(sanitizeTrackedUrl(fullUrl));
       path = parsed.path || '';
       origin = parsed.origin || '';
-      hash = parsed.hash || '';
       query = parsed.query || {};
       rawQuery = parsePath(fullUrl).query || {};
     } else if (this.config.mapScreenViewProperty) {
@@ -554,10 +552,6 @@ export class MixpanelProvider extends BaseImportProvider<MixpanelRawEvent> {
     }
     if (props.$lib_version) {
       properties.__lib_version = props.$lib_version;
-    }
-
-    if (hash) {
-      properties.__hash = hash;
     }
 
     if (Object.keys(query).length > 0) {

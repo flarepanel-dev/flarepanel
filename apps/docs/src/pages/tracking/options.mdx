@@ -16,7 +16,7 @@ description: Every option of the FlarePanel web and server SDKs, with defaults, 
 | `trackScreenViews` | `boolean` | `false` | A `screen_view` on load and on client-side route changes |
 | `trackOutgoingLinks` | `boolean` | `false` | A `link_out` event for clicks to other sites |
 | `trackAttributes` | `boolean` | `false` | Events from `data-track` attributes |
-| `trackHashChanges` | `boolean` | `false` | Treat `#hash` changes as route changes |
+| `trackHashChanges` | `boolean` | `false` | Treat `#hash` changes as route changes. The `#…` part itself is not stored, so pages of a hash router share one path |
 | `trackWebVitals` | `boolean` | `false` | One `web_vitals` event per page load with LCP, INP, CLS, FCP and TTFB. See [Web Vitals](/tracking/web-vitals) |
 | `filter` | `(payload) => boolean` | | Return `false` to drop an event |
 | `disabled` | `boolean` | `false` | Queue events until `op.ready()` is called, for example after cookie consent |
