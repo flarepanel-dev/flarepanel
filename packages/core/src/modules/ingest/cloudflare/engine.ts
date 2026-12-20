@@ -673,11 +673,17 @@ function eventFilterRow(event: IClickhouseEvent): Record<string, unknown> {
 function sessionFilterRow(
   session: IClickhouseSession
 ): Record<string, unknown> {
-  return {
+  const row: Record<string, unknown> = {
     ...session,
     path: session.entry_path,
     origin: session.entry_origin,
   };
+  // The sessions table names its own columns `session.<column>`, as the
+  // ClickHouse table filters do (`session.duration > 60000`).
+  for (const [key, value] of Object.entries(session)) {
+    row[`session.${key}`] = value;
+  }
+  return row;
 }
 
 function emptyRollup(): DailyRollup {

@@ -1051,6 +1051,33 @@ describe('Phase 4 reads: hourly rollups, live card, sessions', () => {
         filters: [{ name: 'country', operator: 'is', value: ['SE'] }],
       })
     ).toBe(2);
+    // The sessions table names its columns `session.<column>`.
+    const visits = harness.engine.listSessions({}).map((session) => ({
+      id: session.id,
+      events: session.event_count,
+    }));
+    const most = Math.max(...visits.map((visit) => visit.events));
+    expect(
+      harness.engine
+        .listSessions({
+          filters: [
+            {
+              name: 'session.event_count',
+              operator: 'gte',
+              value: [String(most)],
+              type: 'number',
+            },
+          ],
+        })
+        .map((session) => session.id)
+    ).toEqual(
+      visits.filter((visit) => visit.events >= most).map((visit) => visit.id)
+    );
+    expect(
+      harness.engine.countSessions({
+        filters: [{ name: 'session.duration', operator: 'lt', value: ['0'] }],
+      })
+    ).toBe(0);
 
     const page = harness.engine.listSessions({
       take: 1,
