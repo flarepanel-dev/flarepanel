@@ -42,11 +42,13 @@ import {
   type ConversionScanQuery,
 } from './conversion-scan';
 import {
-  type ErasedPeople,
+  cutoffsOf,
+  type ErasedEvents,
   type ErasePerson,
   filterEvents,
   type PersonMatcher,
   personMatcher,
+  toOwners,
 } from './erase';
 import {
   EventCountAccumulator,
@@ -749,6 +751,13 @@ function payloadFromEvent(event: IClickhouseEvent): IServiceCreateEventPayload {
 }
 
 /** `toDots` stores the flag as a string, like every property on the row. */
+/** Who a session belongs to, null when only its device is known. */
+function knownPerson(session: IClickhouseSession): string | null {
+  return session.profile_id && session.profile_id !== session.device_id
+    ? session.profile_id
+    : null;
+}
+
 function isBounce(event: IClickhouseEvent): boolean {
   return String(event.properties.__bounce) === 'true';
 }
@@ -2886,43 +2895,60 @@ export async function openProjectEventsEngine({
 
   // -- erasing people -----------------------------------------------------------
 
+  /** The known person a stored session belongs to; null when anonymous. */
+  function sessionOwner(sessionId: string): string | null {
+    for (const entry of sessions.values()) {
+      if (entry.session.id === sessionId) {
+        return knownPerson(entry.session);
+      }
+    }
+    const [row] = sql.exec(
+      'SELECT body FROM session_log WHERE id = ?',
+      sessionId
+    );
+    return row
+      ? knownPerson(JSON.parse(String(row.body)) as IClickhouseSession)
+      : null;
+  }
+
   /**
-   * Deletes what each person sent up to their cut-off: their events, the
-   * anonymous events of their sessions, their sessions (logged and live) and
-   * their profile row. Day and hour totals stay as counts without the person.
-   * Chunks keep their id, so a restart replays the same sequence.
+   * Deletes the events each person sent up to their cut-off and the anonymous
+   * events of their sessions. Day and hour totals stay as counts. Chunks keep
+   * their id, so a restart replays the same sequence. The sessions themselves
+   * stay until `forgetPeople`: a retry finds the person's data through them.
    */
-  async function erasePeople(people: ErasePerson[]): Promise<ErasedPeople> {
+  async function eraseEvents(people: ErasePerson[]): Promise<ErasedEvents> {
     assertUsable();
     await flush();
-    const cutoffs = new Map(
-      people.map((person) => [person.profileId, person.cutoffMs] as const)
-    );
-    const owners = new Map<string, string>();
-    for (const person of people) {
-      for (const sessionId of person.sessionIds) {
-        owners.set(sessionId, person.profileId);
+    const cutoffs = cutoffsOf(people);
+    const owners = toOwners(people);
+    const devices = new Set<string>();
+    const add = (session: IClickhouseSession) => {
+      const cutoff = cutoffs.get(session.profile_id);
+      if (
+        cutoff !== undefined &&
+        eventTimeMs(session.created_at) <= cutoff &&
+        !owners.has(session.id)
+      ) {
+        owners.set(session.id, session.profile_id);
       }
-    }
-    const ids = JSON.stringify([...cutoffs.keys()]);
+      if (owners.has(session.id)) {
+        devices.add(session.device_id);
+      }
+    };
     for (const row of sql.exec(
-      'SELECT id, created_at, profile_id FROM session_log WHERE profile_id IN (SELECT value FROM json_each(?))',
-      ids
+      `SELECT body FROM session_log
+       WHERE profile_id IN (SELECT value FROM json_each(?)) OR id IN (SELECT value FROM json_each(?))`,
+      JSON.stringify([...cutoffs.keys()]),
+      JSON.stringify([...owners.keys()])
     )) {
-      const profileId = String(row.profile_id);
-      const cutoff = cutoffs.get(profileId);
-      if (cutoff !== undefined && toNumber(row.created_at) <= cutoff) {
-        owners.set(String(row.id), profileId);
-      }
+      add(JSON.parse(String(row.body)) as IClickhouseSession);
     }
-    for (const live of sessions.values()) {
-      const cutoff = cutoffs.get(live.session.profile_id);
-      if (cutoff !== undefined && live.startedAt <= cutoff) {
-        owners.set(live.session.id, live.session.profile_id);
-      }
+    for (const entry of sessions.values()) {
+      add(entry.session);
     }
 
-    const matcher = personMatcher(cutoffs, owners);
+    const matcher = personMatcher({ people, owners, devices, sessionOwner });
     let events = 0;
     // A session found only through its events can have anonymous events in
     // chunks already rewritten, so those are visited once more.
@@ -2933,33 +2959,63 @@ export async function openProjectEventsEngine({
         break;
       }
     }
-
-    const sessionIds = JSON.stringify([...owners.keys()]);
-    sql.exec(
-      'DELETE FROM session_log WHERE id IN (SELECT value FROM json_each(?))',
-      sessionIds
-    );
-    for (const live of [...sessions.values()]) {
-      if (owners.has(live.session.id)) {
-        const deviceId = live.session.device_id;
-        dropSession(deviceId, live.session.id);
-        if (persistedSessions.has(deviceId)) {
-          sql.exec('DELETE FROM sessions WHERE device_id = ?', deviceId);
-          persistedSessions.delete(deviceId);
-        }
-      }
-    }
-    for (const profileId of cutoffs.keys()) {
-      dirtyProfiles.delete(profileId);
-    }
-    sql.exec(
-      'DELETE FROM profiles WHERE id IN (SELECT value FROM json_each(?))',
-      ids
-    );
     chunkCache.clear();
     live.clear();
     liveReady = false;
-    return { owners, events };
+    return { owners, devices, events };
+  }
+
+  /**
+   * Deletes the people's sessions, logged and live, and their profile rows. A
+   * session id comes from the device and the time, so someone who comes back
+   * can get the same one: a session that began after the cut-off stays.
+   * Answers which of `devices` have no session left at all.
+   */
+  function forgetPeople(
+    people: readonly ErasePerson[],
+    devices: readonly string[]
+  ): string[] {
+    const owners = toOwners(people);
+    const cutoffs = cutoffsOf(people);
+    for (const { sessionIds, cutoffMs } of people) {
+      sql.exec(
+        'DELETE FROM session_log WHERE id IN (SELECT value FROM json_each(?)) AND created_at <= ?',
+        JSON.stringify(sessionIds),
+        cutoffMs
+      );
+    }
+    for (const { session } of [...sessions.values()]) {
+      const cutoff = cutoffs.get(owners.get(session.id) ?? '');
+      if (cutoff === undefined || eventTimeMs(session.created_at) > cutoff) {
+        continue;
+      }
+      dropSession(session.device_id, session.id);
+      sql.exec('DELETE FROM sessions WHERE device_id = ?', session.device_id);
+      persistedSessions.delete(session.device_id);
+    }
+    const orphans = devices.filter((deviceId) => {
+      const [logged] = sql.exec(
+        'SELECT 1 AS found FROM session_log WHERE profile_id = ? LIMIT 1',
+        deviceId
+      );
+      return !(logged || sessions.has(deviceId));
+    });
+    const rows = [
+      ...cutoffs,
+      ...orphans.map((id) => [id, clock.now()] as const),
+    ];
+    for (const [id, cutoff] of rows) {
+      // Seen after the cut-off: written by someone who came back.
+      if ((dirtyProfiles.get(id)?.lastSeen ?? 0) <= cutoff) {
+        dirtyProfiles.delete(id);
+      }
+      sql.exec(
+        'DELETE FROM profiles WHERE id = ? AND last_seen <= ?',
+        id,
+        cutoff
+      );
+    }
+    return orphans;
   }
 
   /** Rewrites every chunk holding a matching event; returns how many went. */
@@ -3236,6 +3292,8 @@ export async function openProjectEventsEngine({
     importEvents,
     logImportedSessions,
     pruneChunks,
-    erasePeople,
+    eraseEvents,
+    forgetPeople,
+    sessionOwner,
   };
 }

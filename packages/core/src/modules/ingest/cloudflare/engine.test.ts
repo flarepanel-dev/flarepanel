@@ -1151,58 +1151,105 @@ describe('billable event counts', () => {
 });
 
 describe('erasing a person', () => {
-  it('deletes their events, anonymous events of their sessions and their live session, and keeps everyone else', async () => {
+  const alice = (cutoffMs: number, sessionIds: string[] = []) => [
+    { profileId: 'alice', cutoffMs, sessionIds },
+  ];
+
+  it('deletes their events, anonymous events of their sessions and the sessions, and keeps everyone else', async () => {
     const harness = await createHarness();
-    const { sessionId } = await track(harness, { visitor: 'v1', path: '/a' });
+    const { deviceId, sessionId } = await track(harness, { visitor: 'v1' });
     await harness.clock.advance(10 * SECOND);
-    await track(harness, {
-      visitor: 'v1',
-      name: 'signed_in',
-      profileId: 'alice',
-    });
+    await track(harness, { visitor: 'v1', name: 'in', profileId: 'alice' });
     await track(harness, { visitor: 'v2', path: '/b', profileId: 'bob' });
     await commit(harness);
     const before = await collect(harness.engine, {});
-    const bobEvents = before.filter((event) => event.profile_id === 'bob');
-    expect(bobEvents.length).toBeGreaterThan(0);
+    const others = before
+      .filter((event) => event.device_id !== deviceId)
+      .map((event) => event.id)
+      .sort();
+    expect(others.length).toBeGreaterThan(0);
 
-    const cutoffMs = harness.clock.now();
-    const erased = await harness.engine.erasePeople([
-      { profileId: 'alice', cutoffMs, sessionIds: [] },
-    ]);
+    const cutoff = harness.clock.now();
+    const erased = await harness.engine.eraseEvents(alice(cutoff));
 
     expect([...erased.owners]).toEqual([[sessionId, 'alice']]);
-    expect(erased.events).toBe(before.length - bobEvents.length);
-    const after = await collect(harness.engine, {});
-    expect(after.map((event) => event.id).sort()).toEqual(
-      bobEvents.map((event) => event.id).sort()
-    );
+    expect([...erased.devices]).toEqual([deviceId]);
+    expect(erased.events).toBe(before.length - others.length);
+    // The session stays until the end, so a step that fails can start over.
+    const retried = await harness.engine.eraseEvents(alice(cutoff));
+    expect([...retried.owners]).toEqual([[sessionId, 'alice']]);
+    expect([...retried.devices]).toEqual([deviceId]);
+
     expect(
-      await harness.engine.sessions.getExistingSessions(PROJECT_ID, ['v1'])
+      harness.engine.forgetPeople(alice(cutoff, [sessionId]), [deviceId])
+    ).toEqual([deviceId]);
+    expect(
+      await harness.engine.sessions.getExistingSessions(PROJECT_ID, [deviceId])
     ).toEqual([null]);
 
     // A restart replays the rewritten chunks: nothing of theirs comes back.
-    await crashAndReopen(harness);
-    const reopened = await collect(harness.engine, {});
-    expect(reopened.map((event) => event.id).sort()).toEqual(
-      bobEvents.map((event) => event.id).sort()
-    );
+    for (const engine of [harness.engine, await crashAndReopen(harness)]) {
+      const left = await collect(engine, {});
+      expect(left.map((event) => event.id).sort()).toEqual(others);
+      expect(
+        await engine.sessions.getExistingSessions(PROJECT_ID, [deviceId])
+      ).toEqual([null]);
+    }
   });
 
   it('keeps what someone sends after their cut-off', async () => {
     const harness = await createHarness();
     await track(harness, { visitor: 'v1', profileId: 'alice' });
     await commit(harness);
-    const cutoffMs = harness.clock.now();
+    const cutoff = harness.clock.now();
     await harness.clock.advance(MINUTE);
     await track(harness, { visitor: 'v1', name: 'back', profileId: 'alice' });
     await commit(harness);
 
-    await harness.engine.erasePeople([
-      { profileId: 'alice', cutoffMs, sessionIds: [] },
-    ]);
+    await harness.engine.eraseEvents(alice(cutoff));
 
     const left = await collect(harness.engine, {});
     expect(left.map((event) => event.name)).toEqual(['back']);
+  });
+
+  it('keeps the new session of someone who came back under the same session id', async () => {
+    const harness = await createHarness();
+    const { deviceId, sessionId } = await track(harness, {
+      visitor: 'v1',
+      profileId: 'alice',
+    });
+    await commit(harness);
+
+    // As the second pass runs it: the session is known, but began later.
+    const people = alice(harness.clock.now() - 60 * MINUTE, [sessionId]);
+    await harness.engine.eraseEvents(people);
+    expect(harness.engine.forgetPeople(people, [deviceId])).toEqual([]);
+
+    const [session] = await harness.engine.sessions.getExistingSessions(
+      PROJECT_ID,
+      [deviceId]
+    );
+    expect(session?.id).toBe(sessionId);
+    expect((await collect(harness.engine, {})).length).toBeGreaterThan(0);
+  });
+
+  it('leaves a session to the second person who logged in during it', async () => {
+    const harness = await createHarness();
+    const { deviceId, sessionId } = await track(harness, { visitor: 'v1' });
+    await track(harness, { visitor: 'v1', name: 'in', profileId: 'alice' });
+    await harness.clock.advance(SECOND);
+    await track(harness, { visitor: 'v1', name: 'in', profileId: 'bob' });
+    await commit(harness);
+
+    const { owners } = await harness.engine.eraseEvents(
+      alice(harness.clock.now())
+    );
+
+    expect(harness.engine.sessionOwner(sessionId)).toBe('bob');
+    expect(owners.size).toBe(0);
+    const left = await collect(harness.engine, {});
+    expect(left.some((event) => event.profile_id === 'alice')).toBe(false);
+    expect(left.some((event) => event.profile_id === deviceId)).toBe(true);
+    expect(left.some((event) => event.profile_id === 'bob')).toBe(true);
   });
 });

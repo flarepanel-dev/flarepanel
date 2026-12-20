@@ -93,11 +93,15 @@ export {
 } from './engine';
 export {
   type EraseBucket,
-  type ErasedPeople,
   type ErasePerson,
+  type EraseSteps,
   eraseFromArchive,
+  eraseProfiles,
   eraseStoredPeople,
+  findStoredObjects,
   personMatcher,
+  toErasedSessions,
+  toOwners,
 } from './erase';
 export type {
   EventCountQuery,

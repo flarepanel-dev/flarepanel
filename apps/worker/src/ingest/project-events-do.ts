@@ -44,6 +44,7 @@ import {
   evaluateCohort,
   eventRow,
   type FunnelScanQuery,
+  findStoredObjects,
   flushAiContent,
   type GroupQuery,
   type GroupStore,
@@ -92,6 +93,8 @@ import {
   type SqlValue,
   type ToolQuery,
   toBasinRow,
+  toErasedSessions,
+  toOwners,
 } from '@flarepanel/core/ingest/cloudflare';
 import { setSuperJson } from '@flarepanel/shared';
 import { isStreamingEnabled } from '../advanced/config';
@@ -565,34 +568,61 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
   }
 
   /**
-   * Deletes what each person sent up to their cut-off: events in the chunks
-   * and the R2 archive, sessions, profile, cohort places, AI calls (and their
-   * R2 content) and replays. Day totals stay, as counts without the person.
+   * The three steps that delete a person (`eraseProfiles` in core runs them in
+   * order). First their events in the chunks. Day totals stay as counts.
    */
-  async eraseProfiles(projectId: string, people: ErasePerson[]) {
-    const { engine, sql } = await this.state;
+  async eraseEvents(projectId: string, people: ErasePerson[]) {
+    const { engine } = await this.state;
     await this.rememberProject(projectId);
-    const { owners, events } = await engine.erasePeople(people);
-    const { traces, replays } = eraseStoredPeople(sql, people, [
-      ...owners.keys(),
-    ]);
+    const { owners, devices, events } = await engine.eraseEvents(people);
+    return {
+      sessions: toErasedSessions(owners),
+      devices: [...devices],
+      events,
+    };
+  }
+
+  /** Then a page of the R2 archive; `cursor` is where the next call goes on. */
+  async eraseArchivedEvents(
+    projectId: string,
+    people: ErasePerson[],
+    cursor?: string
+  ) {
+    const { engine } = await this.state;
+    const owners = toOwners(people);
     const bucket = this.env.EVENTS_ARCHIVE;
-    let archivedObjects = 0;
-    let archivedEvents = 0;
+    const step = bucket
+      ? await eraseFromArchive({
+          bucket,
+          projectId,
+          matcher: personMatcher({
+            people,
+            owners,
+            sessionOwner: engine.sessionOwner,
+          }),
+          throughMs: Math.max(...people.map((person) => person.cutoffMs)),
+          cursor,
+          gzip: (bytes) => new Uint8Array(gzipSync(bytes)),
+          gunzip: (bytes) => new Uint8Array(gunzipSync(bytes)),
+        })
+      : { objects: 0, cursor: undefined };
+    return {
+      sessions: toErasedSessions(owners),
+      objects: step.objects,
+      cursor: step.cursor,
+    };
+  }
+
+  /** Last the replays and AI content in R2, then the rows that led to them. */
+  async eraseRecords(
+    projectId: string,
+    people: ErasePerson[],
+    devices: string[]
+  ) {
+    const { engine, sql } = await this.state;
+    const bucket = this.env.EVENTS_ARCHIVE;
     if (bucket) {
-      const cutoffs = new Map(
-        people.map((person) => [person.profileId, person.cutoffMs] as const)
-      );
-      const archived = await eraseFromArchive({
-        bucket,
-        projectId,
-        matcher: personMatcher(cutoffs, owners),
-        throughMs: Math.max(...people.map((person) => person.cutoffMs)),
-        gzip: (bytes) => new Uint8Array(gzipSync(bytes)),
-        gunzip: (bytes) => new Uint8Array(gunzipSync(bytes)),
-      });
-      archivedObjects = archived.objects;
-      archivedEvents = archived.events;
+      const { traces, replays } = findStoredObjects(sql, people);
       const keys = traces.map((trace) => aiContentKey(projectId, trace));
       for (const sessionId of replays) {
         let cursor: string | undefined;
@@ -609,13 +639,10 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
         await bucket.delete(keys.slice(start, start + R2_DELETE_BATCH));
       }
     }
-    const sessions: Record<string, string[]> = {};
-    for (const [sessionId, profileId] of owners) {
-      const ids = sessions[profileId] ?? [];
-      ids.push(sessionId);
-      sessions[profileId] = ids;
-    }
-    return { sessions, events: events + archivedEvents, archivedObjects };
+    this.ctx.storage.transactionSync(() => {
+      const orphans = engine.forgetPeople(people, devices);
+      eraseStoredPeople(sql, people, orphans);
+    });
   }
 
   async overview(from: Date, to: Date) {

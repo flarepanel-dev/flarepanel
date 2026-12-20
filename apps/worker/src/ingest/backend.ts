@@ -31,7 +31,10 @@ import {
   type TrackDraft,
   updateEventsCount,
 } from '@flarepanel/core';
-import type { BotEventRow } from '@flarepanel/core/ingest/cloudflare';
+import {
+  type BotEventRow,
+  eraseProfiles,
+} from '@flarepanel/core/ingest/cloudflare';
 import type { CacheStore } from '@flarepanel/platform';
 import { inJurisdiction } from '@flarepanel/platform/cloudflare';
 import { toDots } from '@flarepanel/shared';
@@ -349,7 +352,7 @@ export function createWorkerEventStore(
     countEvents: (projectId, from, to) =>
       projectEventsStub(env, projectId).countEvents(from, to),
     eraseProfiles: (projectId, people) =>
-      projectEventsStub(env, projectId).eraseProfiles(projectId, people),
+      eraseProfiles(projectEventsStub(env, projectId), projectId, people),
     async deleteProjects(projectIds) {
       for (const projectId of projectIds) {
         await projectEventsStub(env, projectId).purge(projectId);
