@@ -284,7 +284,6 @@ async function boot(env: Env): Promise<Booted> {
     router: appRouter,
     logger,
     cookieOptions: cookieOptions(config.core),
-    ipHeaders: config.core.ipHeaders,
     simulateLatency: false,
     signCookie,
     demoMode: Boolean(config.core.demoUserId),

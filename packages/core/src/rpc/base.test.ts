@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { testCoreConfig } from '../../test/config-fixture';
 import { stubHttpCtx, TEST_SESSION } from '../../test/rpc-fixtures';
 import type { CookieOptions } from '../shared/cookie';
 import { BadRequestError } from '../shared/errors';
@@ -403,7 +402,6 @@ test('a cached answer for one user is never served to another', async () => {
     router,
     logger: stubHttpCtx().logger,
     cookieOptions: COOKIE_OPTIONS,
-    ipHeaders: testCoreConfig().ipHeaders,
   });
   const url =
     'https://api.flarepanel.dev/trpc/overview?input=' +
