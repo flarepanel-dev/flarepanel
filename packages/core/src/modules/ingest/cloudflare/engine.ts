@@ -30,6 +30,13 @@ import {
 } from '../../session/src/session-end-payload';
 import type { ColdStore } from './archive';
 import {
+  type ErasedPeople,
+  type ErasePerson,
+  filterEvents,
+  type PersonMatcher,
+  personMatcher,
+} from './erase';
+import {
   ChartAccumulator,
   type ChartRow,
   type ChartScanQuery,
@@ -2877,6 +2884,120 @@ export async function openProjectEventsEngine({
     return toNumber(row?.n);
   }
 
+  // -- erasing people -----------------------------------------------------------
+
+  /**
+   * Deletes what each person sent up to their cut-off: their events, the
+   * anonymous events of their sessions, their sessions (logged and live) and
+   * their profile row. Day and hour totals stay as counts without the person.
+   * Chunks keep their id, so a restart replays the same sequence.
+   */
+  async function erasePeople(people: ErasePerson[]): Promise<ErasedPeople> {
+    assertUsable();
+    await flush();
+    const cutoffs = new Map(
+      people.map((person) => [person.profileId, person.cutoffMs] as const)
+    );
+    const owners = new Map<string, string>();
+    for (const person of people) {
+      for (const sessionId of person.sessionIds) {
+        owners.set(sessionId, person.profileId);
+      }
+    }
+    const ids = JSON.stringify([...cutoffs.keys()]);
+    for (const row of sql.exec(
+      'SELECT id, created_at, profile_id FROM session_log WHERE profile_id IN (SELECT value FROM json_each(?))',
+      ids
+    )) {
+      const profileId = String(row.profile_id);
+      const cutoff = cutoffs.get(profileId);
+      if (cutoff !== undefined && toNumber(row.created_at) <= cutoff) {
+        owners.set(String(row.id), profileId);
+      }
+    }
+    for (const live of sessions.values()) {
+      const cutoff = cutoffs.get(live.session.profile_id);
+      if (cutoff !== undefined && live.startedAt <= cutoff) {
+        owners.set(live.session.id, live.session.profile_id);
+      }
+    }
+
+    const matcher = personMatcher(cutoffs, owners);
+    let events = 0;
+    // A session found only through its events can have anonymous events in
+    // chunks already rewritten, so those are visited once more.
+    for (let round = 0; round < 2; round++) {
+      const known = owners.size;
+      events += await rewriteChunks(matcher);
+      if (owners.size === known) {
+        break;
+      }
+    }
+
+    const sessionIds = JSON.stringify([...owners.keys()]);
+    sql.exec(
+      'DELETE FROM session_log WHERE id IN (SELECT value FROM json_each(?))',
+      sessionIds
+    );
+    for (const live of [...sessions.values()]) {
+      if (owners.has(live.session.id)) {
+        const deviceId = live.session.device_id;
+        dropSession(deviceId, live.session.id);
+        if (persistedSessions.has(deviceId)) {
+          sql.exec('DELETE FROM sessions WHERE device_id = ?', deviceId);
+          persistedSessions.delete(deviceId);
+        }
+      }
+    }
+    for (const profileId of cutoffs.keys()) {
+      dirtyProfiles.delete(profileId);
+    }
+    sql.exec(
+      'DELETE FROM profiles WHERE id IN (SELECT value FROM json_each(?))',
+      ids
+    );
+    chunkCache.clear();
+    live.clear();
+    liveReady = false;
+    return { owners, events };
+  }
+
+  /** Rewrites every chunk holding a matching event; returns how many went. */
+  async function rewriteChunks(
+    matcher: PersonMatcher
+  ): Promise<number> {
+    let removed = 0;
+    let after = 0;
+    for (;;) {
+      const rows = sql.exec(
+        'SELECT id, body FROM chunks WHERE id > ? ORDER BY id LIMIT ?',
+        after,
+        CHUNK_READ_BATCH
+      );
+      if (rows.length === 0) {
+        return removed;
+      }
+      for (const row of rows) {
+        after = toNumber(row.id);
+        const chunk = await decodeChunk(row.body);
+        const kept = filterEvents(chunk, matcher);
+        if (!kept) {
+          continue;
+        }
+        removed += chunk.events.length - kept.events.length;
+        const body = await codec.compress(
+          textEncoder.encode(JSON.stringify(kept))
+        );
+        sql.exec(
+          'UPDATE chunks SET n = ?, body = ? WHERE id = ?',
+          kept.events.length,
+          body,
+          after
+        );
+      }
+    }
+  }
+
   // -- write API ------------------------------------------------------------------
 
   const sessionStore = {
@@ -3117,5 +3238,6 @@ export async function openProjectEventsEngine({
     importEvents,
     logImportedSessions,
     pruneChunks,
+    erasePeople,
   };
 }

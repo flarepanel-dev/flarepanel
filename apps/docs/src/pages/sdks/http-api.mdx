@@ -74,6 +74,39 @@ curl -X POST https://api.flarepanel.dev/track \
 - **Active session**: a server event or an `ai` call with a `profileId` takes the location of that profile's active session, even with `__ip` or `__geo: false`. Events backdated by more than 15 minutes do not.
 - **Known profile**: `identify` with `__geo: false` keeps the location the profile already has. It does not clear it.
 
+## Deleting a person
+
+To answer an erasure request (GDPR "right to be forgotten"), delete one profile with a **root** client of the organization:
+
+```bash
+curl -X DELETE https://api.flarepanel.dev/manage/projects/PROJECT_ID/profiles/PROFILE_ID \
+  -H "openpanel-client-id: ROOT_CLIENT_ID" \
+  -H "openpanel-client-secret: ROOT_CLIENT_SECRET"
+```
+
+It answers `202` at once with a request id. Check progress with:
+
+```bash
+curl https://api.flarepanel.dev/manage/projects/PROJECT_ID/profile-deletions/REQUEST_ID \
+  -H "openpanel-client-id: ROOT_CLIENT_ID" \
+  -H "openpanel-client-secret: ROOT_CLIENT_SECRET"
+```
+
+| Status | Meaning |
+| --- | --- |
+| `pending` | Waiting for the next run, at most 6 hours away. |
+| `hidden` | The person's events, sessions, profile, cohort places, AI calls, replays and archived events are deleted. |
+| `done` | A second pass, at least 24 hours later, removed anything that arrived late. The request no longer holds the profile id. |
+
+- Everything sent up to the request goes. Events sent after it are kept: someone who comes back is a new visit.
+- Anonymous events are deleted only inside sessions that belong to the person. Other visits from the same device stay, because a device can be shared.
+- Day totals on the overview (visitors, sessions, page views) keep their counts; they hold no personal data.
+- Asking again while a request is `pending` returns the same request and moves its cut-off to now.
+
+:::warning
+Deletion cannot be undone. If you turned on [advanced analytics](/self-hosting/advanced-analytics), delete the person's rows from that Iceberg table in your R2 bucket as well: this request does not reach it yet.
+:::
+
 ## Limits
 
 - 600 tracking requests per minute per IP address; above that, `429`.

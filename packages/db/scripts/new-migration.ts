@@ -27,6 +27,23 @@ export function fixSqliteDefaults(sql: string): string {
   return sql.replace(/DEFAULT (\[\]|\{\})/g, "DEFAULT '$1'");
 }
 
+/**
+ * Indexes written by hand in a migration that Prisma cannot describe (partial
+ * indexes). `migrate diff` would drop them, so those lines are left out.
+ */
+const HAND_WRITTEN_INDEXES = ['profile_deletions_one_pending'];
+
+export function keepHandWrittenIndexes(sql: string): string {
+  return HAND_WRITTEN_INDEXES.reduce(
+    (out, index) =>
+      out.replace(
+        new RegExp(`(-- DropIndex\\n)?DROP INDEX "${index}";\\n?`, 'g'),
+        ''
+      ),
+    sql
+  );
+}
+
 const name = process.argv[2];
 if (!(name && NAME.test(name))) {
   console.error(
@@ -56,13 +73,14 @@ try {
       env: { ...process.env, DATABASE_URL: `file:${scratchDb}` },
     }
   );
-  if (!sql.trim() || sql.includes('This is an empty migration')) {
+  const kept = keepHandWrittenIndexes(sql);
+  if (!kept.trim() || kept.includes('This is an empty migration')) {
     console.log('Schema and migrations already match; nothing to write.');
     process.exit(0);
   }
   const next = String(listMigrations().length + 1).padStart(4, '0');
   const file = join(MIGRATIONS_DIR, `${next}_${name}.sql`);
-  writeFileSync(file, fixSqliteDefaults(sql));
+  writeFileSync(file, fixSqliteDefaults(kept));
   console.log(`Wrote ${file}`);
 } finally {
   rmSync(scratch, { recursive: true, force: true });

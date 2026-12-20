@@ -9,6 +9,7 @@ import { defineRedisScript } from './redis-script';
 import {
   DEFAULT_SESSION_TIMEOUT_MS,
   decideSession,
+  fromClickhouseDate,
   isSessionActivity,
 } from './session-state';
 
@@ -131,6 +132,26 @@ export class SessionBuffer extends BaseBuffer {
     return hits.map((hit) =>
       hit ? getSafeJson<IClickhouseSession>(hit) : null
     );
+  }
+
+  /**
+   * Drops the queued rows of deleted sessions, both signs of every version. A
+   * row that started after the session's cut-off is a returning visitor's: the
+   * session id is derived from the device and the time, so it can come back.
+   */
+  async removeQueuedSessions(
+    projectId: string,
+    cutoffBySession: ReadonlyMap<string, Date>
+  ): Promise<void> {
+    await this.removeQueued((line) => {
+      const row = getSafeJson<IClickhouseSession>(line);
+      const cutoff = row && cutoffBySession.get(row.id);
+      return Boolean(
+        cutoff &&
+          row.project_id === projectId &&
+          fromClickhouseDate(row.created_at) <= cutoff
+      );
+    });
   }
 
   /**

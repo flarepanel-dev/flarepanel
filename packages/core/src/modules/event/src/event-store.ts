@@ -285,6 +285,23 @@ export interface EventStore {
   ): Promise<ProfileListPage>;
   /** Removes every stored and archived event of these projects. */
   deleteProjects(projectIds: string[]): Promise<void>;
+  /**
+   * Deletes what each person sent up to their cut-off: events (stored and
+   * archived), sessions, profile, cohort places, AI calls and replays. Answers
+   * the sessions found to be theirs, by person.
+   */
+  eraseProfiles(
+    projectId: string,
+    people: {
+      profileId: string;
+      cutoffMs: number;
+      sessionIds: string[];
+    }[]
+  ): Promise<{
+    sessions: Record<string, string[]>;
+    events: number;
+    archivedObjects: number;
+  }>;
   /** UTC daily rollups for `from`..`to` and the range's distinct visitors. */
   overview(
     projectId: string,

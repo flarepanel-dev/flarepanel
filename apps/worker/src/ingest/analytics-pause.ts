@@ -26,6 +26,7 @@ const ALWAYS_ALLOWED = new Set<string>([
   'exportAck',
   'countEvents',
   'deleteProjects',
+  'eraseProfiles',
   'botImport',
   'recordPayments',
 ]);

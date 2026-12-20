@@ -1149,3 +1149,60 @@ describe('billable event counts', () => {
     expect(await count(at(13), at(12))).toBe(0);
   });
 });
+
+describe('erasing a person', () => {
+  it('deletes their events, anonymous events of their sessions and their live session, and keeps everyone else', async () => {
+    const harness = await createHarness();
+    const { sessionId } = await track(harness, { visitor: 'v1', path: '/a' });
+    await harness.clock.advance(10 * SECOND);
+    await track(harness, {
+      visitor: 'v1',
+      name: 'signed_in',
+      profileId: 'alice',
+    });
+    await track(harness, { visitor: 'v2', path: '/b', profileId: 'bob' });
+    await commit(harness);
+    const before = await collect(harness.engine, {});
+    const bobEvents = before.filter((event) => event.profile_id === 'bob');
+    expect(bobEvents.length).toBeGreaterThan(0);
+
+    const cutoffMs = harness.clock.now();
+    const erased = await harness.engine.erasePeople([
+      { profileId: 'alice', cutoffMs, sessionIds: [] },
+    ]);
+
+    expect([...erased.owners]).toEqual([[sessionId, 'alice']]);
+    expect(erased.events).toBe(before.length - bobEvents.length);
+    const after = await collect(harness.engine, {});
+    expect(after.map((event) => event.id).sort()).toEqual(
+      bobEvents.map((event) => event.id).sort()
+    );
+    expect(
+      await harness.engine.sessions.getExistingSessions(PROJECT_ID, ['v1'])
+    ).toEqual([null]);
+
+    // A restart replays the rewritten chunks: nothing of theirs comes back.
+    await crashAndReopen(harness);
+    const reopened = await collect(harness.engine, {});
+    expect(reopened.map((event) => event.id).sort()).toEqual(
+      bobEvents.map((event) => event.id).sort()
+    );
+  });
+
+  it('keeps what someone sends after their cut-off', async () => {
+    const harness = await createHarness();
+    await track(harness, { visitor: 'v1', profileId: 'alice' });
+    await commit(harness);
+    const cutoffMs = harness.clock.now();
+    await harness.clock.advance(MINUTE);
+    await track(harness, { visitor: 'v1', name: 'back', profileId: 'alice' });
+    await commit(harness);
+
+    await harness.engine.erasePeople([
+      { profileId: 'alice', cutoffMs, sessionIds: [] },
+    ]);
+
+    const left = await collect(harness.engine, {});
+    expect(left.map((event) => event.name)).toEqual(['back']);
+  });
+});

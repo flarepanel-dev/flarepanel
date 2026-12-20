@@ -29,6 +29,14 @@ export {
   projectImportsPrefix,
 } from './archive';
 export {
+  type EraseBucket,
+  type ErasedPeople,
+  type ErasePerson,
+  eraseFromArchive,
+  eraseStoredPeople,
+  personMatcher,
+} from './erase';
+export {
   BASIN_EVENT_SCHEMA,
   type BasinEventRow,
   toBasinRow,

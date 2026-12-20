@@ -348,6 +348,8 @@ export function createWorkerEventStore(
       projectEventsStub(env, projectId).listProfiles(query),
     countEvents: (projectId, from, to) =>
       projectEventsStub(env, projectId).countEvents(from, to),
+    eraseProfiles: (projectId, people) =>
+      projectEventsStub(env, projectId).eraseProfiles(projectId, people),
     async deleteProjects(projectIds) {
       for (const projectId of projectIds) {
         await projectEventsStub(env, projectId).purge(projectId);

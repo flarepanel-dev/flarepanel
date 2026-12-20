@@ -13,6 +13,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { DeviceRequest, IClickhouseProfile } from '@flarepanel/core';
 import {
   AI_CONTENT_TTL_MS,
+  aiContentKey,
   type AiContentArchive,
   type AiQuery,
   type AiStore,
@@ -36,6 +37,9 @@ import {
   createTrialCapCounter,
   type Dimension,
   type EngineSql,
+  type ErasePerson,
+  eraseFromArchive,
+  eraseStoredPeople,
   type EventCountQuery,
   evaluateCohort,
   eventRow,
@@ -65,6 +69,7 @@ import {
   type PagesScanQuery,
   type PaymentRecord,
   type PaymentStore,
+  personMatcher,
   type ProfileListQuery,
   type ProfileLookup,
   type ProfileStore,
@@ -110,6 +115,8 @@ const ALARM_SLACK_MS = 1000;
  * 10 million reads a month free). Past it the report covers what was read.
  */
 const COLD_MAX_OBJECTS = 3000;
+/** R2 deletes at most this many keys per call. */
+const R2_DELETE_BATCH = 1000;
 /** The report builder's pickers read this much recent data. */
 const PICKER_SCAN_CHUNKS = 100;
 const PICKER_SCAN_EVENTS = 20_000;
@@ -555,6 +562,58 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
     this.state = this.open();
     await this.state;
     return { archivedObjectsDeleted: deleted };
+  }
+
+  /**
+   * Deletes what each person sent up to their cut-off: events in the chunks
+   * and the R2 archive, sessions, profile, cohort places, AI calls (and their
+   * R2 content) and replays. Day totals stay, as counts without the person.
+   */
+  async eraseProfiles(projectId: string, people: ErasePerson[]) {
+    const { engine, sql } = await this.state;
+    await this.rememberProject(projectId);
+    const { owners, events } = await engine.erasePeople(people);
+    const { traces, replays } = eraseStoredPeople(sql, people, [
+      ...owners.keys(),
+    ]);
+    const bucket = this.env.EVENTS_ARCHIVE;
+    let archivedObjects = 0;
+    let archivedEvents = 0;
+    if (bucket) {
+      const cutoffs = new Map(
+        people.map((person) => [person.profileId, person.cutoffMs] as const)
+      );
+      const archived = await eraseFromArchive({
+        bucket,
+        projectId,
+        matcher: personMatcher(cutoffs, owners),
+        throughMs: Math.max(...people.map((person) => person.cutoffMs)),
+        gzip: (bytes) => new Uint8Array(gzipSync(bytes)),
+        gunzip: (bytes) => new Uint8Array(gunzipSync(bytes)),
+      });
+      archivedObjects = archived.objects;
+      archivedEvents = archived.events;
+      const keys = traces.map((trace) => aiContentKey(projectId, trace));
+      for (const sessionId of replays) {
+        let cursor: string | undefined;
+        do {
+          const page = await bucket.list({
+            prefix: replayPrefix(projectId, sessionId),
+            cursor,
+          });
+          keys.push(...page.objects.map((object) => object.key));
+          cursor = page.truncated ? page.cursor : undefined;
+        } while (cursor);
+      }
+      for (let start = 0; start < keys.length; start += R2_DELETE_BATCH) {
+        await bucket.delete(keys.slice(start, start + R2_DELETE_BATCH));
+      }
+    }
+    const sessions: Record<string, string[]> = {};
+    for (const [sessionId, profileId] of owners) {
+      (sessions[profileId] ??= []).push(sessionId);
+    }
+    return { sessions, events: events + archivedEvents, archivedObjects };
   }
 
   async overview(from: Date, to: Date) {
