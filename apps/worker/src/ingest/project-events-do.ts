@@ -73,6 +73,7 @@ import {
   type ProjectEventsService,
   type ProjectEventsTrackInput,
   profileFromVisitor,
+  projectImportsPrefix,
   REPLAY_TTL_MS,
   type RealtimeQuery,
   type ReplayIndex,
@@ -522,12 +523,14 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
     }
     const bucket = this.env.EVENTS_ARCHIVE;
     let deleted = 0;
-    // Archived events, each AI trace's text and the session replays.
+    // Archived events, each AI trace's text, the session replays and the
+    // staged files of its imports.
     for (const prefix of bucket
       ? [
           archivePrefix(projectId),
           aiContentPrefix(projectId),
           replayPrefix(projectId),
+          projectImportsPrefix(projectId),
         ]
       : []) {
       let cursor: string | undefined;

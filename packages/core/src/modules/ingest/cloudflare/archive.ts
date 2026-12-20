@@ -16,6 +16,11 @@ export interface ArchiveObject {
 
 const HOUR_KEY_LENGTH = 13; // `YYYY-MM-DD HH`
 
+/** Every staged import file of a project (see `importPrefix`). */
+export function projectImportsPrefix(projectId: string): string {
+  return `imports/${encodeURIComponent(projectId)}/`;
+}
+
 export function archivePrefix(projectId: string): string {
   return `v1/events/project_id=${encodeURIComponent(projectId)}/`;
 }

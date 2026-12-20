@@ -26,6 +26,7 @@ export {
   buildArchiveObjects,
   type ColdStore,
   createArchiveColdStore,
+  projectImportsPrefix,
 } from './archive';
 export {
   BASIN_EVENT_SCHEMA,

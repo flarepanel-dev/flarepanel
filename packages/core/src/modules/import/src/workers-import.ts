@@ -15,6 +15,7 @@ import { parse } from 'csv-parse/sync';
 import type { Logger } from '../../../logger';
 import type { ServiceDeps } from '../../../services';
 import type { IClickhouseEvent } from '../../event/event.service';
+import { projectImportsPrefix } from '../../ingest/cloudflare/archive';
 import type {
   ImportQuery,
   ImportState,
@@ -70,8 +71,10 @@ const NEWLINE = 0x0a;
 const QUOTE = 0x22;
 const decoder = new TextDecoder();
 
+export { projectImportsPrefix };
+
 export const importPrefix = (projectId: string, importId: string) =>
-  `imports/${encodeURIComponent(projectId)}/${importId}/`;
+  `${projectImportsPrefix(projectId)}${importId}/`;
 
 function nextDay(day: string): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS)
