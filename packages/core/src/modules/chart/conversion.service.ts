@@ -1,4 +1,5 @@
 import { type SqlFragment, sql } from '@flarepanel/db/src/clickhouse/sql';
+import { sum } from '@flarepanel/shared';
 import { omit } from 'ramda';
 import type { ServiceDeps, Services } from '../../services';
 import { expandCustomEvents } from '../custom-event/custom-event.service';
@@ -116,7 +117,8 @@ function stepWhere(
   return joinFilterClauses(firstTime ? { ...filters, firstTime } : filters);
 }
 
-export async function getConversion(
+/** The series within the limit, and the totals of every series before it. */
+export async function readConversion(
   deps: ServiceDeps,
   {
     projectId,
@@ -238,7 +240,26 @@ export async function getConversion(
         timezone
       );
 
-  return toSeries(results, knownBreakdowns, limit).map((serie, serieIndex) => ({
+  return {
+    series: toSeries(results, knownBreakdowns, limit),
+    totals: {
+      total: sum(results.map((row) => row.total_first)),
+      conversions: sum(results.map((row) => row.conversions)),
+    },
+  };
+}
+
+export async function getConversion(
+  deps: ServiceDeps,
+  input: ConversionChartInput
+) {
+  const { series } = await readConversion(deps, input);
+  return withPointContext(series);
+}
+
+/** Adds to each point its place in the chart and the series it belongs to. */
+export function withPointContext(series: ConversionSerie[]) {
+  return series.map((serie, serieIndex) => ({
     ...serie,
     data: serie.data.map((point, index) => ({
       ...point,
@@ -275,7 +296,7 @@ function toSeries(
   data: ConversionRow[],
   breakdowns: { name: string }[] = [],
   limit: number | undefined = undefined
-) {
+): ConversionSerie[] {
   if (breakdowns.length === 0) {
     return [
       {
