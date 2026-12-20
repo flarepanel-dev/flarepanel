@@ -121,6 +121,8 @@ export interface IAiMetrics {
   inputTokens: number;
   outputTokens: number;
   cacheReadTokens: number;
+  /** Percent of the input tokens that were read from a cache. */
+  cacheHitRate: number;
   p50LatencyMs: number;
   p95LatencyMs: number;
   avgLatencyMs: number;
@@ -238,11 +240,17 @@ interface SummaryRow {
 }
 
 const PERCENT = 100;
-const ERROR_RATE_DECIMALS = 1;
+const RATE_DECIMALS = 1;
 const CLICKHOUSE_EPOCH = '1970-01-01';
 
 const num = (value: string | number | null | undefined): number =>
   value === null || value === undefined ? 0 : Number(value);
+
+function percentOf(part: number, whole: number): number {
+  return whole > 0
+    ? Number(((part / whole) * PERCENT).toFixed(RATE_DECIMALS))
+    : 0;
+}
 
 function parseContent(text: string): unknown {
   if (!text) {
@@ -303,6 +311,8 @@ function transformMetrics(row: MetricsRow | undefined): IAiMetrics {
   const users = num(row?.users);
   const errors = num(row?.errors);
   const cost = num(row?.cost);
+  const inputTokens = num(row?.input_tokens);
+  const cacheReadTokens = num(row?.cache_read_tokens);
   return {
     generations,
     events: num(row?.events),
@@ -310,19 +320,15 @@ function transformMetrics(row: MetricsRow | undefined): IAiMetrics {
     users,
     conversations: num(row?.conversations),
     cost,
-    inputTokens: num(row?.input_tokens),
+    inputTokens,
     outputTokens: num(row?.output_tokens),
-    cacheReadTokens: num(row?.cache_read_tokens),
+    cacheReadTokens,
+    cacheHitRate: percentOf(cacheReadTokens, inputTokens),
     p50LatencyMs: Math.round(num(row?.p50_latency_ms)),
     p95LatencyMs: Math.round(num(row?.p95_latency_ms)),
     avgLatencyMs: Math.round(num(row?.avg_latency_ms)),
     errors,
-    errorRate:
-      generations > 0
-        ? Number(
-            ((errors / generations) * PERCENT).toFixed(ERROR_RATE_DECIMALS)
-          )
-        : 0,
+    errorRate: percentOf(errors, generations),
     costPerUser: users > 0 ? cost / users : 0,
   };
 }
