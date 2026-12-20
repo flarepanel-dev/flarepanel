@@ -78,6 +78,7 @@ import {
   type ReplayIndex,
   type RetentionScanQuery,
   type RowFilter,
+  readFieldValues,
   replayPrefix,
   type SankeyScanQuery,
   type SessionListQuery,
@@ -1077,14 +1078,12 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
       if (eventName && eventName !== '*' && event.name !== eventName) {
         return;
       }
-      const row = eventRow(event);
-      const key = property.startsWith('properties.')
-        ? property.slice('properties.'.length)
-        : null;
-      const raw = key === null ? row[property] : event.properties[key];
-      const value = raw === null || raw === undefined ? '' : String(raw);
-      if (value) {
-        counts.set(value, (counts.get(value) ?? 0) + 1);
+      // Every index of an array property (`cores.*.usage`) counts.
+      for (const raw of readFieldValues(eventRow(event), property)) {
+        const value = raw === null || raw === undefined ? '' : String(raw);
+        if (value) {
+          counts.set(value, (counts.get(value) ?? 0) + 1);
+        }
       }
       seen += 1;
       return seen < PICKER_SCAN_EVENTS;

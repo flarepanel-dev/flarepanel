@@ -57,6 +57,49 @@ export function readField(row: Record<string, unknown>, name: string): unknown {
   return undefined;
 }
 
+const wildcardCache = new Map<string, RegExp>();
+
+/**
+ * A `*` key such as `cores.*.usage` or `tags[*]` reads every index of an
+ * array property, which is stored flattened (`cores.0.usage`, `tags.0`).
+ */
+export function isWildcardField(name: string): boolean {
+  return name.startsWith(PROPERTY_PREFIX) && name.includes('*');
+}
+
+function wildcardKeyPattern(key: string): RegExp {
+  let pattern = wildcardCache.get(key);
+  if (!pattern) {
+    const source = key
+      .replace(/\[\*\]/g, '.*')
+      .split('*')
+      .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+      .join('[^]*');
+    pattern = new RegExp(`^${source}$`);
+    wildcardCache.set(key, pattern);
+  }
+  return pattern;
+}
+
+/** Every value a field reads: all indexes for a `*` key, else the one value. */
+export function readFieldValues(
+  row: Record<string, unknown>,
+  name: string
+): unknown[] {
+  if (!isWildcardField(name)) {
+    const value = readField(row, name);
+    return value === undefined ? [] : [value];
+  }
+  const pattern = wildcardKeyPattern(name.slice(PROPERTY_PREFIX.length));
+  const properties = (row.properties ?? {}) as Record<string, unknown>;
+  return Object.keys(properties)
+    .filter((key) => pattern.test(key))
+    .map((key) => properties[key]);
+}
+
+/** Operators that hold only when no element of an array matches. */
+const NEGATED_OPERATORS = new Set(['isNot', 'doesNotContain', 'isNull']);
+
 function asText(value: unknown): string {
   if (value === null || value === undefined) {
     return '';
@@ -109,7 +152,25 @@ export function matchesFilter(
   row: Record<string, unknown>,
   filter: RowFilter
 ): boolean {
-  const actual = readField(row, filter.name);
+  if (isWildcardField(filter.name)) {
+    // Any element may match; a negation holds when every element passes it.
+    const elements = readFieldValues(row, filter.name);
+    const check = (element: unknown) => matchesValue(element, row, filter);
+    if (elements.length === 0) {
+      return check(undefined);
+    }
+    return NEGATED_OPERATORS.has(filter.operator)
+      ? elements.every(check)
+      : elements.some(check);
+  }
+  return matchesValue(readField(row, filter.name), row, filter);
+}
+
+function matchesValue(
+  actual: unknown,
+  row: Record<string, unknown>,
+  filter: RowFilter
+): boolean {
   const text = asText(actual);
   const values = filter.value.filter(
     (value) => value !== null && value !== undefined

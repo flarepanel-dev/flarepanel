@@ -5,7 +5,12 @@
 // engine's grouping, formulas and formatting run unchanged on top.
 
 import type { IClickhouseEvent } from '../../event/event.service';
-import { matchesFilters, type RowFilter, readField } from './filter-eval';
+import {
+  matchesFilters,
+  type RowFilter,
+  readField,
+  readFieldValues,
+} from './filter-eval';
 import { type Bucket, wallClockText } from './time-buckets';
 
 export interface ChartScanEvent {
@@ -270,13 +275,16 @@ export class ChartAccumulator {
       return;
     }
     const isPropertySegment = query.event.segment.startsWith('property_');
-    let value: number | null = null;
+    // An array property (`cores.*.usage`) gives every numeric element.
+    let values: number[] = [];
     if (isPropertySegment) {
       if (!query.event.property) {
         return;
       }
-      value = numericValue(readField(row, query.event.property));
-      if (value === null) {
+      values = readFieldValues(row, query.event.property)
+        .map(numericValue)
+        .filter((value): value is number => value !== null);
+      if (values.length === 0) {
         return;
       }
     }
@@ -319,9 +327,7 @@ export class ChartAccumulator {
     for (const groupId of event.groups ?? []) {
       group.groups.add(groupId);
     }
-    if (value !== null) {
-      group.values.push(value);
-    }
+    group.values.push(...values);
     const total = this.totals.get(labelKey) ?? new Set<string>();
     total.add(event.profile_id);
     this.totals.set(labelKey, total);
@@ -476,20 +482,23 @@ export class DistributionAccumulator {
     }
     const aggregation = query.perUser?.aggregation ?? 'count';
     const property = query.perUser?.property;
-    let numeric: number | null = null;
-    let text = '';
+    let numerics: number[] = [];
+    let texts: string[] = [];
     if (aggregation !== 'count') {
       if (!property) {
         return;
       }
-      const raw = readField(row, property);
-      text = asLabel(raw);
-      if (!text) {
+      // An array property (`cores.*.usage`) gives every element.
+      const raws = readFieldValues(row, property);
+      texts = raws.map(asLabel).filter(Boolean);
+      if (texts.length === 0) {
         return;
       }
       if (aggregation !== 'distinct_count') {
-        numeric = numericValue(raw);
-        if (numeric === null) {
+        numerics = raws
+          .map(numericValue)
+          .filter((value): value is number => value !== null);
+        if (numerics.length === 0) {
           return;
         }
       }
@@ -512,11 +521,11 @@ export class DistributionAccumulator {
       group.users.set(event.profile_id, user);
     }
     user.count += 1;
-    if (numeric !== null) {
-      user.values.push(numeric);
-    }
+    user.values.push(...numerics);
     if (aggregation === 'distinct_count') {
-      user.distinct.add(text);
+      for (const text of texts) {
+        user.distinct.add(text);
+      }
     }
   }
 
