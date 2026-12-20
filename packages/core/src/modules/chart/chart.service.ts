@@ -6,7 +6,11 @@ import { flatten, map, pipe, prop, sort, uniq } from 'ramda';
 import type { ServiceDeps, Services } from '../../services';
 import { expandCustomEvents } from '../custom-event/custom-event.service';
 import { getEventMetasCached } from '../event/event.service';
-import { buildBuckets, wallClockToMs } from '../ingest/cloudflare/time-buckets';
+import {
+  buildBuckets,
+  wallClockEndMs,
+  wallClockToMs,
+} from '../ingest/cloudflare/time-buckets';
 import { getSettingsForProject } from '../organization/organization.service';
 import {
   getProfilePropertyKeysCached,
@@ -21,6 +25,7 @@ import type {
   ICriteria,
   IInterval,
   IReportInput,
+  TimeSeriesChart,
 } from '../report/report.constants';
 import type { IServiceReport } from '../report/report.service';
 import { getChartStartEndDate } from '../report/src/chart-dates';
@@ -789,12 +794,53 @@ export interface ChartBucketProfilesRequest {
   projectId: string;
   /** ISO string of the data point's bucket. */
   date: string;
+  /**
+   * The period the chart counted, as it returned it. Resolving a relative range
+   * again would give a later period than the one on screen.
+   */
+  startDate?: string | null;
+  endDate?: string | null;
   interval: IInterval;
   series: IChartSeries;
   breakdowns?: Record<string, string>;
 }
 
 /** Profiles behind one chart point, counted in the project's Durable Object. */
+/**
+ * Workers: the instants one chart point covers, cut to the report's dates so
+ * a point at the edge lists only users the chart counted.
+ */
+export function bucketProfilesWindow(
+  input: Pick<
+    ChartBucketProfilesRequest,
+    'date' | 'interval' | 'startDate' | 'endDate'
+  >,
+  timezone: string
+): { from: number; to: number } {
+  const start = wallClockToMs(
+    formatClickhouseDate(new Date(input.date)),
+    timezone
+  );
+  // Report charts start weeks on Monday (store-rows); so must their points.
+  const [bucket] = buildBuckets(
+    start,
+    start + 1,
+    input.interval,
+    timezone,
+    'monday'
+  );
+  const reportFrom = input.startDate
+    ? wallClockToMs(input.startDate, timezone)
+    : Number.NEGATIVE_INFINITY;
+  const reportTo = input.endDate
+    ? wallClockEndMs(input.endDate, timezone)
+    : Number.POSITIVE_INFINITY;
+  return {
+    from: Math.max(bucket?.start ?? start, reportFrom),
+    to: Math.min((bucket?.end ?? start + 1) - 1, reportTo),
+  };
+}
+
 async function bucketProfilesFromEventStore(
   deps: ServiceDeps,
   store: NonNullable<ServiceDeps['eventStore']>,
@@ -806,11 +852,7 @@ async function bucketProfilesFromEventStore(
   }
 ): Promise<{ profile_id: string }[]> {
   const { timezone } = await getSettingsForProject(deps, input.projectId);
-  const start = wallClockToMs(
-    formatClickhouseDate(new Date(input.date)),
-    timezone
-  );
-  const [bucket] = buildBuckets(start, start + 1, input.interval, timezone);
+  const { from, to } = bucketProfilesWindow(input, timezone);
   const names = serie.anyOf?.length
     ? serie.anyOf.map((item) => item.name)
     : serie.name === '*'
@@ -820,8 +862,8 @@ async function bucketProfilesFromEventStore(
     ([name, value]) => ({ name, operator: 'is', value: [value] })
   );
   const { rows } = await store.eventCounts(input.projectId, {
-    from: bucket?.start ?? start,
-    to: (bucket?.end ?? start + 1) - 1,
+    from,
+    to,
     by: 'profile_id',
     ...(names ? { names } : {}),
     filters: [...toRowFilters(serie.filters), ...breakdownFilters],
@@ -854,6 +896,8 @@ export async function getChartBucketProfiles(
         chartBucketProfilesQuery({
           projectId: input.projectId,
           bucketDate: formatClickhouseDate(new Date(input.date)),
+          startDate: input.startDate ?? undefined,
+          endDate: input.endDate ?? undefined,
           interval: input.interval,
           event: serie,
           breakdowns: input.breakdowns ?? {},
@@ -949,7 +993,7 @@ export function createChartService(
   const retention = createRetentionService(deps, services);
 
   return {
-    execute: (input: IReportInput): Promise<FinalChart> =>
+    execute: (input: IReportInput): Promise<TimeSeriesChart> =>
       executeChart(deps, input),
     executeAggregate: (input: IReportInput): Promise<FinalChart> =>
       executeAggregateChart(deps, input),

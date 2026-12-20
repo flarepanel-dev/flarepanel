@@ -946,6 +946,9 @@ export interface ChartBucketProfilesInput {
   projectId: string;
   /** Bucket start as a `YYYY-MM-DD HH:mm:ss` string. */
   bucketDate: string;
+  /** The chart's period: an edge bucket reaches past it. */
+  startDate?: string;
+  endDate?: string;
   interval: IInterval;
   event: Pick<IChartEvent, 'name' | 'filters' | 'anyOf' | 'firstTime'>;
   breakdowns: Record<string, string>;
@@ -996,7 +999,16 @@ function profileFieldsToSelect(refs: string[]): SqlFragment[] {
 export function chartBucketProfilesQuery(
   input: ChartBucketProfilesInput
 ): SqlFragment {
-  const { projectId, event, interval, bucketDate, breakdowns, limit } = input;
+  const {
+    projectId,
+    event,
+    interval,
+    bucketDate,
+    startDate = '',
+    endDate = '',
+    breakdowns,
+    limit,
+  } = input;
   const breakdownKeys = Object.keys(breakdowns);
 
   const where: Parts = {};
@@ -1006,8 +1018,11 @@ export function chartBucketProfilesQuery(
     where[key] = clause;
   }
   where.projectId = sql`project_id = ${sql.string(projectId)}`;
-  const dateRange = bucketEquals(interval, bucketDate);
-  where.dateRange = dateRange;
+  const bucketWindow: Parts = {
+    bucket: bucketEquals(interval, bucketDate),
+    ...dateRangeWhere(startDate, endDate),
+  };
+  Object.assign(where, bucketWindow);
   const eventMatch = eventMatchCondition(event, projectId);
   if (eventMatch) {
     where.eventName = eventMatch;
@@ -1037,7 +1052,7 @@ export function chartBucketProfilesQuery(
     const activeProfiles = profileIdsInWindow({
       projectId,
       eventNames: eventNamesOf(event),
-      window: [dateRange],
+      window: Object.values(bucketWindow),
     });
     joins.profiles = sql`LEFT ANY JOIN (SELECT id, ${fields} FROM ${sql.id(CHART_TABLE.profiles)} WHERE project_id = ${sql.string(projectId)} AND ${activeProfiles} GROUP BY id) as profile on profile.id = profile_id`;
   }
