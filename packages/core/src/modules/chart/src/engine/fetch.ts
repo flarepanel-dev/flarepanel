@@ -1,7 +1,10 @@
 import type { ServiceDeps } from '../../../../services';
 import { stripFixedStringPadding } from '../../../../shared/ch-fixed-string';
 import type { ISerieDataItem } from '../../../../shared/group-by-labels';
-import { groupByLabels } from '../../../../shared/group-by-labels';
+import {
+  assertCompleteSeriesRows,
+  groupByLabels,
+} from '../../../../shared/group-by-labels';
 import type {
   IChartBreakdown,
   IChartEventFilter,
@@ -14,7 +17,7 @@ import {
 } from '../../../report/report.constants';
 import { mapWithConcurrency } from '../concurrency';
 import { runQuery } from '../run-query';
-import type { DistributionBinRange } from '../sql';
+import { type DistributionBinRange, seriesRowLimit } from '../sql';
 import {
   getAggregateChartSql,
   getChartSql,
@@ -301,10 +304,24 @@ export async function fetch(
       const event = definition as EventDefinition;
       const queryInput = { ...seriesQueryInput(plan, event), binRange };
 
-      const seriesRows = async (input: typeof queryInput) =>
-        deps.eventStore
-          ? storeSeriesRows(storeDeps(deps, deps.eventStore), input)
-          : runChartQuery(deps, await getChartSql(deps, input), plan.timezone);
+      const isLimited =
+        plan.input.breakdowns.length > 0 &&
+        plan.input.chartType !== 'distribution';
+      const seriesRows = async (input: typeof queryInput) => {
+        if (deps.eventStore) {
+          // The Durable Object caps its own groups; no SQL LIMIT clips rows.
+          return storeSeriesRows(storeDeps(deps, deps.eventStore), input);
+        }
+        const sqlRows = await runChartQuery(
+          deps,
+          await getChartSql(deps, input),
+          plan.timezone
+        );
+        if (isLimited && input.breakdowns.length > 0) {
+          assertCompleteSeriesRows(sqlRows.length, seriesRowLimit(input));
+        }
+        return sqlRows;
+      };
       let rows = await seriesRows(queryInput);
       // Nothing matched the breakdown: fall back to the plain series.
       // (Durable Object rows always carry their fill rows, so look past them.)
