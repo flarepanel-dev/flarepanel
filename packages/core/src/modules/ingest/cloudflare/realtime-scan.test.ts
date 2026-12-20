@@ -135,4 +135,81 @@ describe('realtime page from stored events', () => {
     ]);
     expect(badge.recentSessions[0]?.name).toBe('launch_click');
   });
+
+  it('filters by country and referrer host, and lists people and groups', () => {
+    const withPeople = [
+      event('screen_view', 10, 'c', {
+        referrer_name: 'https://www.news.example.org/story',
+        profile_id: 'user-1',
+        groups: ['acme'],
+      }),
+      event('screen_view', 3, 'd', {
+        country: 'DE',
+        profile_id: 'user-2',
+        groups: ['acme', 'globex'],
+        path: '/pricing',
+      }),
+      event('screen_view', 2, 'c', {
+        referrer_name: 'https://www.news.example.org/story',
+        profile_id: 'user-1',
+        path: '/docs',
+      }),
+    ];
+    const sources = realtimeFromEvents(
+      withPeople,
+      { kind: 'topSources', limit: 5 },
+      NOW
+    ) as { referrers: { name: string }[] };
+    expect(sources.referrers.map((row) => row.name)).toEqual([
+      'news.example.org',
+    ]);
+
+    const filtered = realtimeFromEvents(
+      withPeople,
+      {
+        kind: 'topPaths',
+        limit: 5,
+        filters: { referrers: ['news.example.org'] },
+      },
+      NOW
+    ) as { path: string }[];
+    expect(filtered.map((row) => row.path).sort()).toEqual(['/', '/docs']);
+    expect(
+      realtimeFromEvents(
+        withPeople,
+        { kind: 'onlineCount', minutes: 5, filters: { countries: ['DE'] } },
+        NOW
+      )
+    ).toBe(1);
+
+    const people = realtimeFromEvents(
+      withPeople,
+      { kind: 'activePeople', limit: 10 },
+      NOW
+    ) as { profile_id: string; latest_path: string; group_ids: string[] }[];
+    expect(people.map((row) => [row.profile_id, row.latest_path])).toEqual([
+      ['user-1', '/docs'],
+      ['user-2', '/pricing'],
+    ]);
+    expect(people[0]?.group_ids).toEqual(['acme']);
+
+    const groups = realtimeFromEvents(
+      withPeople,
+      { kind: 'activeGroups', limit: 10 },
+      NOW
+    ) as { group_id: string; people: number }[];
+    expect(groups).toEqual([
+      expect.objectContaining({ group_id: 'globex', people: 1 }),
+      expect.objectContaining({ group_id: 'acme', people: 2 }),
+    ]);
+  });
+
+  it('leaves out anonymous visitors whose profile is their device', () => {
+    const anonymous = [
+      event('screen_view', 1, 'e', { profile_id: 'd-e', device_id: 'd-e' }),
+    ];
+    expect(
+      realtimeFromEvents(anonymous, { kind: 'activePeople', limit: 5 }, NOW)
+    ).toEqual([]);
+  });
 });

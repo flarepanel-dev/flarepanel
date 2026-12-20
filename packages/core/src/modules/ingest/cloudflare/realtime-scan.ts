@@ -14,13 +14,23 @@ export interface RealtimeLocationFilter {
   long?: number;
 }
 
-export type RealtimeQuery =
+/** Countries and referrer hosts the page is filtered to; empty: all. */
+export interface RealtimeScanFilters {
+  countries?: string[];
+  referrers?: string[];
+}
+
+export type RealtimeQuery = (
   | { kind: 'coordinates' }
   | { kind: 'activeSessions'; limit: number }
   | { kind: 'recentSessions'; limit: number }
   | { kind: 'topSources'; limit: number }
   | { kind: 'topPaths'; limit: number }
   | { kind: 'histogram' }
+  /** Identified visitors seen in the last `minutes`. */
+  | { kind: 'onlineCount'; minutes: number }
+  | { kind: 'activePeople'; limit: number }
+  | { kind: 'activeGroups'; limit: number }
   | {
       kind: 'badge';
       scope: 'country' | 'city' | 'coordinate' | 'merged';
@@ -28,7 +38,32 @@ export type RealtimeQuery =
       excludedEvents: string[];
       top: number;
       recent: number;
-    };
+    }
+) & { filters?: RealtimeScanFilters };
+
+/** The host of a referrer stored as a URL; any other name as it is. */
+const REFERRER_URL_HOST =
+  /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/(?:[^/@]*@)?(?:www\.)?([^/:?#]+)/;
+
+/** The ClickHouse realtime reads' `REFERRER_HOST`: `foo.com` for a URL. */
+export function referrerHost(name: string): string {
+  return REFERRER_URL_HOST.exec(name)?.[1] ?? name;
+}
+
+function matchesFilters(
+  event: IClickhouseEvent,
+  filters: RealtimeScanFilters | undefined
+): boolean {
+  const countries = filters?.countries ?? [];
+  const referrers = filters?.referrers ?? [];
+  if (countries.length > 0 && !countries.includes(event.country ?? '')) {
+    return false;
+  }
+  return (
+    referrers.length === 0 ||
+    referrers.includes(referrerHost(event.referrer_name ?? ''))
+  );
+}
 
 const COORDINATE_DECIMALS = 4;
 
@@ -110,10 +145,13 @@ function locationMatcher(
 
 /** `events` are the window's events, oldest first. */
 export function realtimeFromEvents(
-  events: IClickhouseEvent[],
+  allEvents: IClickhouseEvent[],
   query: RealtimeQuery,
   now: number
 ): unknown {
+  const events = allEvents.filter((event) =>
+    matchesFilters(event, query.filters)
+  );
   switch (query.kind) {
     case 'coordinates': {
       const groups = new Map<
@@ -167,7 +205,7 @@ export function realtimeFromEvents(
       const referrers = ranked(
         distinctCount(
           events.filter((event) => event.referrer_name),
-          (event) => event.referrer_name,
+          (event) => referrerHost(event.referrer_name),
           (event) => event.session_id
         ),
         query.limit
@@ -200,6 +238,85 @@ export function realtimeFromEvents(
         ),
         query.limit
       ).map((row) => ({ path: row.key, count: row.count }));
+    case 'onlineCount': {
+      const from = now - query.minutes * MINUTE_MS;
+      return new Set(
+        events
+          .filter(
+            (event) => event.profile_id && eventTimeMs(event.created_at) >= from
+          )
+          .map((event) => event.profile_id)
+      ).size;
+    }
+    case 'activePeople': {
+      // Newest last: the latest event of each person wins.
+      const people = new Map<
+        string,
+        {
+          profile_id: string;
+          last_seen_at: string;
+          latest_path: string;
+          latest_country: string;
+          latest_city: string;
+          group_ids: Set<string>;
+        }
+      >();
+      for (const event of events) {
+        if (!event.profile_id || event.profile_id === event.device_id) {
+          continue;
+        }
+        const person = people.get(event.profile_id) ?? {
+          profile_id: event.profile_id,
+          last_seen_at: event.created_at,
+          latest_path: '',
+          latest_country: '',
+          latest_city: '',
+          group_ids: new Set<string>(),
+        };
+        person.last_seen_at = event.created_at;
+        person.latest_path = event.path ?? '';
+        person.latest_country = event.country ?? '';
+        person.latest_city = event.city ?? '';
+        for (const id of event.groups ?? []) {
+          person.group_ids.add(id);
+        }
+        people.delete(event.profile_id);
+        people.set(event.profile_id, person);
+      }
+      return [...people.values()]
+        .reverse()
+        .slice(0, query.limit)
+        .map((person) => ({ ...person, group_ids: [...person.group_ids] }));
+    }
+    case 'activeGroups': {
+      const groups = new Map<
+        string,
+        { group_id: string; people: Set<string>; last_seen_at: string }
+      >();
+      for (const event of events) {
+        for (const id of event.groups ?? []) {
+          const group = groups.get(id) ?? {
+            group_id: id,
+            people: new Set<string>(),
+            last_seen_at: event.created_at,
+          };
+          if (event.profile_id) {
+            group.people.add(event.profile_id);
+          }
+          group.last_seen_at = event.created_at;
+          groups.delete(id);
+          groups.set(id, group);
+        }
+      }
+      return [...groups.values()]
+        .reverse()
+        .slice(0, query.limit)
+        .map((group) => ({
+          group_id: group.group_id,
+          people: group.people.size,
+          last_seen_at: group.last_seen_at,
+        }));
+    }
     case 'histogram': {
       const sessions = new Set<string>();
       const minutes = new Map<
@@ -252,11 +369,11 @@ export function realtimeFromEvents(
         topReferrers: ranked(
           distinctCount(
             scoped.filter((event) => event.referrer_name),
-            (event) => event.referrer_name,
+            (event) => referrerHost(event.referrer_name),
             (event) => event.session_id
           ),
           query.top
-        ).map((row) => ({ referrer_name: row.key, count: row.count })),
+        ).map((row) => ({ referrer_host: row.key, count: row.count })),
         topPaths: ranked(
           distinctCount(
             scoped.filter((event) => event.path),
