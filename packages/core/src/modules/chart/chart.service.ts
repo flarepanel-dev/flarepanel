@@ -823,7 +823,8 @@ export async function getChartBucketProfiles(
           event: serie,
           breakdowns: input.breakdowns ?? {},
           limit: BUCKET_PROFILES_LIMIT,
-        })
+        }),
+        (await getSettingsForProject(deps, input.projectId)).timezone
       );
   const ids = rows.map((row) => row.profile_id).filter(Boolean);
   if (ids.length === 0) {
