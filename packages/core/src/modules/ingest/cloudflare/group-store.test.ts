@@ -164,4 +164,29 @@ describe('group summary', () => {
       ],
     });
   });
+
+  it('sorts members by first or last seen, ties by id', () => {
+    const { groups, profiles } = createStores();
+    groups.upsert({ id: 'acme', type: 'company', name: 'Acme' });
+    profiles.upsert(
+      profile('u1', ['acme'], '2026-11-20 10:00:00.000', {
+        last_seen_at: '2026-11-23 08:00:00.000',
+      })
+    );
+    profiles.upsert(profile('u2', ['acme'], '2026-11-22 10:00:00.000'));
+    profiles.upsert(profile('u3', ['acme'], '2026-11-22 10:00:00.000'));
+    const ids = (query: Partial<Parameters<typeof groups.members>[0]>) =>
+      groups.members({ groupId: 'acme', take: 10, ...query }).ids;
+
+    expect(ids({})).toEqual(['u2', 'u3', 'u1']);
+    expect(ids({ sortOrder: 'asc' })).toEqual(['u1', 'u2', 'u3']);
+    expect(ids({ sortBy: 'lastSeenAt' })).toEqual(['u1', 'u2', 'u3']);
+    expect(ids({ sortBy: 'lastSeenAt', sortOrder: 'asc' })).toEqual([
+      'u2',
+      'u3',
+      'u1',
+    ]);
+    // A page boundary between equal times repeats and skips no one.
+    expect(ids({ take: 1, offset: 1 })).toEqual(['u3']);
+  });
 });

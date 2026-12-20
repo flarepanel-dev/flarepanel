@@ -45,6 +45,14 @@ export interface GroupMembersQuery {
   take: number;
   offset?: number;
   search?: string;
+  /** Default: newest first seen. */
+  sortBy?: 'createdAt' | 'lastSeenAt';
+  sortOrder?: 'asc' | 'desc';
+}
+
+function profileLastSeenMs(profile: IClickhouseProfile): number {
+  const ms = Date.parse(`${profile.last_seen_at.replace(' ', 'T')}Z`);
+  return Number.isFinite(ms) ? ms : 0;
 }
 
 function toNumber(value: SqlValue | undefined): number {
@@ -214,6 +222,13 @@ export function openGroupStore(sql: EngineSql, now: () => number) {
         [profile.email, profile.first_name, profile.last_name].some((value) =>
           value?.toLowerCase().includes(search)
         )
+    );
+    const timeOf =
+      query.sortBy === 'lastSeenAt' ? profileLastSeenMs : profileCreatedMs;
+    const direction = query.sortOrder === 'asc' ? 1 : -1;
+    // `id` breaks ties, so a member is on exactly one page.
+    all.sort(
+      (a, b) => (timeOf(a) - timeOf(b)) * direction || a.id.localeCompare(b.id)
     );
     const offset = Math.max(0, query.offset ?? 0);
     return {

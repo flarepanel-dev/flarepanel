@@ -9,6 +9,10 @@ import type { GroupQuery } from '../ingest/cloudflare/group-query';
 import type { GroupSummary } from '../ingest/cloudflare/group-scan';
 import type { StoredGroup } from '../ingest/cloudflare/group-store';
 import { getProfiles, type IServiceProfile } from '../profile/profile.service';
+import type {
+  GroupMemberSortColumn,
+  GroupMemberSortOrder,
+} from './group.constants';
 import { formatClickhouseDate, toNullIfDefaultMinDate } from './src/dates';
 import {
   GROUPS_TABLE,
@@ -427,11 +431,21 @@ export interface GetGroupMemberProfilesOptions {
   cursor?: number;
   take: number;
   search?: string;
+  sortBy?: GroupMemberSortColumn;
+  sortOrder?: GroupMemberSortOrder;
 }
 
 export async function getGroupMemberProfiles(
   deps: ServiceDeps,
-  { projectId, groupId, cursor, take, search }: GetGroupMemberProfilesOptions
+  {
+    projectId,
+    groupId,
+    cursor,
+    take,
+    search,
+    sortBy,
+    sortOrder,
+  }: GetGroupMemberProfilesOptions
 ): Promise<{
   data: IServiceProfile[];
   count: number;
@@ -449,6 +463,8 @@ export async function getGroupMemberProfiles(
           take,
           offset: pageOffset(cursor, take),
           search: search?.trim() || undefined,
+          sortBy,
+          sortOrder,
         },
       }
     );
@@ -463,6 +479,8 @@ export async function getGroupMemberProfiles(
         take,
         offset: pageOffset(cursor, take),
         search: search?.trim() || undefined,
+        sortBy,
+        sortOrder,
       })
     );
     count = rows[0]?.total_count ?? 0;
