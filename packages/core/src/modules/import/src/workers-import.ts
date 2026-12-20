@@ -71,8 +71,6 @@ const NEWLINE = 0x0a;
 const QUOTE = 0x22;
 const decoder = new TextDecoder();
 
-export { projectImportsPrefix };
-
 export const importPrefix = (projectId: string, importId: string) =>
   `${projectImportsPrefix(projectId)}${importId}/`;
 

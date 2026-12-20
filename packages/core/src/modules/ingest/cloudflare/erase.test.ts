@@ -79,10 +79,26 @@ describe('personMatcher', () => {
     const owners = new Map<string, string>();
     const matcher = personMatcher(new Map([['alice', CUTOFF]]), owners);
     const own = event({ profile_id: 'alice', session_id: 's1', at: CUTOFF });
-    const later = event({ profile_id: 'alice', session_id: 's1', at: CUTOFF + 1 });
-    const anonymous = event({ profile_id: 'd1', session_id: 's1', at: CUTOFF - HOUR });
-    const someoneElse = event({ profile_id: 'bob', session_id: 's1', at: CUTOFF - HOUR });
-    const otherSession = event({ profile_id: 'd1', session_id: 's2', at: CUTOFF - HOUR });
+    const later = event({
+      profile_id: 'alice',
+      session_id: 's1',
+      at: CUTOFF + 1,
+    });
+    const anonymous = event({
+      profile_id: 'd1',
+      session_id: 's1',
+      at: CUTOFF - HOUR,
+    });
+    const someoneElse = event({
+      profile_id: 'bob',
+      session_id: 's1',
+      at: CUTOFF - HOUR,
+    });
+    const otherSession = event({
+      profile_id: 'd1',
+      session_id: 's2',
+      at: CUTOFF - HOUR,
+    });
 
     expect(matcher.matches(own)).toBe(true);
     expect(owners.get('s1')).toBe('alice');
@@ -117,14 +133,49 @@ describe('eraseStoredPeople', () => {
     openAiStore(sql, () => CUTOFF);
     openReplayIndex(sql);
     for (const id of ['alice', 'bob']) {
-      insert(sql, 'identities', { id, body: '{}', last_seen: CUTOFF, search: id });
-      insert(sql, 'cohort_members', { cohort_id: 'c1', profile_id: id, matched_at: CUTOFF });
+      insert(sql, 'identities', {
+        id,
+        body: '{}',
+        last_seen: CUTOFF,
+        search: id,
+      });
+      insert(sql, 'cohort_members', {
+        cohort_id: 'c1',
+        profile_id: id,
+        matched_at: CUTOFF,
+      });
     }
-    insert(sql, 'ai_events', { id: 'a1', trace_id: 't1', profile_id: 'alice', created_at: CUTOFF });
-    insert(sql, 'ai_events', { id: 'a2', trace_id: 't2', profile_id: 'd1', session_id: 's1', created_at: CUTOFF });
-    insert(sql, 'ai_events', { id: 'a3', trace_id: 't3', profile_id: 'alice', created_at: CUTOFF + 1 });
-    insert(sql, 'ai_events', { id: 'a4', trace_id: 't4', profile_id: 'bob', created_at: CUTOFF });
-    insert(sql, 'ai_content', { id: 'a1', trace_id: 't1', created_at: CUTOFF, body: 'hi' });
+    insert(sql, 'ai_events', {
+      id: 'a1',
+      trace_id: 't1',
+      profile_id: 'alice',
+      created_at: CUTOFF,
+    });
+    insert(sql, 'ai_events', {
+      id: 'a2',
+      trace_id: 't2',
+      profile_id: 'd1',
+      session_id: 's1',
+      created_at: CUTOFF,
+    });
+    insert(sql, 'ai_events', {
+      id: 'a3',
+      trace_id: 't3',
+      profile_id: 'alice',
+      created_at: CUTOFF + 1,
+    });
+    insert(sql, 'ai_events', {
+      id: 'a4',
+      trace_id: 't4',
+      profile_id: 'bob',
+      created_at: CUTOFF,
+    });
+    insert(sql, 'ai_content', {
+      id: 'a1',
+      trace_id: 't1',
+      created_at: CUTOFF,
+      body: 'hi',
+    });
     insert(sql, 'replay_sessions', { session_id: 's1', started_at: CUTOFF });
     insert(sql, 'replay_sessions', { session_id: 's9', started_at: CUTOFF });
 
@@ -135,14 +186,18 @@ describe('eraseStoredPeople', () => {
     );
 
     expect(result).toEqual({ traces: ['t1', 't2'], replays: ['s1'] });
-    expect(sql.exec('SELECT id FROM identities').map((row) => row.id)).toEqual(['bob']);
+    expect(sql.exec('SELECT id FROM identities').map((row) => row.id)).toEqual([
+      'bob',
+    ]);
     expect(count(sql, 'SELECT count(*) AS n FROM cohort_members')).toBe(1);
     expect(
       sql.exec('SELECT id FROM ai_events ORDER BY id').map((row) => row.id)
     ).toEqual(['a3', 'a4']);
     expect(count(sql, 'SELECT count(*) AS n FROM ai_content')).toBe(0);
     expect(
-      sql.exec('SELECT session_id FROM replay_sessions').map((row) => row.session_id)
+      sql
+        .exec('SELECT session_id FROM replay_sessions')
+        .map((row) => row.session_id)
     ).toEqual(['s9']);
   });
 });
@@ -226,7 +281,9 @@ describe('eraseFromArchive', () => {
       `${prefix}date=2026-12-13/hour=09/1-2.ndjson`,
       `${prefix}date=2026-12-15/hour=11/1-2.ndjson`,
     ]);
-    const rewritten = objects.get(`${prefix}date=2026-12-15/hour=11/1-2.ndjson`);
+    const rewritten = objects.get(
+      `${prefix}date=2026-12-15/hour=11/1-2.ndjson`
+    );
     expect(
       new TextDecoder().decode(gunzip(rewritten as Uint8Array)).trim()
     ).toBe(JSON.stringify(bob));

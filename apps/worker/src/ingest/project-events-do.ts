@@ -13,10 +13,10 @@ import { DurableObject } from 'cloudflare:workers';
 import type { DeviceRequest, IClickhouseProfile } from '@flarepanel/core';
 import {
   AI_CONTENT_TTL_MS,
-  aiContentKey,
   type AiContentArchive,
   type AiQuery,
   type AiStore,
+  aiContentKey,
   aiContentPrefix,
   answerAiQuery,
   answerToolQuery,
@@ -38,9 +38,9 @@ import {
   type Dimension,
   type EngineSql,
   type ErasePerson,
+  type EventCountQuery,
   eraseFromArchive,
   eraseStoredPeople,
-  type EventCountQuery,
   evaluateCohort,
   eventRow,
   type FunnelScanQuery,
@@ -69,7 +69,6 @@ import {
   type PagesScanQuery,
   type PaymentRecord,
   type PaymentStore,
-  personMatcher,
   type ProfileListQuery,
   type ProfileLookup,
   type ProfileStore,
@@ -77,6 +76,7 @@ import {
   type ProjectEventsEngine,
   type ProjectEventsService,
   type ProjectEventsTrackInput,
+  personMatcher,
   profileFromVisitor,
   projectImportsPrefix,
   REPLAY_TTL_MS,
@@ -611,7 +611,9 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
     }
     const sessions: Record<string, string[]> = {};
     for (const [sessionId, profileId] of owners) {
-      (sessions[profileId] ??= []).push(sessionId);
+      const ids = sessions[profileId] ?? [];
+      ids.push(sessionId);
+      sessions[profileId] = ids;
     }
     return { sessions, events: events + archivedEvents, archivedObjects };
   }

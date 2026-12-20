@@ -30,13 +30,6 @@ import {
 } from '../../session/src/session-end-payload';
 import type { ColdStore } from './archive';
 import {
-  type ErasedPeople,
-  type ErasePerson,
-  filterEvents,
-  type PersonMatcher,
-  personMatcher,
-} from './erase';
-import {
   ChartAccumulator,
   type ChartRow,
   type ChartScanQuery,
@@ -48,6 +41,13 @@ import {
   type ConversionRow,
   type ConversionScanQuery,
 } from './conversion-scan';
+import {
+  type ErasedPeople,
+  type ErasePerson,
+  filterEvents,
+  type PersonMatcher,
+  personMatcher,
+} from './erase';
 import {
   EventCountAccumulator,
   type EventCountQuery,
@@ -2963,9 +2963,7 @@ export async function openProjectEventsEngine({
   }
 
   /** Rewrites every chunk holding a matching event; returns how many went. */
-  async function rewriteChunks(
-    matcher: PersonMatcher
-  ): Promise<number> {
+  async function rewriteChunks(matcher: PersonMatcher): Promise<number> {
     let removed = 0;
     let after = 0;
     for (;;) {

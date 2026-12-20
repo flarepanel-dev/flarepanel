@@ -1274,9 +1274,7 @@ describe('profile deletion on Workers', () => {
       status: 'hidden',
       sessionIds: ['session-gone'],
     });
-    expect(
-      await deps.db.notification.count({ where: { projectId } })
-    ).toBe(0);
+    expect(await deps.db.notification.count({ where: { projectId } })).toBe(0);
 
     setSystemTime(new Date(Date.now() + 25 * HOUR_MS));
     await workers.runDue();

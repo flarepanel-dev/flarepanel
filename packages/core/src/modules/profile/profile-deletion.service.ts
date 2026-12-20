@@ -685,9 +685,18 @@ export function createProfileDeletionService(
     if (pass === 'first') {
       await saveSessionIds(pass, { owners, devices: new Set() }, requests);
     }
-    await deleteNotifications(projectId, profiles, sessionCutoffs({ owners, devices: new Set() }, profiles));
+    await deleteNotifications(
+      projectId,
+      profiles,
+      sessionCutoffs({ owners, devices: new Set() }, profiles)
+    );
     deps.logger.info(
-      { projectId, pass, events: result.events, archived: result.archivedObjects },
+      {
+        projectId,
+        pass,
+        events: result.events,
+        archived: result.archivedObjects,
+      },
       'Profile deletion erased stored data'
     );
     await finish(pass, requests);

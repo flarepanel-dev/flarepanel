@@ -147,10 +147,9 @@ export async function eraseFromArchive({
 }
 
 /** A chunk without the people's events, or null when it has none of them. */
-export function filterEvents<T extends { events: IClickhouseEvent[]; sessionActivity: number[] }>(
-  chunk: T,
-  matcher: PersonMatcher
-): T | null {
+export function filterEvents<
+  T extends { events: IClickhouseEvent[]; sessionActivity: number[] },
+>(chunk: T, matcher: PersonMatcher): T | null {
   const activity = new Set(chunk.sessionActivity);
   const events: IClickhouseEvent[] = [];
   const sessionActivity: number[] = [];
