@@ -1,6 +1,12 @@
 import { stripTrailingSlash } from '@flarepanel/shared';
 import referrers from './referrers';
 
+/** Short tags AI assistants and link builders use that are not a domain. */
+const SOURCE_ALIASES: Record<string, string> = {
+  gemini: 'gemini.google.com',
+  notebooklm: 'notebooklm.google.com',
+};
+
 function getHostname(url: string | undefined) {
   if (!url) {
     return '';
@@ -44,6 +50,7 @@ export function getReferrerWithQuery(
 
   const match =
     referrers[source] ||
+    referrers[SOURCE_ALIASES[source] ?? ''] ||
     referrers[`${source}.com`] ||
     Object.values(referrers).find(
       (referrer) => referrer.name.toLowerCase() === source

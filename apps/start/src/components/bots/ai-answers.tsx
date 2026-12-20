@@ -112,8 +112,9 @@ export function AiAnswersCard({
             <Badge variant="secondary">Beta</Badge>
           </h2>
           <p className="text-muted-foreground text-xs">
-            Whether ChatGPT and Claude name you when people ask. Checked daily
-            with web search, on your workspace’s own AI key.
+            Whether OpenAI’s and Anthropic’s models name you when asked. Checked
+            daily with web search, on your workspace’s own AI key. The ChatGPT
+            and Claude apps can answer differently.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -507,6 +508,7 @@ function Results({
         <Kpi
           isLoading={isLoading}
           label="Average rank when named"
+          note="Among you and the competitors you list"
           value={rank(summary?.avgPosition ?? null)}
         />
         <Kpi
@@ -535,10 +537,12 @@ function Results({
 
 function Kpi({
   label,
+  note,
   value,
   isLoading,
 }: {
   label: string;
+  note?: string;
   value: string;
   isLoading: boolean;
 }) {
@@ -550,6 +554,7 @@ function Kpi({
       ) : (
         <div className="font-semibold text-2xl tabular-nums">{value}</div>
       )}
+      {note && <div className="text-muted-foreground text-xs">{note}</div>}
     </div>
   );
 }

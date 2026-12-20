@@ -285,7 +285,9 @@ function ContextBar({
       {hidden > 0 && (
         <span className="inline-flex items-center gap-1.5">
           <BadgeCheckIcon aria-hidden className="size-3.5 text-emerald-600" />
-          Verified hits only: {hidden.toLocaleString()} unverified hidden.
+          <span title="Not every real AI bot can be verified, so genuine visits can be among the hidden ones. So can fakes that copy a bot's name.">
+            Verified hits only: {hidden.toLocaleString()} unverified hidden.
+          </span>
           <button
             className="font-medium text-foreground underline underline-offset-2"
             onClick={onShowAll}

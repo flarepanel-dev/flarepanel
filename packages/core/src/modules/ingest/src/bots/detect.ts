@@ -39,6 +39,21 @@ const EXTRA_BOTS = [
     category: 'AI Assistant',
   },
   { includes: 'GrokBot', name: 'GrokBot', category: 'AI Data Scraper' },
+  {
+    includes: 'MistralAI-Index',
+    name: 'MistralAI-Index',
+    category: 'AI Search Crawler',
+  },
+  {
+    includes: 'MistralAI-Training',
+    name: 'MistralAI-Training',
+    category: 'AI Data Scraper',
+  },
+  { includes: 'AI2Bot', name: 'AI2Bot', category: 'AI Data Scraper' },
+  // Checks pages submitted as ads on ChatGPT; neither search nor training.
+  { includes: 'OAI-AdsBot', name: 'OAI-AdsBot', category: 'Crawler' },
+  // Google's crawler for other products; it does not feed Search.
+  { includes: 'GoogleOther', name: 'GoogleOther', category: 'Crawler' },
   { includes: 'DeepSeekBot', name: 'DeepseekBot', category: 'AI Data Scraper' },
 ] as const;
 
@@ -90,9 +105,11 @@ export function detectBot(ua: string): BotMatch | null {
 
   // Check regex patterns (slower)
   for (const bot of regexBots) {
-    if (bot.compiledRegex.test(ua)) {
+    const match = bot.compiledRegex.exec(ua);
+    if (match) {
       return {
-        name: bot.name,
+        // Upstream names some bots by what their pattern captured.
+        name: bot.name.replace('$1', match[1] ?? '').trim() || 'Generic Bot',
         type: 'category' in bot ? bot.category : 'Unknown',
       };
     }

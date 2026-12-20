@@ -270,6 +270,29 @@ describe('incomingEvent', () => {
     expect(testEventCall!.referrerType).toBe('search');
   });
 
+  test("keeps an unknown session referrer free of the event's own type", async () => {
+    const { deps, createEvent, ingest } = ctx;
+    ingest.mockResolvedValueOnce({
+      kind: 'extend',
+      current: makeSession({
+        referrer: 'https://deploy.example.org',
+        referrer_name: 'https://deploy.example.org',
+        referrer_type: '',
+      }),
+    });
+    const job = buildJobData();
+    (job.event.properties as Record<string, unknown>).__referrer =
+      'https://www.google.com/';
+
+    await incomingEvent(job, deps);
+
+    const event = createdEvents(createEvent).find(
+      (a) => a.name === 'test_event'
+    );
+    expect(event!.referrerName).toBe('https://deploy.example.org');
+    expect(event!.referrerType).toBe('');
+  });
+
   test('inherits utm from current session when the event URL has none', async () => {
     const { deps, createEvent, ingest } = ctx;
     ingest.mockResolvedValueOnce({

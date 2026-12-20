@@ -1,7 +1,11 @@
+import {
+  gscTotals,
+  isGscSyncFailing,
+} from '@flarepanel/core/modules/gsc/gsc.constants';
 import type { IInterval } from '@flarepanel/core/modules/report/report.constants';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
-import { SearchIcon } from 'lucide-react';
+import { SearchIcon, TriangleAlertIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { OPLineChart } from '@/components/charts/op-line-chart';
 import { EmptyState } from '@/components/empty-state';
@@ -214,21 +218,8 @@ function SeoPage() {
   const overview = overviewQuery.data ?? [];
   const prevOverview = previousOverviewQuery.data ?? [];
 
-  const sumOverview = (rows: typeof overview) =>
-    rows.reduce(
-      (acc, row) => ({
-        clicks: acc.clicks + row.clicks,
-        impressions: acc.impressions + row.impressions,
-        ctr: acc.ctr + row.ctr,
-        position: acc.position + row.position,
-      }),
-      { clicks: 0, impressions: 0, ctr: 0, position: 0 }
-    );
-
-  const totals = sumOverview(overview);
-  const prevTotals = sumOverview(prevOverview);
-  const n = Math.max(overview.length, 1);
-  const pn = Math.max(prevOverview.length, 1);
+  const totals = gscTotals(overview);
+  const prevTotals = gscTotals(prevOverview);
 
   return (
     <PageContainer>
@@ -244,6 +235,33 @@ function SeoPage() {
       />
 
       <div className="mt-8 space-y-8">
+        {isGscSyncFailing(connection.lastSyncStatus) && (
+          <div
+            className="flex flex-wrap items-center gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm"
+            role="alert"
+          >
+            <TriangleAlertIcon className="size-4 shrink-0 text-destructive" />
+            <p className="min-w-0 flex-1">
+              {connection.lastSyncStatus === 'token_expired'
+                ? 'Google stopped accepting this connection, so no new search data arrives. The numbers below are incomplete.'
+                : 'The last Search Console sync failed. The numbers below may be incomplete.'}
+            </p>
+            <Button
+              onClick={() =>
+                navigate({
+                  to: '/$organizationId/$projectId/settings/gsc',
+                  params: { organizationId, projectId },
+                })
+              }
+              size="sm"
+              variant="outline"
+            >
+              {connection.lastSyncStatus === 'token_expired'
+                ? 'Reconnect'
+                : 'See what happened'}
+            </Button>
+          </div>
+        )}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
           <div className="card col-span-1 grid grid-cols-2 overflow-hidden rounded-md lg:col-span-2">
             <OverviewMetricCard
@@ -275,8 +293,8 @@ function SeoPage() {
               isLoading={overviewQuery.isLoading}
               label="Avg CTR"
               metric={{
-                current: (totals.ctr / n) * 100,
-                previous: (prevTotals.ctr / pn) * 100,
+                current: totals.ctr * 100,
+                previous: prevTotals.ctr * 100,
               }}
               unit="%"
             />
@@ -290,8 +308,8 @@ function SeoPage() {
               isLoading={overviewQuery.isLoading}
               label="Avg Position"
               metric={{
-                current: totals.position / n,
-                previous: prevTotals.position / pn,
+                current: totals.position,
+                previous: prevTotals.position,
               }}
             />
           </div>

@@ -55,6 +55,30 @@ describe('parseReferrer', () => {
   });
 });
 
+describe('AI assistants', () => {
+  for (const url of [
+    'https://chatgpt.com/',
+    'https://chat.openai.com/',
+    'android-app://com.openai.chatgpt/',
+    'https://www.perplexity.ai/',
+    'https://claude.ai/',
+    'https://gemini.google.com/app',
+    'https://m365.cloud.microsoft/chat',
+    'https://duck.ai/',
+    'https://www.kimi.com/',
+    'https://chat.qwen.ai/',
+  ]) {
+    it(`reads ${url} as AI`, () => {
+      expect(parseReferrer(url).type).toBe('ai');
+    });
+  }
+  for (const source of ['chatgpt.com', 'perplexity', 'gemini', 'copilot']) {
+    it(`reads utm_source=${source} as AI`, () => {
+      expect(getReferrerWithQuery({ utm_source: source })?.type).toBe('ai');
+    });
+  }
+});
+
 describe('getReferrerWithQuery', () => {
   it('should handle undefined or empty query', () => {
     expect(getReferrerWithQuery(undefined)).toBeNull();

@@ -14,6 +14,33 @@ import {
 
 const CASES: [string, string, BotGroup][] = [
   [
+    'Meta-WebIndexer',
+    'meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)',
+    'indexing',
+  ],
+  [
+    'MistralAI-Index',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Index/1.0; +https://docs.mistral.ai/robots)',
+    'indexing',
+  ],
+  [
+    'MistralAI-Training',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; MistralAI-Training/1.0; +https://docs.mistral.ai/robots)',
+    'training',
+  ],
+  ['GoogleOther', 'Mozilla/5.0 (compatible; GoogleOther)', 'other'],
+  [
+    'OAI-AdsBot',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-AdsBot/1.0; +https://openai.com/adsbot',
+    'other',
+  ],
+  [
+    'YandexBot',
+    'Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)',
+    'search',
+  ],
+  ['360Spider', 'Mozilla/5.0 (compatible; 360Spider)', 'search'],
+  [
     'ChatGPT-User',
     'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
     'answers',

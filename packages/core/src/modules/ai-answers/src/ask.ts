@@ -11,7 +11,10 @@ import type { AnswerSource } from './analyze';
 
 /** Long enough for a search and an answer, short enough for a queue step. */
 const ANSWER_TIMEOUT_MS = 120_000;
-const ANSWER_MAX_TOKENS = 1500;
+/** Reasoning counts too: a low cap cuts answers off before the brand. */
+const ANSWER_MAX_TOKENS = 3000;
+
+export const NO_ANSWER_TEXT = 'The AI returned no answer text.';
 
 export interface Answer {
   text: string;
@@ -36,6 +39,10 @@ export function createAskAnswer(config: CoreConfig): AskAnswer {
       abortSignal: AbortSignal.timeout(ANSWER_TIMEOUT_MS),
       maxRetries: 1,
     });
+    // Stored as failed, not as an answer that does not name the brand.
+    if (!result.text.trim()) {
+      throw new Error(NO_ANSWER_TEXT);
+    }
     return {
       text: result.text,
       sources: collectSources(result),

@@ -7,7 +7,7 @@
 // producer stamped reaches the row the consumer writes.
 
 import { getTime, isSameDomain, parsePath } from '@flarepanel/shared';
-import { anyPass, isEmpty, isNil, mergeDeepRight, omit, reject } from 'ramda';
+import { omit } from 'ramda';
 import type { SessionIngestResult } from '../../../buffers/session-buffer';
 import type { Ctx } from '../../../context';
 import type { Logger } from '../../../logger';
@@ -74,10 +74,6 @@ function inheritSessionUtm(
   }
   return { ...properties, __query: query };
 }
-
-// Strip empty/nullish from B, then deep-merge over A.
-const merge = <A, B>(a: Partial<A>, b: Partial<B>): A & B =>
-  mergeDeepRight(a, reject(anyPass([isEmpty, isNil]))(b)) as A & B;
 
 /** Kafka delivery coordinates, when the event came through the consumer. */
 export interface IncomingEventDelivery {
@@ -519,11 +515,16 @@ async function ingestIncomingEvent(
   // (which `ingest` just stored on the fresh session).
   const finalPayload: IServiceCreateEventPayload = session
     ? {
-        ...merge(baseEvent, {
-          referrer: session.current.referrer,
-          referrerName: session.current.referrer_name,
-          referrerType: session.current.referrer_type,
-        } as Partial<IServiceCreateEventPayload>),
+        ...baseEvent,
+        // All three or none: the session's name with the event's type would
+        // count an unknown referrer as a search engine.
+        ...(session.current.referrer_name || session.current.referrer
+          ? {
+              referrer: session.current.referrer,
+              referrerName: session.current.referrer_name,
+              referrerType: session.current.referrer_type,
+            }
+          : {}),
         properties: inheritSessionUtm(baseEvent.properties, session.current),
       }
     : baseEvent;

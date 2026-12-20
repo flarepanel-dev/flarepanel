@@ -13,9 +13,11 @@ import type { Logger } from '../../logger';
 import { TRPCNotFoundError } from '../../rpc/errors';
 import type { ServiceDeps, Services } from '../../services';
 import { TABLE_NAMES } from '../../shared/ch-tables';
+import referrers from '../../shared/referrers';
 import { getAccessChecks, googleGscClient } from '../auth/auth.service';
 import type { RowFilter } from '../ingest/cloudflare/filter-eval';
 import type { GscQuery, GscStoredRow } from '../ingest/cloudflare/gsc-store';
+import { gscTotals } from './gsc.constants';
 
 const BACKFILL_MONTHS = 6;
 const CHUNK_DAYS = 14;
@@ -382,17 +384,24 @@ export async function getGscOverview(
   const result = await ch.query({
     query: `
       SELECT
-        ${dateExpr} as date,
-        sum(clicks) as clicks,
-        sum(impressions) as impressions,
-        avg(ctr) as ctr,
-        avg(position) as position
-      FROM gsc_daily
-      FINAL
-      WHERE project_id = {projectId: String}
-        AND date >= {startDate: String}
-        AND date <= {endDate: String}
-      GROUP BY date
+        date,
+        total_clicks as clicks,
+        total_impressions as impressions,
+        if(total_impressions > 0, total_clicks / total_impressions, 0) as ctr,
+        if(total_impressions > 0, weighted / total_impressions, 0) as position
+      FROM (
+        SELECT
+          ${dateExpr} as date,
+          sum(clicks) as total_clicks,
+          sum(impressions) as total_impressions,
+          sum(position * impressions) as weighted
+        FROM gsc_daily
+        FINAL
+        WHERE project_id = {projectId: String}
+          AND date >= {startDate: String}
+          AND date <= {endDate: String}
+        GROUP BY date
+      )
       ORDER BY date ASC
     `,
     query_params: { projectId, startDate, endDate },
@@ -430,17 +439,24 @@ export async function getGscPages(
     query: `
       SELECT
         page,
-        sum(clicks) as clicks,
-        sum(impressions) as impressions,
-        avg(ctr) as ctr,
-        avg(position) as position
-      FROM gsc_pages_daily
-      FINAL
-      WHERE project_id = {projectId: String}
-        AND date >= {startDate: String}
-        AND date <= {endDate: String}
-      GROUP BY page
-      ORDER BY clicks DESC
+        total_clicks as clicks,
+        total_impressions as impressions,
+        if(total_impressions > 0, total_clicks / total_impressions, 0) as ctr,
+        if(total_impressions > 0, weighted / total_impressions, 0) as position
+      FROM (
+        SELECT
+          page,
+          sum(clicks) as total_clicks,
+          sum(impressions) as total_impressions,
+          sum(position * impressions) as weighted
+        FROM gsc_pages_daily
+        FINAL
+        WHERE project_id = {projectId: String}
+          AND date >= {startDate: String}
+          AND date <= {endDate: String}
+        GROUP BY page
+      )
+      ORDER BY clicks DESC, impressions DESC
       LIMIT {limit: UInt32}
     `,
     query_params: { projectId, startDate, endDate, limit },
@@ -725,17 +741,24 @@ export async function getGscQueries(
     query: `
       SELECT
         query,
-        sum(clicks) as clicks,
-        sum(impressions) as impressions,
-        avg(ctr) as ctr,
-        avg(position) as position
-      FROM gsc_queries_daily
-      FINAL
-      WHERE project_id = {projectId: String}
-        AND date >= {startDate: String}
-        AND date <= {endDate: String}
-      GROUP BY query
-      ORDER BY clicks DESC
+        total_clicks as clicks,
+        total_impressions as impressions,
+        if(total_impressions > 0, total_clicks / total_impressions, 0) as ctr,
+        if(total_impressions > 0, weighted / total_impressions, 0) as position
+      FROM (
+        SELECT
+          query,
+          sum(clicks) as total_clicks,
+          sum(impressions) as total_impressions,
+          sum(position * impressions) as weighted
+        FROM gsc_queries_daily
+        FINAL
+        WHERE project_id = {projectId: String}
+          AND date >= {startDate: String}
+          AND date <= {endDate: String}
+        GROUP BY query
+      )
+      ORDER BY clicks DESC, impressions DESC
       LIMIT {limit: UInt32}
     `,
     query_params: { projectId, startDate, endDate, limit },
@@ -919,6 +942,22 @@ const AI_ENGINE_BY_ALIAS = new Map<string, string>(
   )
 );
 
+/** Every AI assistant the referrer list knows, by normalized name. */
+const AI_REFERRER_NAMES = new Set(
+  Object.values(referrers)
+    .filter((referrer) => referrer.type === 'ai')
+    .map((referrer) => normalizedReferrerName(referrer.name))
+);
+
+/** The engine a referrer name belongs to, or null when it is not AI. */
+function aiEngineOf(name: string): string | null {
+  const normalized = normalizedReferrerName(name);
+  return (
+    AI_ENGINE_BY_ALIAS.get(normalized) ??
+    (AI_REFERRER_NAMES.has(normalized) ? name : null)
+  );
+}
+
 type ComparisonWindows = ReturnType<typeof getComparisonWindows>;
 type EventStorePort = NonNullable<ServiceDeps['eventStore']>;
 
@@ -955,7 +994,7 @@ async function aiEnginesFromEventStore(
   ]);
   const byEngine = new Map<string, number>();
   for (const row of current) {
-    const engine = AI_ENGINE_BY_ALIAS.get(normalizedReferrerName(row.name));
+    const engine = aiEngineOf(row.name);
     if (engine) {
       byEngine.set(engine, (byEngine.get(engine) ?? 0) + row.sessions);
     }
@@ -967,7 +1006,7 @@ async function aiEnginesFromEventStore(
     engines,
     total: engines.reduce((sum, engine) => sum + engine.sessions, 0),
     previousTotal: previous
-      .filter((row) => AI_ENGINE_BY_ALIAS.has(normalizedReferrerName(row.name)))
+      .filter((row) => aiEngineOf(row.name) !== null)
       .reduce((sum, row) => sum + row.sessions, 0),
   };
 }
@@ -1252,23 +1291,14 @@ export async function gscGetOverviewCore(
     input.endDate,
     input.interval ?? 'day'
   );
+  const totals = gscTotals(data);
   return {
     data,
     summary: {
-      total_clicks: data.reduce((s, r) => s + r.clicks, 0),
-      total_impressions: data.reduce((s, r) => s + r.impressions, 0),
-      avg_ctr:
-        data.length > 0
-          ? Math.round(
-              (data.reduce((s, r) => s + r.ctr, 0) / data.length) * 10_000
-            ) / 100
-          : 0,
-      avg_position:
-        data.length > 0
-          ? Math.round(
-              (data.reduce((s, r) => s + r.position, 0) / data.length) * 10
-            ) / 10
-          : 0,
+      total_clicks: totals.clicks,
+      total_impressions: totals.impressions,
+      avg_ctr: Math.round(totals.ctr * 10_000) / 100,
+      avg_position: Math.round(totals.position * 10) / 10,
     },
   };
 }
@@ -1435,7 +1465,10 @@ export async function runGscProjectSync(
       where: { projectId },
       data: {
         lastSyncedAt: new Date(),
-        lastSyncStatus: 'error',
+        // Google refused the saved authorization: only a reconnect helps.
+        lastSyncStatus: message.includes('invalid_grant')
+          ? 'token_expired'
+          : 'error',
         lastSyncError: message,
       },
     });
@@ -1573,6 +1606,9 @@ export async function completeGscOAuthCallback(
     throw new Error('Project not found for GSC connection');
   }
 
+  const existing = await db.gscConnection.findUnique({
+    where: { projectId: input.projectId },
+  });
   await db.gscConnection.upsert({
     where: { projectId: input.projectId },
     create: {
@@ -1590,6 +1626,18 @@ export async function completeGscOAuthCallback(
       lastSyncError: null,
     },
   });
+
+  // A reconnect keeps its site. The nightly sync only reads the last days, so
+  // the days missed while the authorization was expired need a backfill.
+  if (existing?.siteUrl) {
+    await db.gscConnection.update({
+      where: { projectId: input.projectId },
+      data: { backfillStatus: 'pending' },
+    });
+    await deps.queues.gsc.gscProjectBackfill.add({
+      projectId: input.projectId,
+    });
+  }
 
   return { organizationId: project.organizationId };
 }

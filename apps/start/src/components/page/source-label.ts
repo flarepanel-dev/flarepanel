@@ -24,6 +24,10 @@ export function sourceLabel(name: string): string {
   if (known) {
     return known;
   }
+  // An unknown referrer is stored as its address: show the host as it is.
+  if (URL.canParse(name)) {
+    return new URL(name).host || name;
+  }
   const base = name.replace(/\..+$/, '');
   return base.charAt(0).toUpperCase() + base.slice(1);
 }

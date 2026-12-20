@@ -1,9 +1,10 @@
 // Google Search Console numbers of one project in the project's Durable
 // Object SQLite, with the rules of the ClickHouse `gsc_*_daily` tables: one
 // row per day (and page or query), a newer sync replacing an older one
-// (ReplacingMergeTree(synced_at)); reads sum clicks and impressions and
-// average CTR and position without weights, as the ClickHouse reads do.
+// (ReplacingMergeTree(synced_at)); reads sum clicks and impressions, and give
+// CTR and position weighted by impressions, as Search Console does.
 
+import { type GscNumbers, gscTotals } from '../../gsc/gsc.constants';
 import type { EngineSql, SqlValue } from './engine';
 
 const TABLES = {
@@ -117,51 +118,31 @@ export function openGscStore(sql: EngineSql) {
     return rows.length;
   }
 
-  /** Clicks and impressions summed, CTR and position averaged, per bucket. */
+  /** Clicks and impressions summed, CTR and position weighted, per bucket. */
   function overview(
     startDate: string,
     endDate: string,
     interval: 'day' | 'week' | 'month'
   ) {
-    const buckets = new Map<
-      string,
-      {
-        clicks: number;
-        impressions: number;
-        ctr: number;
-        position: number;
-        n: number;
-      }
-    >();
+    const buckets = new Map<string, GscNumbers[]>();
     for (const row of sql.exec(
       `SELECT date, clicks, impressions, ctr, position FROM ${TABLES.daily} WHERE date >= ? AND date <= ? ORDER BY date`,
       startDate,
       endDate
     )) {
       const key = bucketOf(String(row.date), interval);
-      const bucket = buckets.get(key) ?? {
-        clicks: 0,
-        impressions: 0,
-        ctr: 0,
-        position: 0,
-        n: 0,
-      };
-      bucket.clicks += num(row.clicks);
-      bucket.impressions += num(row.impressions);
-      bucket.ctr += num(row.ctr);
-      bucket.position += num(row.position);
-      bucket.n += 1;
+      const bucket = buckets.get(key) ?? [];
+      bucket.push({
+        clicks: num(row.clicks),
+        impressions: num(row.impressions),
+        ctr: num(row.ctr),
+        position: num(row.position),
+      });
       buckets.set(key, bucket);
     }
     return [...buckets.entries()]
       .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, bucket]) => ({
-        date,
-        clicks: bucket.clicks,
-        impressions: bucket.impressions,
-        ctr: bucket.ctr / bucket.n,
-        position: bucket.position / bucket.n,
-      }));
+      .map(([date, rows]) => ({ date, ...gscTotals(rows) }));
   }
 
   /** Pages or queries by clicks over the range. */
@@ -174,7 +155,7 @@ export function openGscStore(sql: EngineSql) {
     const column = table === 'pages' ? 'page' : 'query';
     return sql
       .exec(
-        `SELECT ${column} AS key, sum(clicks) AS clicks, sum(impressions) AS impressions, avg(ctr) AS ctr, avg(position) AS position FROM ${TABLES[table]} WHERE date >= ? AND date <= ? GROUP BY ${column} ORDER BY clicks DESC LIMIT ?`,
+        `SELECT ${column} AS key, sum(clicks) AS clicks, sum(impressions) AS impressions, COALESCE(sum(clicks) / NULLIF(sum(impressions), 0), 0) AS ctr, COALESCE(sum(position * impressions) / NULLIF(sum(impressions), 0), 0) AS position FROM ${TABLES[table]} WHERE date >= ? AND date <= ? GROUP BY ${column} ORDER BY 2 DESC, 3 DESC LIMIT ?`,
         startDate,
         endDate,
         limit

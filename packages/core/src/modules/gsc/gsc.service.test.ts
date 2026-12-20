@@ -390,6 +390,55 @@ test('completeGscOAuthCallback upserts the connection and returns the organizati
   expect(gscConnectionStore.get('p1')).toMatchObject({ projectId: 'p1' });
 });
 
+test('a reconnect backfills the days missed while the authorization was expired', async () => {
+  gscConnectionStore.clear();
+  const add = mock(async () => undefined);
+  const withQueue = {
+    ...deps,
+    queues: { gsc: { gscProjectBackfill: { add } } },
+  } as never;
+  const input = {
+    code: 'code',
+    state: 'a',
+    storedState: 'a',
+    codeVerifier: 'verifier',
+    projectId: 'p1',
+    userId: 'u_writer',
+  };
+  // The first connection has no site yet: choosing one starts the backfill.
+  await subject.completeGscOAuthCallback(withQueue, input);
+  expect(add).not.toHaveBeenCalled();
+
+  await subject.selectGscSite(deps, 'p1', 'https://example.com');
+  await subject.completeGscOAuthCallback(withQueue, input);
+  expect(add).toHaveBeenCalledWith({ projectId: 'p1' });
+});
+
+test('AI referrals count every assistant the referrer list knows', async () => {
+  const rows = [
+    { name: 'ChatGPT', sessions: 3 },
+    { name: 'DeepSeek', sessions: 2 },
+    { name: 'https://kagi.com', sessions: 1 },
+    { name: 'Google', sessions: 40 },
+    { name: 'https://deploy.example.org', sessions: 5 },
+  ];
+  const result = await subject.getGscAiEngines(
+    { ...deps, eventStore: { topDimension: async () => rows } } as never,
+    'p1',
+    '2026-12-01',
+    '2026-12-07'
+  );
+  expect(result).toEqual({
+    engines: [
+      { name: 'chatgpt.com', sessions: 3 },
+      { name: 'DeepSeek', sessions: 2 },
+      { name: 'kagi.com', sessions: 1 },
+    ],
+    total: 6,
+    previousTotal: 6,
+  });
+});
+
 test('resolveGscDateRange resolves through the org timezone and chart date helper', async () => {
   const result = await subject.resolveGscDateRange(deps, 'p1', { range: '7d' });
   expect(result).toEqual({ startDate: '2026-09-01', endDate: '2026-09-03' });

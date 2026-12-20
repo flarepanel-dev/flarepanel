@@ -142,6 +142,8 @@ const BOT_NAME_GROUP: Record<string, BotGroup> = {
   // user's request.
   'Meta-ExternalAgent': 'training',
   'Meta-ExternalFetcher': 'answers',
+  // "navigates the web to improve AI search result quality" (Meta).
+  'Meta-WebIndexer': 'indexing',
   // ByteDance's and Common Crawl's crawls are the usual training corpora.
   Bytespider: 'training',
   'ccBot crawler': 'training',
@@ -150,6 +152,10 @@ const BOT_NAME_GROUP: Record<string, BotGroup> = {
   // Builds Vertex AI agents' search index on the site owner's request.
   'Google-CloudVertexBot': 'indexing',
   'Applebot-Extended': 'training',
+  // Search engines' own crawlers, listed upstream without that category.
+  'Petal Bot': 'search',
+  Qwantbot: 'search',
+  'Inktomi Slurp': 'search',
 };
 
 export function botGroup(name: string, category: string): BotGroup {
