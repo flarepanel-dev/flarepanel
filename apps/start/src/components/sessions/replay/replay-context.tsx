@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { toPlayerEvent } from './replay-canvas';
 import {
   getClick,
   isUserInteraction,
@@ -242,7 +243,7 @@ export function ReplayProvider({ children }: { children: ReactNode }) {
 
   const addEvent = useCallback(
     (event: ReplayRecordEvent) => {
-      playerRef.current?.addEvent(event);
+      playerRef.current?.addEvent(toPlayerEvent(event));
       collectActivity(event);
     },
     [collectActivity]
