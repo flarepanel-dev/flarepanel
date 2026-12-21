@@ -212,4 +212,19 @@ describe('realtime page from stored events', () => {
       realtimeFromEvents(anonymous, { kind: 'activePeople', limit: 5 }, NOW)
     ).toEqual([]);
   });
+
+  it('counts someone who signs in during the visit once', () => {
+    const visit = (id: string, profile_id: string, device_id: string) =>
+      event('screen_view', 1, id, { profile_id, device_id });
+    const online = realtimeFromEvents(
+      [
+        visit('a1', 'device-a', 'device-a'),
+        visit('a2', 'alice', 'device-a'),
+        visit('b1', 'device-b', 'device-b'),
+      ],
+      { kind: 'onlineCount', minutes: 5 },
+      NOW
+    );
+    expect(online).toBe(2);
+  });
 });

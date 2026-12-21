@@ -240,12 +240,22 @@ export function realtimeFromEvents(
       ).map((row) => ({ path: row.key, count: row.count }));
     case 'onlineCount': {
       const from = now - query.minutes * MINUTE_MS;
+      const recent = events.filter(
+        (event) => event.profile_id && eventTimeMs(event.created_at) >= from
+      );
+      // Someone who signs in is a device first and a person after: one visitor,
+      // as the count without filters has it.
+      const people = new Map(
+        recent
+          .filter((event) => event.profile_id !== event.device_id)
+          .map((event) => [event.device_id, event.profile_id])
+      );
       return new Set(
-        events
-          .filter(
-            (event) => event.profile_id && eventTimeMs(event.created_at) >= from
-          )
-          .map((event) => event.profile_id)
+        recent.map((event) =>
+          event.profile_id === event.device_id
+            ? (people.get(event.device_id) ?? event.device_id)
+            : event.profile_id
+        )
       ).size;
     }
     case 'activePeople': {
