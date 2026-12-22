@@ -12,6 +12,7 @@ import { LoginNavbar } from '@/components/login-navbar';
 import { OverviewInterval } from '@/components/overview/overview-interval';
 import { OverviewRange } from '@/components/overview/overview-range';
 import { useOverviewOptions } from '@/components/overview/useOverviewOptions';
+import { PageHeader } from '@/components/page-header';
 import {
   ReportItemReadOnly,
   ReportItemSkeleton,
@@ -62,7 +63,7 @@ export const Route = createFileRoute('/share/dashboard/$shareId')({
     return {
       meta: [
         {
-          title: `${share.dashboard?.name} - ${share.organization?.name} - FlarePanel.dev`,
+          title: `${share.dashboard?.name} - ${share.project?.name} - ${share.organization?.name} - FlarePanel.dev`,
         },
       ],
     };
@@ -122,6 +123,13 @@ function RouteComponent() {
       {isHeaderVisible && (
         <div className="mx-auto max-w-7xl">
           <LoginNavbar className="relative p-4" />
+          <PageHeader
+            className="px-4"
+            description={[share.project?.name, share.organization?.name]
+              .filter(Boolean)
+              .join(' · ')}
+            title={share.dashboard.name}
+          />
         </div>
       )}
       <div className="sticky-header [animation-range:50px_100px]!">
