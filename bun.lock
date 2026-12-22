@@ -562,7 +562,7 @@
     },
     "packages/sdks/express": {
       "name": "@flarepanel/express",
-      "version": "1.4.0-local",
+      "version": "1.4.1-local",
       "dependencies": {
         "@flarepanel/sdk": "workspace:1.4.0-local",
       },
