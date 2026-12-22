@@ -1,16 +1,32 @@
 // How a profile write combines with the stored profile. Shared by the Redis
 // profile buffer (Bun) and the per-project profile store (Workers).
-import { deepMergeObjects } from '@flarepanel/shared';
+import {
+  deepMergeObjects,
+  withoutReservedPropertyKeys,
+} from '@flarepanel/shared';
 import { omit, uniq } from 'ramda';
 import type { IClickhouseProfile } from '../modules/profile/profile.service';
 
+function withoutReservedProfileKeys(
+  profile: IClickhouseProfile
+): IClickhouseProfile {
+  const properties = withoutReservedPropertyKeys(profile.properties);
+  return properties === profile.properties
+    ? profile
+    : { ...profile, properties };
+}
+
 export function mergeProfiles(
   existing: IClickhouseProfile | null,
-  incoming: IClickhouseProfile
+  queued: IClickhouseProfile
 ): IClickhouseProfile {
+  // Both sides, since either can predate reserved keys being dropped: a
+  // stored profile, or one queued by an older version.
+  const incoming = withoutReservedProfileKeys(queued);
   if (!existing) {
     return incoming;
   }
+  const stored = withoutReservedProfileKeys(existing);
 
   let profile = incoming;
   if (
@@ -43,7 +59,7 @@ export function mergeProfiles(
     // `created_at` is preserved (existing wins → first seen stays put).
     // `last_seen_at` flows through from incoming so the RMT version advances.
     // `groups` get unioned below.
-    ...deepMergeObjects(existing, omit(['created_at', 'groups'], profile)),
+    ...deepMergeObjects(stored, omit(['created_at', 'groups'], profile)),
     groups: uniq([...(existing.groups ?? []), ...(incoming.groups ?? [])]),
   };
 }

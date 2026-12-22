@@ -45,6 +45,21 @@ function profile(
 }
 
 describe('profile store', () => {
+  it('drops property keys the dashboard cannot serialize', () => {
+    const { store } = createStore();
+    const properties = JSON.parse(
+      '{"__proto__":"x","a.constructor":"y","plan":"team"}'
+    );
+    store.upsert(profile('user-1', { properties }));
+    store.upsert(
+      profile('user-1', { properties: { ...properties, seats: '3' } })
+    );
+    expect(store.get('user-1')?.properties).toEqual({
+      plan: 'team',
+      seats: '3',
+    });
+  });
+
   it('merges identify calls and keeps the first-seen time', () => {
     const { store } = createStore();
     store.upsert(profile('user-1', { email: 'ana@example.com' }));

@@ -1,7 +1,10 @@
 import { type SqlFragment, sql } from '@flarepanel/db/src/clickhouse/sql';
 import type { EventMeta, Prisma } from '@flarepanel/db/src/prisma-client';
 import { getCache } from '@flarepanel/redis';
-import { resolveDateRange } from '@flarepanel/shared';
+import {
+  resolveDateRange,
+  withoutReservedPropertyKeys,
+} from '@flarepanel/shared';
 import { clone, mergeDeepRight, uniq } from 'ramda';
 import { cacheablePerDeps } from '../../cacheable-per-deps';
 import { chQuery } from '../../ch-query';
@@ -322,7 +325,7 @@ export function transformEvent(event: IClickhouseEvent): IServiceEvent {
     profileId: event.profile_id,
     projectId: event.project_id,
     sessionId: event.session_id,
-    properties: event.properties,
+    properties: withoutReservedPropertyKeys(event.properties),
     createdAt: convertClickhouseDateToJs(event.created_at),
     country: stripFixedStringPadding(event.country),
     city: event.city,
