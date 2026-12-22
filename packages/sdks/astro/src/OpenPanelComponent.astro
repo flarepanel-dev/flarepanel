@@ -1,6 +1,7 @@
 ---
 import type { OpenPanelMethodNames, OpenPanelOptions } from '@flarepanel/web';
 import { getInitSnippet } from '@flarepanel/web';
+import { toScriptJson } from './asto-utils';
 
 type Props = Omit<OpenPanelOptions, 'filter'> & {
   profileId?: string;
@@ -22,12 +23,12 @@ const stringify = (obj: unknown) => {
       if (key === 'filter') {
         return `"${key}":${value}`;
       }
-      return `"${key}":${JSON.stringify(value)}`;
+      return `${toScriptJson(key)}:${toScriptJson(value)}`;
     });
     return `{${entries.join(',')}}`;
   }
 
-  return JSON.stringify(obj);
+  return toScriptJson(obj);
 };
 
 const methods: { name: OpenPanelMethodNames; value: unknown }[] = [
