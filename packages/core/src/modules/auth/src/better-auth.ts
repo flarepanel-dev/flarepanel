@@ -408,6 +408,59 @@ function emailVerificationGate(logger: Logger) {
   } satisfies BetterAuthPlugin;
 }
 
+/** Refused by `verify` below, like an imported hash: only a reset replaces it. */
+const CONTESTED_PASSWORD = 'contested';
+
+/**
+ * Until an address is verified, whoever typed it first chose its password. If
+ * a second sign-up brings another password, one of the two is not the owner,
+ * and the owner's click on the link would open the account to that password as
+ * well. Neither then counts: the link still signs the owner in, and a reset
+ * email sets the password.
+ */
+function contestedPasswordPlugin() {
+  return {
+    id: 'flarepanel-contested-password',
+    hooks: {
+      before: [
+        {
+          matcher: (ctx: { path?: string }) => ctx.path === '/sign-up/email',
+          handler: createAuthMiddleware(async (ctx) => {
+            const { email, password } = (ctx.body ?? {}) as {
+              email?: unknown;
+              password?: unknown;
+            };
+            if (
+              typeof email !== 'string' ||
+              typeof password !== 'string' ||
+              password.length < MIN_PASSWORD_LENGTH ||
+              password.length > MAX_PASSWORD_LENGTH
+            ) {
+              return;
+            }
+            const adapter = ctx.context.internalAdapter;
+            const found = await adapter.findUserByEmail(email, {
+              includeAccounts: true,
+            });
+            if (!found || found.user.emailVerified) {
+              return;
+            }
+            const stored = found.accounts.find(
+              (account) => account.providerId === 'credential'
+            )?.password;
+            if (!stored?.startsWith(ARGON2_PREFIX)) {
+              return;
+            }
+            if (!(await verifyPasswordHash(stored, password))) {
+              await adapter.updatePassword(found.user.id, CONTESTED_PASSWORD);
+            }
+          }),
+        },
+      ],
+    },
+  } satisfies BetterAuthPlugin;
+}
+
 /** One counter per key, shared by every API process. */
 function rateLimitStorage(store: PlatformStores['coordination']) {
   return {
@@ -572,6 +625,8 @@ function buildAuth(deps: AuthDeps, secret: string) {
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: MAX_PASSWORD_LENGTH,
       resetPasswordTokenExpiresIn: RESET_PASSWORD_TOKEN_SECONDS,
+      // A reset is how an owner shuts out someone who is already signed in.
+      revokeSessionsOnPasswordReset: true,
       password: {
         hash: hashPassword,
         verify: ({ hash, password }) => {
@@ -579,7 +634,7 @@ function buildAuth(deps: AuthDeps, secret: string) {
             throw new APIError('BAD_REQUEST', {
               code: PASSWORD_RESET_REQUIRED,
               message:
-                'Your password was set in an older version of FlarePanel and has expired. Reset your password to continue.',
+                'This password can no longer be used. Reset your password to continue.',
             });
           }
           return verifyPasswordHash(hash, password);
@@ -633,6 +688,7 @@ function buildAuth(deps: AuthDeps, secret: string) {
       // First, so every endpoint sees whether verification is required.
       emailVerificationGate(logger),
       registrationPlugin(deps),
+      contestedPasswordPlugin(),
       twoFactor({
         issuer: 'FlarePanel',
         twoFactorCookieMaxAge: TWO_FACTOR_CHALLENGE_SECONDS,

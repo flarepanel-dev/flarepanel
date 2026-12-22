@@ -128,6 +128,7 @@ export function useColumns() {
           )}
           <DropdownMenuItem
             className="text-destructive"
+            disabled={row.original.role === 'owner'}
             onClick={() => {
               revoke.mutate({
                 organizationId: row.original.organizationId,

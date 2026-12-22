@@ -280,6 +280,64 @@ test('a repeat sign-up answers like a new one and resends the link', async () =>
   expect(await deps.db.user.count({ where: { email } })).toBe(1);
 });
 
+test('a password set by someone else before verification never opens the account', async () => {
+  const auth = authWith();
+  const attacker = 'the attacker password';
+  for (const order of [
+    [attacker, PASSWORD],
+    [PASSWORD, attacker],
+    [attacker, PASSWORD, attacker],
+  ]) {
+    const email = `${PREFIX}-contested-${order.length}-${order.indexOf(attacker)}@openpanel.test`;
+    for (const password of order) {
+      await call(auth, '/sign-up/email', { email, password, name: 'C' });
+    }
+
+    const opened = await verify(auth, email);
+    expect(cookieNames(opened)).toContain(constants.AUTH_SESSION_COOKIE);
+    for (const password of [attacker, PASSWORD, 'contested']) {
+      const signIn = await call(auth, '/sign-in/email', { email, password });
+      expect(signIn.status).toBe(400);
+      expect(await signIn.json()).toMatchObject({
+        code: PASSWORD_RESET_REQUIRED,
+      });
+    }
+  }
+});
+
+test('signing up twice with the same password keeps it', async () => {
+  const email = `${PREFIX}-same-twice@openpanel.test`;
+  const auth = authWith();
+  for (const name of ['One', 'Two']) {
+    await call(auth, '/sign-up/email', { email, password: PASSWORD, name });
+  }
+  await verify(auth, email);
+
+  const signIn = await call(auth, '/sign-in/email', {
+    email,
+    password: PASSWORD,
+  });
+  expect(signIn.status).toBe(200);
+});
+
+test('a sign-up for a verified address leaves its password alone', async () => {
+  const email = `${PREFIX}-verified-kept@openpanel.test`;
+  const auth = authWith();
+  await call(auth, '/sign-up/email', { email, password: PASSWORD, name: 'K' });
+  await verify(auth, email);
+  await call(auth, '/sign-up/email', {
+    email,
+    password: 'another password',
+    name: 'X',
+  });
+
+  const signIn = await call(auth, '/sign-in/email', {
+    email,
+    password: PASSWORD,
+  });
+  expect(signIn.status).toBe(200);
+});
+
 test('the verification link signs the user in and verifies the address', async () => {
   const email = `${PREFIX}-verify-link@openpanel.test`;
   const auth = authWith();
@@ -652,6 +710,14 @@ test('a reset link goes to the dashboard and its token sets the new password', a
   const url = new URL(sentEmails[0]?.url ?? '');
   expect(url.origin + url.pathname).toBe(`${DASHBOARD_URL}/reset-password`);
   const token = url.searchParams.get('token');
+  await deps.db.session.create({
+    data: {
+      id: `${PREFIX}-stolen`,
+      token: `${PREFIX}-stolen`,
+      userId: EXISTING_ID,
+      expiresAt: new Date(Date.now() + 60_000),
+    },
+  });
 
   const reset = await call(auth, '/reset-password', {
     token,
@@ -664,6 +730,9 @@ test('a reset link goes to the dashboard and its token sets the new password', a
 
   expect(reset.status).toBe(200);
   expect(signIn.status).toBe(200);
+  expect(
+    await deps.db.session.count({ where: { id: `${PREFIX}-stolen` } })
+  ).toBe(0);
 });
 
 test('endpoints the dashboard does not use stay unmounted', async () => {

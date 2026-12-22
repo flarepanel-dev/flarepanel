@@ -1208,15 +1208,26 @@ export async function removeOrganizationMember(
   }
 ): Promise<void> {
   const db = deps.db;
-  const exists = await db.member.count({
+  const rows = await db.member.findMany({
     where: {
-      userId: input.targetUserId,
+      userId: { in: [input.targetUserId, input.requestedByUserId] },
       organizationId: input.organizationId,
     },
+    select: { userId: true, role: true },
   });
+  const exists = rows.filter((row) => row.userId === input.targetUserId).length;
+  const isOwner = (userId: string) =>
+    rows.some(
+      (row) =>
+        row.userId === userId && normalizeOrganizationRole(row.role) === 'owner'
+    );
 
   if (input.requestedByUserId === input.targetUserId && exists === 1) {
     throw new Error('You cannot remove yourself from the organization');
+  }
+  // Admins may remove members, never the owner: no invite grants that role back.
+  if (isOwner(input.targetUserId) && !isOwner(input.requestedByUserId)) {
+    throw new TRPCBadRequestError('Only an owner can remove an owner');
   }
 
   await db.member.delete({

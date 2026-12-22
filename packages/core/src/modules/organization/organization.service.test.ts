@@ -647,6 +647,34 @@ test('removeOrganizationMember deletes the member', async () => {
   expect(memberStore.has('member_1')).toBe(false);
 });
 
+test('removeOrganizationMember lets only an owner remove an owner', async () => {
+  const add = (id: string, userId: string, role: string) =>
+    memberStore.set(id, {
+      id,
+      organizationId: 'org_1',
+      userId,
+      role,
+      email: `${userId}@example.com`,
+    });
+  add('member_owner', 'user_owner', 'owner');
+  add('member_second', 'user_second', 'owner');
+  add('member_admin', 'user_admin', 'admin');
+  const removeOwner = (requestedByUserId: string) =>
+    subject.removeOrganizationMember(deps, {
+      organizationId: 'org_1',
+      memberId: 'member_owner',
+      targetUserId: 'user_owner',
+      requestedByUserId,
+    });
+
+  await expect(removeOwner('user_admin')).rejects.toThrow(
+    /Only an owner can remove an owner/
+  );
+  expect(memberStore.has('member_owner')).toBe(true);
+  await removeOwner('user_second');
+  expect(memberStore.has('member_owner')).toBe(false);
+});
+
 // The lookups cache a granted answer for minutes; without these clears a
 // removed or restricted member kept their access until the entry expired.
 test('removeOrganizationMember drops the cached access for every project of the organization', async () => {
