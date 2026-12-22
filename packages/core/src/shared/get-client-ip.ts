@@ -22,6 +22,18 @@ export const DEFAULT_IP_HEADER_ORDER = [
   'forwarded',
 ];
 
+/** IPv6 unique local (fc00::/7) and link-local (fe80::/10) addresses. */
+export function isPrivateIpv6(ip: string): boolean {
+  if (!ip.includes(':')) {
+    return false;
+  }
+  const firstGroup = Number.parseInt(ip.split(':')[0] || '0', 16);
+  return (
+    (firstGroup >= 0xfc_00 && firstGroup <= 0xfd_ff) ||
+    (firstGroup >= 0xfe_80 && firstGroup <= 0xfe_bf)
+  );
+}
+
 function isPublicIp(ip: string): boolean {
   // Handle IPv4-mapped IPv6 addresses (e.g., ::ffff:127.0.0.1)
   if (ip.startsWith('::ffff:')) {
@@ -34,12 +46,7 @@ function isPublicIp(ip: string): boolean {
     return false;
   }
 
-  // IPv6 private ranges (fc00::/7 and fe80::/10)
-  if (
-    ip.startsWith('fc00:') ||
-    ip.startsWith('fd00:') ||
-    ip.startsWith('fe80:')
-  ) {
+  if (isPrivateIpv6(ip)) {
     return false;
   }
 

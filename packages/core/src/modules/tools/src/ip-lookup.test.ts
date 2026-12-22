@@ -49,6 +49,14 @@ describe('runIpLookup', () => {
     expect(getGeoLocation).toHaveBeenCalledTimes(1);
   });
 
+  it('flags a private IPv6 address with a random prefix', async () => {
+    const outcome = await runIpLookup(config, 'fd12:3456:789a::1', {});
+    expect(outcome.status).toBe(200);
+    if (outcome.status === 200) {
+      expect(outcome.result.isPrivate).toBe(true);
+    }
+  });
+
   it('flags a private address without treating it as localhost', async () => {
     const outcome = await runIpLookup(config, '10.0.0.5', {});
     expect(outcome.status).toBe(200);

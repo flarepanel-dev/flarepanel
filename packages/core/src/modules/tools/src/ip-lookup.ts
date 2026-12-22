@@ -3,7 +3,10 @@ import { getGeoLocation, hasGeoLookup } from '../../../clients/geo';
 import { getGeoFromCf } from '../../../clients/geo-cf';
 import type { CoreConfig } from '../../../config';
 import type { Logger } from '../../../logger';
-import { getClientIpFromHeaders } from '../../../shared/get-client-ip';
+import {
+  getClientIpFromHeaders,
+  isPrivateIpv6,
+} from '../../../shared/get-client-ip';
 import { DBIP_ATTRIBUTION } from '../../geo/geoip-dbip';
 import { checkRateLimit } from './rate-limit';
 
@@ -57,14 +60,7 @@ function isPrivateIP(ip: string): boolean {
       }
     }
   }
-  if (
-    ip.startsWith('fc00:') ||
-    ip.startsWith('fd00:') ||
-    ip.startsWith('fe80:')
-  ) {
-    return true;
-  }
-  return false;
+  return isPrivateIpv6(ip);
 }
 
 export async function runIpLookup(
