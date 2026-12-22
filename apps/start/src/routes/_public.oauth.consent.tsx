@@ -255,7 +255,7 @@ function Consent({ request }: { request: string }) {
               value="read"
             />
             <AccessOption
-              description="Reads every project in the workspace, and can create dashboards and reports."
+              description="Full access: reads every project, edits dashboards and reports, and its key can also manage and delete projects, API clients and people's data. Only for apps you trust completely."
               id={rootId}
               title="Whole workspace"
               value="root"

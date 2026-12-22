@@ -42,7 +42,7 @@ Then run `/mcp` in Claude Code and pick **Authenticate**.
 On the consent page you choose:
 
 - **This project, read only**: reads one project. It cannot change anything. Start with this one.
-- **Whole workspace**: reads every project in the workspace, and can also create, edit and delete dashboards and reports.
+- **Whole workspace**: reads every project in the workspace, and can also create, edit and delete dashboards and reports. The key it gets is a root key, which the [management API](/sdks/http-api) accepts too: it can create and delete projects, API clients and people's data. Choose it only for tools you trust completely.
 
 Only workspace admins can allow a connection. Each one appears as an API client named **MCP: _tool name_** under **Project settings → Clients / API keys**; delete it to disconnect the tool.
 
@@ -55,7 +55,7 @@ For tools without MCP sign-in, or for scripts.
 1. In the dashboard, open **Project settings → MCP**.
 2. Press **Create MCP client** and pick a client type:
    - **Read**: reads one project. It cannot change anything. Start with this one.
-   - **Root**: reads every project in the workspace, and can also create, edit and delete dashboards and reports.
+   - **Root**: reads every project in the workspace, and can also create, edit and delete dashboards and reports. A root key also works on the management API, which can delete projects and create other keys.
 3. Copy the **MCP token** from the success screen. It is shown once; if you lose it, create a new client.
 
 The token is `base64(clientId:clientSecret)`. Write-only clients, the kind your website uses to send events, cannot use MCP.

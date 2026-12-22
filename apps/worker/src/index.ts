@@ -90,6 +90,7 @@ import {
 } from './ops-alerts';
 import { handleOps, hasOpsToken, isOpsPath } from './ops-routes';
 import { checkEdgeRateLimit } from './rate-limits';
+import { withoutTrailingSlash } from './request-path';
 import { unavailableOnWorkers } from './unavailable-deps';
 import { isUptimeMinute, runUptimeCheck } from './uptime';
 
@@ -336,11 +337,12 @@ async function getBooted(env: Env): Promise<Booted> {
 const OPERATOR_ONLY_PATHS = new Set(['/metrics', '/misc/stats']);
 
 const handlers = {
-  async fetch(incoming: Request, env: Env): Promise<Response> {
-    const insecure = httpsRedirect(incoming);
+  async fetch(received: Request, env: Env): Promise<Response> {
+    const insecure = httpsRedirect(received);
     if (insecure) {
       return insecure;
     }
+    const incoming = withoutTrailingSlash(received);
     const url = new URL(incoming.url);
     const limited = await checkEdgeRateLimit(incoming, url.pathname, env);
     if (limited) {

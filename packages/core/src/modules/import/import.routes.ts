@@ -1,4 +1,4 @@
-// `allow: ['read', 'root']`: a `write`-type client may not import.
+// `allow: ['write', 'root']`: a `read` client cannot change anything.
 //
 // The body is typed but not shape-validated for this route.
 //
@@ -32,7 +32,7 @@ export const importRoutes = defineRoutes((app) =>
       }
     },
     {
-      clientAuth: { allow: ['read', 'root'], label: 'Import' },
+      clientAuth: { allow: ['write', 'root'], label: 'Import' },
       body: z.array(z.unknown()),
       detail: {
         tags: ['Import'],
