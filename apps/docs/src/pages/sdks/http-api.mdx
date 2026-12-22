@@ -76,7 +76,7 @@ curl -X POST https://api.flarepanel.dev/track \
 
 ## Deleting a person
 
-To answer an erasure request (GDPR "right to be forgotten"), delete one profile with a **root** client of the organization:
+To answer an erasure request (GDPR "right to be forgotten"), an organization admin can open the person's profile in the dashboard and select **Delete profile**. To do it from your own code, use a **root** client of the organization:
 
 ```bash
 curl -X DELETE https://api.flarepanel.dev/manage/projects/PROJECT_ID/profiles/PROFILE_ID \
