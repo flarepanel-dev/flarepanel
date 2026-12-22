@@ -7,6 +7,7 @@ declare module 'rrweb-player' {
     showController?: boolean;
     speedOption?: number[];
     skipInactive?: boolean;
+    insertStyleRules?: string[];
     mouseTail?:
       | boolean
       | {

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { CANVAS_STYLE_RULE, toPlayerEvent } from './replay-canvas';
 import {
   DEFAULT_SKIP_INACTIVE,
   type ReplayPlayerInstance,
@@ -205,7 +206,7 @@ export function ReplayPlayer({
         player = new module.default({
           target: container,
           props: {
-            events,
+            events: events.map(toPlayerEvent),
             width: initialSize.width,
             height: initialSize.height,
             autoPlay: false,
@@ -213,6 +214,7 @@ export function ReplayPlayer({
             speedOption: [...SPEED_OPTIONS],
             skipInactive: DEFAULT_SKIP_INACTIVE,
             mouseTail: MOUSE_TAIL,
+            insertStyleRules: [CANVAS_STYLE_RULE],
           },
         }) as unknown as ReplayPlayerInstance;
         playerRef.current = player;
