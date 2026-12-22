@@ -1255,6 +1255,8 @@ describe('profile deletion on Workers', () => {
       },
     });
 
+    // Nothing is hidden on disk on Workers, so there is nothing to purge.
+    await workers.purgeDeletedRows();
     const request = await workers.request(projectId, GONE);
     await workers.runDue();
 

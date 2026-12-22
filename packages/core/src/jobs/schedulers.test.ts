@@ -7,7 +7,7 @@ import {
   startSchedulers,
 } from './schedulers';
 
-// Byte-identity snapshot: these 26 scheduler ids must not change without a
+// Byte-identity snapshot: these 27 scheduler ids must not change without a
 // migration, since BullMQ persists them as job-scheduler keys in Redis.
 const GOLDEN_SCHEDULER_IDS = [
   'aiAnswersDaily',
@@ -15,6 +15,7 @@ const GOLDEN_SCHEDULER_IDS = [
   'cohortRefresh',
   'dataHealth',
   'delete',
+  'deletedRowsPurge',
   'flushAiEvents',
   'flushBots',
   'flushEvents',
@@ -105,7 +106,7 @@ function fakeQueue(options?: {
 test('the golden scheduler ids are reproduced byte-for-byte', () => {
   const allIds = [...CRON_SCHEDULES.map((s) => s.id), PING_SCHEDULE.id].sort();
 
-  expect(allIds).toHaveLength(26);
+  expect(allIds).toHaveLength(27);
   expect(allIds).toEqual(GOLDEN_SCHEDULER_IDS);
 });
 
@@ -127,7 +128,7 @@ test('ping is excluded by default — neither self-hosted nor production', async
   });
 
   const upsertedIds = queue.calls.upserted.map((u) => u.id).sort();
-  expect(upsertedIds).toHaveLength(25);
+  expect(upsertedIds).toHaveLength(26);
   expect(upsertedIds).not.toContain('ping');
 });
 
@@ -168,7 +169,7 @@ test('ping is included only when self-hosted AND production', async () => {
   });
 
   const upsertedIds = queue.calls.upserted.map((u) => u.id).sort();
-  expect(upsertedIds).toHaveLength(26);
+  expect(upsertedIds).toHaveLength(27);
   expect(upsertedIds).toEqual(GOLDEN_SCHEDULER_IDS);
 });
 
