@@ -6,6 +6,7 @@ export {
   AdvancedAnalyticsBudgetError,
   type AdvancedAnalyticsUsage,
 } from '../../event/src/advanced-analytics';
+export { toWellFormedJson } from '../src/well-formed-json';
 export type { AiQuery, AiQueryRange } from './ai-query';
 export { aiRangeMs, answerAiQuery } from './ai-scan';
 export {

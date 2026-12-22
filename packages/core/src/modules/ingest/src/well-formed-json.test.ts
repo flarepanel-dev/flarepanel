@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { stringifyWellFormed } from './well-formed-json';
+import { stringifyWellFormed, toWellFormedJson } from './well-formed-json';
 
 const SLICED_EMOJI = 'Signed up 🎉'.slice(0, 11);
 
@@ -54,5 +54,16 @@ describe('stringifyWellFormed', () => {
   it('keeps a literal backslash-u text unchanged', () => {
     const payload = { name: 'path\\ud83d' };
     expect(stringifyWellFormed(payload)).toBe(JSON.stringify(payload));
+  });
+});
+
+describe('toWellFormedJson', () => {
+  it('returns a clean value untouched and a copy of a malformed one', () => {
+    const clean = { name: 'Signed up 🎉' };
+    expect(toWellFormedJson(clean)).toBe(clean);
+    expect(toWellFormedJson({ name: SLICED_EMOJI, n: 1 })).toEqual({
+      name: 'Signed up \uFFFD',
+      n: 1,
+    });
   });
 });

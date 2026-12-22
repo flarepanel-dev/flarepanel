@@ -190,7 +190,7 @@ describe('ingestLegacyEvent', () => {
   it('writes nothing for a name with a lone surrogate, still reporting ok', async () => {
     const outcome = await ingestLegacyEvent(
       { ...makeRequest(), body: legacyBody({ name: JSON.parse('"\\ud800"') }) },
-      { buffers, produceIncomingEvent, deps: transportDeps }
+      transport()
     );
 
     expect(outcome.status).toBe('ok');

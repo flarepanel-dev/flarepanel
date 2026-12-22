@@ -34,6 +34,7 @@ import {
 import {
   type BotEventRow,
   eraseProfiles,
+  toWellFormedJson,
 } from '@flarepanel/core/ingest/cloudflare';
 import type { CacheStore } from '@flarepanel/platform';
 import { inJurisdiction } from '@flarepanel/platform/cloudflare';
@@ -172,7 +173,8 @@ export function createCloudflareIngestBackend({
         const result = await projectEventsStub(env, projectId).track({
           funnelRules: getFunnelRules(rules).length > 0,
           cap,
-          draft,
+          // Half an emoji breaks the exports that read these events later.
+          draft: { ...draft, event: toWellFormedJson(draft.event) },
           project: project
             ? {
                 firstEventAt: project.firstEventAt,

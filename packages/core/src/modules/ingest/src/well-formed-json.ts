@@ -37,3 +37,11 @@ export function stringifyWellFormed(value: unknown): string {
   }
   return JSON.stringify(value, wellFormedReplacer);
 }
+
+/** `value` itself, or a plain JSON copy when it holds a lone surrogate. */
+export function toWellFormedJson<T>(value: T): T {
+  const serialized = JSON.stringify(value);
+  return serialized?.includes(LONE_SURROGATE_ESCAPE_PREFIX)
+    ? (JSON.parse(JSON.stringify(value, wellFormedReplacer)) as T)
+    : value;
+}
