@@ -1,6 +1,6 @@
 {
   "name": "@flarepanel/nuxt",
-  "version": "0.5.0-local",
+  "version": "0.6.0-local",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -30,7 +30,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@flarepanel/web": "workspace:1.5.0-local"
+    "@flarepanel/web": "workspace:1.6.0-local"
   },
   "peerDependencies": {
     "h3": "^1.0.0",
