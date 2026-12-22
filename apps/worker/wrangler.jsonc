@@ -121,6 +121,9 @@
     // A self-hosted install: no plans, trials or billing pages; limits are
     // yours to set (see the self-hosting overview).
     "SELF_HOSTED": "true",
+    // The first account can always sign up; after that, people need an
+    // invite. "true" opens sign-ups to everyone.
+    "ALLOW_REGISTRATION": "false",
     // Yours: where the API and the dashboard live.
     "API_URL": "https://api.example.com",
     "DASHBOARD_URL": "https://analytics.example.com",

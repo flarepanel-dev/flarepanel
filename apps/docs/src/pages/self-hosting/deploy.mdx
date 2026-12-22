@@ -95,6 +95,8 @@ Put the D1 database id from the first command into `apps/worker/wrangler.jsonc` 
 
 Both templates already set `"SELF_HOSTED": "true"`, the switch between a self-hosted install and the hosted service: with it there are no plans, trials or billing pages, and limits are yours to set.
 
+The template also sets `"ALLOW_REGISTRATION": "false"`: the first account can sign up, everyone after that needs an invite. Set it to `"true"` to open sign-ups.
+
 ### Add the secrets
 
 ```bash
@@ -104,7 +106,7 @@ openssl rand -hex 32 | bunx wrangler secret put AUTH_SECRET
 openssl rand -hex 32 | bunx wrangler secret put ENCRYPTION_KEY
 ```
 
-`ENCRYPTION_KEY` encrypts the credentials FlarePanel stores for you: S3 and GCS export keys and Search Console tokens. Without it, saving an export fails. Keep it stable: if you replace it, stored credentials can no longer be read and have to be entered again.
+`ENCRYPTION_KEY` encrypts the credentials FlarePanel stores for you: S3 and GCS export keys and Search Console tokens. Without it, saving an export fails. The API refuses to start with the example values from this repository. Keep `ENCRYPTION_KEY` stable: if you replace it, stored credentials can no longer be read and have to be entered again.
 
 ### IP geolocation (optional)
 

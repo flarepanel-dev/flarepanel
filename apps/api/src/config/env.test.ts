@@ -417,6 +417,30 @@ describe('cross-field invariants, checked before the transform', () => {
     ).not.toThrow();
   });
 
+  it('refuses the example secrets under NODE_ENV=production', () => {
+    for (const name of ['COOKIE_SECRET', 'AUTH_SECRET', 'ENCRYPTION_KEY']) {
+      for (const value of [
+        'change-me',
+        'replace-with-a-random-64-hex-string',
+      ]) {
+        const env = { ...base, [name]: value };
+        expect(() => loadConfig({ ...env, NODE_ENV: 'production' })).toThrow(
+          new RegExp(`${name} still has the public example value`)
+        );
+        expect(() =>
+          loadConfig({ ...env, NODE_ENV: 'development' })
+        ).not.toThrow();
+      }
+      expect(() =>
+        loadConfig({
+          ...base,
+          [name]: 'a3'.repeat(32),
+          NODE_ENV: 'production',
+        })
+      ).not.toThrow();
+    }
+  });
+
   it('refuses DEV_LOGIN under NODE_ENV=production', () => {
     const devLogin = { ...base, DEV_LOGIN: 'admin@openpanel.local/openpanel' };
     expect(() => loadConfig({ ...devLogin, NODE_ENV: 'production' })).toThrow(

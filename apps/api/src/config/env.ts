@@ -699,6 +699,33 @@ function checkDevLoginIsNotProduction(raw: RawEnv, ctx: z.RefinementCtx): void {
   });
 }
 
+const PLACEHOLDER_SECRET = /^(change[-_ ]?me|replace[-_ ]with|your[-_ ])/i;
+
+/**
+ * The example files are public, so a secret copied from them lets anyone sign
+ * their own sign-in links and cookies.
+ */
+function checkSecretsAreNotPlaceholders(
+  raw: RawEnv,
+  ctx: z.RefinementCtx
+): void {
+  if (raw.NODE_ENV !== PRODUCTION) {
+    return;
+  }
+  for (const name of [
+    'COOKIE_SECRET',
+    'AUTH_SECRET',
+    'ENCRYPTION_KEY',
+  ] as const) {
+    if (PLACEHOLDER_SECRET.test(raw[name]?.trim() ?? '')) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `${name} still has the public example value. Set your own: openssl rand -hex 32`,
+      });
+    }
+  }
+}
+
 /** A CA or a verification switch on a plaintext connection does nothing. */
 function checkKafkaTlsOptionsHaveTls(raw: RawEnv, ctx: z.RefinementCtx): void {
   const hasTlsOptions =
@@ -1042,6 +1069,7 @@ const envSchema = rawSchema
     checkKafkaSaslIsComplete(raw, ctx);
     checkAdminAuthIsComplete(raw, ctx);
     checkDevLoginIsNotProduction(raw, ctx);
+    checkSecretsAreNotPlaceholders(raw, ctx);
     checkKafkaTlsOptionsHaveTls(raw, ctx);
     checkReaperDeadmanOutlivesSession(raw, ctx);
     checkVacuumOutlivesReaper(raw, ctx);
