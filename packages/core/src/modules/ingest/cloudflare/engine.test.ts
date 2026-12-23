@@ -1150,6 +1150,58 @@ describe('billable event counts', () => {
   });
 });
 
+describe('large and unsaved histories', () => {
+  it('reads chunks up to a size, always one, and skips none', async () => {
+    const harness = await createHarness({ commitMaxEvents: 1 });
+    for (let index = 0; index < 40; index++) {
+      await track(harness, { visitor: `v${index}`, path: `/${index}` });
+    }
+    await harness.engine.sync();
+    const last = harness.engine.lastChunkId();
+    const all = await harness.engine.readChunks(0, last);
+    expect(all.at(-1)?.id).toBe(last);
+
+    const oneChunk = JSON.stringify(all[0]?.events).length;
+    const seen: number[] = [];
+    while ((seen.at(-1) ?? 0) < last) {
+      const part = await harness.engine.readChunks(
+        seen.at(-1) ?? 0,
+        500,
+        oneChunk * 3
+      );
+      expect(part.length).toBeGreaterThan(0);
+      expect(part.length).toBeLessThan(5);
+      seen.push(...part.map((chunk) => chunk.id));
+    }
+    expect(seen).toEqual(all.map((chunk) => chunk.id));
+    expect(await harness.engine.readChunks(0, 500, 1)).toHaveLength(1);
+  });
+
+  it('a restart after a long replay saves it, so the next one is short', async () => {
+    const harness = await createHarness({ commitMaxEvents: 1 });
+    const watermark = () =>
+      Number(
+        harness.db
+          .query<{ v: string }, []>("SELECT v FROM meta WHERE k = 'watermark'")
+          .get()?.v ?? 0
+      );
+    for (let index = 0; harness.engine.lastChunkId() <= 500; index++) {
+      await track(harness, { visitor: `v${index % 7}`, path: `/${index % 9}` });
+      await harness.engine.sync();
+    }
+    expect(watermark()).toBe(0);
+    const names = harness.engine.eventNames();
+    const card = harness.engine.projectCard();
+
+    for (let restart = 0; restart < 2; restart++) {
+      const engine = await crashAndReopen(harness);
+      expect(watermark()).toBe(engine.lastChunkId());
+      expect(engine.eventNames()).toEqual(names);
+      expect(engine.projectCard()).toEqual(card);
+    }
+  });
+});
+
 describe('erasing a person', () => {
   const alice = (cutoffMs: number, sessionIds: string[] = []) => [
     { profileId: 'alice', cutoffMs, sessionIds },
