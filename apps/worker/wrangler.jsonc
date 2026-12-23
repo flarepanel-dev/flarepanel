@@ -15,8 +15,10 @@
   // overriding the vars below (Miniflare, free).
   // Yours: the API's custom domain.
   "routes": [{ "pattern": "api.example.com", "custom_domain": true }],
-  // Per-Worker cost cap: at most 10 s CPU per invocation.
-  "limits": { "cpu_ms": 10000 },
+  // Per-Worker cost cap: at most 30 s CPU per invocation. A busy project's
+  // store replays recent events when it restarts; at 10 s it was cut off and
+  // started over, losing events meanwhile.
+  "limits": { "cpu_ms": 30000 },
   "d1_databases": [
     {
       "binding": "DB",
