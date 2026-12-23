@@ -197,7 +197,9 @@ const searchAndReplace = (path: string, search: RegExp, replace: string) => {
       searchAndReplace(fullpath, search, replace);
       continue;
     }
-    if (!entry.isFile()) {
+    // The manifest already has its new version. A dependency on the same old
+    // version number must keep it: that package is not being released.
+    if (!entry.isFile() || entry.name === 'package.json') {
       continue;
     }
     const content = fs.readFileSync(fullpath, {
