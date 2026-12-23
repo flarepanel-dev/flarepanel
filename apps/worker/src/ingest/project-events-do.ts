@@ -100,18 +100,17 @@ import { setSuperJson } from '@flarepanel/shared';
 import { isStreamingEnabled } from '../advanced/config';
 import type { Env } from '../index';
 import { createConsoleLogger } from '../logger';
+import { isAlarmSetFor } from './alarm';
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
 const ARCHIVE_INTERVAL_MS = 10 * 60 * 1000;
 const ARCHIVE_BATCH_CHUNKS = 500;
-const ARCHIVE_MAX_BATCHES = 4;
+const ARCHIVE_MAX_BATCHES = 8;
 const RETENTION_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_RETENTION_DAYS = 90;
 const LITE_RETENTION_DAYS = 30;
 const BROADCAST_MIN_INTERVAL_MS = 1000;
-/** An alarm already due this soon is not moved (each move is a write). */
-const ALARM_SLACK_MS = 1000;
 
 /**
  * Archive files one deep-history report may read (one R2 read each; R2 gives
@@ -1337,7 +1336,7 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
       return;
     }
     const at = Math.max(desired, Date.now());
-    if (this.alarmAt !== null && this.alarmAt <= at + ALARM_SLACK_MS) {
+    if (isAlarmSetFor(this.alarmAt, at, Date.now())) {
       return;
     }
     this.alarmAt = at;
@@ -1396,7 +1395,7 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
       }
       through = last.id;
       await storage.put(KEY_STREAMED_THROUGH, through);
-      if (chunks.length < STREAM_BATCH_CHUNKS) {
+      if (through >= engine.lastChunkId()) {
         break;
       }
     }
@@ -1469,7 +1468,7 @@ export class ProjectEventsDurableObject extends DurableObject<Env> {
       }
       through = last.id;
       await storage.put(KEY_ARCHIVED_THROUGH, through);
-      if (chunks.length < ARCHIVE_BATCH_CHUNKS) {
+      if (through >= engine.lastChunkId()) {
         break;
       }
     }

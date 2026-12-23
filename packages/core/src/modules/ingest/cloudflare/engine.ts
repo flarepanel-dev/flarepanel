@@ -139,6 +139,13 @@ const MIN_ALARM_DELAY_MS = 1000;
 const INGEST_MARKER_TTL_MS = 60 * 1000;
 const CHUNK_READ_BATCH = 16;
 const CHUNK_CACHE_SIZE = 16;
+/**
+ * Raw JSON one `readChunks` call may hold. Chunks reach 1 MB each, so a count
+ * alone let one read take several times a Durable Object's 128 MB.
+ */
+const READ_CHUNKS_MAX_BYTES = 4_000_000;
+/** A restart that replayed more chunks than this stores its result at once. */
+const RESTORE_CHECKPOINT_CHUNKS = 500;
 /** A checkpoint gives up (and retries on the next tick) if writes keep coming. */
 const CHECKPOINT_MAX_FLUSH_ROUNDS = 5;
 const CARD_CHART_MONTHS = 3;
@@ -869,6 +876,8 @@ export async function openProjectEventsEngine({
   const dirtyProfiles = new Map<string, ProfileSnapshot>();
   const recentRequests = new Map<string, number>();
   const chunkCache = new Map<number, IClickhouseEvent[]>();
+  /** Raw JSON size of a decoded chunk, for `readChunks`' budget. */
+  const chunkBytes = new WeakMap<IClickhouseEvent[], number>();
   const inflight = new Map<number, IClickhouseEvent[]>();
   /** Events stored for a `sessions.ingest` call; flagged in their chunk. */
   const sessionActivityEvents = new WeakSet<IClickhouseEvent>();
@@ -1488,7 +1497,9 @@ export async function openProjectEventsEngine({
 
   async function decodeChunk(body: SqlValue | undefined): Promise<ChunkBody> {
     const bytes = await codec.decompress(toBytes(body));
-    return parseChunkBody(textDecoder.decode(bytes));
+    const chunk = parseChunkBody(textDecoder.decode(bytes));
+    chunkBytes.set(chunk.events, bytes.byteLength);
+    return chunk;
   }
 
   /**
@@ -2849,20 +2860,43 @@ export async function openProjectEventsEngine({
     return nextChunkId - 1;
   }
 
-  async function readChunks(afterId: number, limit: number) {
+  /**
+   * The next stored chunks after `afterId`: at most `limit`, and fewer when
+   * they are large. Compare with `lastChunkId` to know whether more follow.
+   */
+  async function readChunks(
+    afterId: number,
+    limit: number,
+    maxBytes = READ_CHUNKS_MAX_BYTES
+  ) {
     const chunks: StoredChunk[] = [];
-    for (const row of sql.exec(
-      'SELECT id, ts_min, ts_max, body FROM chunks WHERE id > ? ORDER BY id LIMIT ?',
-      afterId,
-      limit
-    )) {
-      const id = toNumber(row.id);
-      chunks.push({
-        id,
-        tsMin: toNumber(row.ts_min),
-        tsMax: toNumber(row.ts_max),
-        events: await chunkEvents(id, row.body),
-      });
+    let after = afterId;
+    let bytes = 0;
+    while (chunks.length < limit) {
+      const rows = sql.exec(
+        'SELECT id, ts_min, ts_max, body FROM chunks WHERE id > ? ORDER BY id LIMIT ?',
+        after,
+        Math.min(CHUNK_READ_BATCH, limit - chunks.length)
+      );
+      if (rows.length === 0) {
+        break;
+      }
+      for (const row of rows) {
+        const id = toNumber(row.id);
+        const events = await chunkEvents(id, row.body);
+        bytes += chunkBytes.get(events) ?? 0;
+        // Always one, so a single large chunk cannot stop the reader.
+        if (chunks.length > 0 && bytes > maxBytes) {
+          return chunks;
+        }
+        chunks.push({
+          id,
+          tsMin: toNumber(row.ts_min),
+          tsMax: toNumber(row.ts_max),
+          events,
+        });
+        after = id;
+      }
     }
     return chunks;
   }
@@ -3243,6 +3277,11 @@ export async function openProjectEventsEngine({
   }
 
   await restore();
+  // Normally the alarm does this every few minutes. If it could not, the
+  // replay grows until a restart no longer fits its CPU limit.
+  if (watermarkCandidate - watermark > RESTORE_CHECKPOINT_CHUNKS) {
+    await checkpoint();
+  }
 
   return {
     sessions: sessionStore,
