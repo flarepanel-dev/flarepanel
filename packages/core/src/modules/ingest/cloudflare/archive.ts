@@ -86,6 +86,31 @@ export interface ColdStore {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_IN_KEY = /date=(\d{4}-\d{2}-\d{2})\/hour=(\d{2})\//;
 const LIST_PAGE = 1000;
+const CHUNK_RANGE_IN_KEY = /\/(\d+)-(\d+)\.ndjson(?:\.gz)?$/;
+
+/**
+ * Whether two files of one hour hold some of the same chunks. A run that died
+ * after writing files, before saving how far it got, leaves files that the
+ * next run writes again under other ranges.
+ */
+function hasOverlap(keys: string[]): boolean {
+  const ranges: [number, number][] = [];
+  for (const key of keys) {
+    const match = CHUNK_RANGE_IN_KEY.exec(key);
+    if (match) {
+      ranges.push([Number(match[1]), Number(match[2])]);
+    }
+  }
+  ranges.sort(([a], [b]) => a - b);
+  let end = Number.NEGATIVE_INFINITY;
+  for (const [first, last] of ranges) {
+    if (first <= end) {
+      return true;
+    }
+    end = Math.max(end, last);
+  }
+  return false;
+}
 
 function utcDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10);
@@ -126,6 +151,7 @@ export function createArchiveColdStore({
       const lastHour = Math.floor(to / (DAY_MS / 24));
       let read = 0;
       for (let day = Date.parse(utcDay(from)); day <= to; day += DAY_MS) {
+        const hours = new Map<number, string[]>();
         let cursor: string | undefined;
         do {
           const page = await bucket.list({
@@ -133,34 +159,46 @@ export function createArchiveColdStore({
             cursor,
             limit: LIST_PAGE,
           });
-          for (const object of page.objects) {
-            const match = HOUR_IN_KEY.exec(object.key);
+          for (const { key } of page.objects) {
+            const match = HOUR_IN_KEY.exec(key);
             if (!match) {
               continue;
             }
             const hour = Math.floor(
               Date.parse(`${match[1]}T${match[2]}:00:00Z`) / (DAY_MS / 24)
             );
-            if (hour < firstHour || hour > lastHour) {
-              continue;
+            if (hour >= firstHour && hour <= lastHour) {
+              hours.set(hour, [...(hours.get(hour) ?? []), key]);
             }
+          }
+          cursor = page.truncated ? page.cursor : undefined;
+        } while (cursor);
+        for (const keys of hours.values()) {
+          // Remembering ids costs memory, so only where files overlap.
+          const seen = hasOverlap(keys) ? new Set<string>() : null;
+          for (const key of keys) {
             if (read >= maxObjects) {
               return false;
             }
             read += 1;
-            const body = await bucket.get(object.key);
+            const body = await bucket.get(key);
             if (!body) {
               continue;
             }
             const text = decode(new Uint8Array(await body.arrayBuffer()));
             for (const line of text.split('\n')) {
-              if (line) {
-                visit(JSON.parse(line) as IClickhouseEvent);
+              if (!line) {
+                continue;
               }
+              const event = JSON.parse(line) as IClickhouseEvent;
+              if (seen?.has(event.id)) {
+                continue;
+              }
+              seen?.add(event.id);
+              visit(event);
             }
           }
-          cursor = page.truncated ? page.cursor : undefined;
-        } while (cursor);
+        }
       }
       return true;
     },
