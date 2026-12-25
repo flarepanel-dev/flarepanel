@@ -30,11 +30,22 @@ function event(id: string, at: number, name = 'screen_view'): IClickhouseEvent {
   } as unknown as IClickhouseEvent;
 }
 
-function fakeBucket(events: IClickhouseEvent[]) {
+/** `runs`: the chunk ids of each archive run; one event per chunk. */
+function fakeBucket(events: IClickhouseEvent[], runs?: number[][]) {
   const objects = new Map<string, Uint8Array>();
-  const chunks = [{ id: 1, tsMin: 0, tsMax: 0, events }];
-  for (const object of buildArchiveObjects('p1', chunks)) {
-    objects.set(`${object.key}.gz`, gzipSync(object.body));
+  const chunk = (id: number, list: IClickhouseEvent[]) => ({
+    id,
+    tsMin: 0,
+    tsMax: 0,
+    events: list,
+  });
+  const written = runs?.map((ids) =>
+    ids.map((id) => chunk(id, events.slice(id - 1, id)))
+  ) ?? [[chunk(1, events)]];
+  for (const chunks of written) {
+    for (const object of buildArchiveObjects('p1', chunks)) {
+      objects.set(`${object.key}.gz`, gzipSync(object.body));
+    }
   }
   const reads: string[] = [];
   const bucket: ArchiveBucket = {
@@ -94,6 +105,35 @@ describe('archive cold store', () => {
     expect(complete).toBe(true);
     expect(seen).toEqual(['old-1']);
     expect(reads).toHaveLength(1);
+  });
+
+  it('counts an event once when a failed run left its files behind', async () => {
+    const at = CUTOFF - 30 * DAY;
+    const events = [1, 2, 3, 4].map((id) => event(`e${id}`, at + id * 1000));
+    const scan = async (runs: number[][]) => {
+      const seen: string[] = [];
+      await coldStore(fakeBucket(events, runs).bucket).scan(
+        at,
+        at + 60_000,
+        (item) => seen.push(item.id)
+      );
+      return seen.sort();
+    };
+    const all = ['e1', 'e2', 'e3', 'e4'];
+    expect(
+      await scan([
+        [1, 2],
+        [3, 4],
+      ])
+    ).toEqual(all);
+    // 1-3 died before it was recorded; 1-2 and 3-4 are the later runs.
+    expect(
+      await scan([
+        [1, 2, 3],
+        [1, 2],
+        [3, 4],
+      ])
+    ).toEqual(all);
   });
 
   it('stops at its read budget and says so', async () => {
