@@ -1,0 +1,1 @@
+import{j as o,E as t}from"./main-jHaHgP9W.js";import{U as r}from"./unlink-K_WQ3g2M.js";const i=()=>o.jsx(t,{description:"This link doesn't point to a shared report anymore. Ask whoever sent it for a new one.",icon:r,title:"Share not found",variant:"page"});export{i as errorComponent};

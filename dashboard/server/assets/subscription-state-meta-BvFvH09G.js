@@ -1,0 +1,176 @@
+import { bR as FREE_PLAN_EVENTS_PER_MONTH, bS as startOfNextUtcMonth, b6 as format } from "./router-CDLxJGio.js";
+const FREE_PLAN_NOTE = `The workspace is on the Free plan: ${FREE_PLAN_EVENTS_PER_MONTH.toLocaleString("en-US")} events a month. Resubscribe to collect more.`;
+const fmt = (date) => date ? format(date, "PPP") : null;
+const formatUtcDay = (date) => format(
+  new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()),
+  "PPP"
+);
+function getSubscriptionStateMeta(state, opts) {
+  const endsAt = fmt(opts.endsAt);
+  const canceledAt = fmt(opts.canceledAt);
+  const resumesAt = fmt(opts.resumesAt);
+  switch (state) {
+    case "self_hosted":
+    case "active":
+      return {
+        badge: null,
+        banner: null,
+        statusLine: endsAt ? { text: `Your subscription renews on ${endsAt}`, tone: "default" } : null,
+        blockType: null
+      };
+    case "trialing":
+      return {
+        badge: { label: "Trial", variant: "secondary" },
+        banner: {
+          title: "Free trial",
+          description: endsAt ? `Your organization is on a free trial. It ends on ${endsAt}.` : "Your organization is on a free trial.",
+          cta: "Upgrade from $1/month",
+          tone: "default"
+        },
+        statusLine: endsAt ? { text: `Your trial ends on ${endsAt}`, tone: "default" } : null,
+        blockType: null
+      };
+    case "free":
+      return {
+        badge: { label: "Free", variant: "secondary" },
+        banner: null,
+        statusLine: {
+          text: `Free plan: ${FREE_PLAN_EVENTS_PER_MONTH.toLocaleString("en-US")} events a month. Usage resets on ${formatUtcDay(startOfNextUtcMonth(/* @__PURE__ */ new Date()))}.`,
+          tone: "default"
+        },
+        blockType: null
+      };
+    case "canceling":
+      return {
+        badge: { label: "Canceling", variant: "warning" },
+        banner: {
+          title: "Subscription will be canceled",
+          description: endsAt ? `You have canceled your subscription. It will be canceled on ${endsAt} — reactivate it to keep your access.` : "You have canceled your subscription. Reactivate it to keep your access.",
+          cta: "Reactivate",
+          tone: "warning"
+        },
+        statusLine: endsAt ? {
+          text: `Your subscription will be canceled on ${endsAt}`,
+          tone: "destructive"
+        } : null,
+        blockType: null
+      };
+    case "canceled":
+      return {
+        badge: { label: "Free", variant: "secondary" },
+        banner: {
+          title: "Your plan ended",
+          description: `${canceledAt ? `Your subscription was canceled on ${canceledAt}. ` : "Your subscription was canceled. "}${FREE_PLAN_NOTE}`,
+          cta: "Resubscribe",
+          tone: "warning"
+        },
+        statusLine: {
+          text: canceledAt ? `Your subscription was canceled on ${canceledAt}. ${FREE_PLAN_NOTE}` : `Your subscription was canceled. ${FREE_PLAN_NOTE}`,
+          tone: "warning"
+        },
+        blockType: null
+      };
+    case "pausing":
+      return {
+        badge: { label: "Pausing", variant: "warning" },
+        banner: {
+          title: "Subscription will be paused",
+          description: endsAt ? `Your subscription pauses on ${endsAt}. We keep collecting your events while it's paused${resumesAt ? `, and billing resumes on ${resumesAt}` : ""}.` : `Your subscription is scheduled to pause at the end of the current period. We keep collecting your events while it's paused.`,
+          cta: "Keep subscription",
+          tone: "warning"
+        },
+        statusLine: endsAt ? {
+          text: `Your subscription will be paused on ${endsAt}`,
+          tone: "warning"
+        } : {
+          text: "Your subscription will be paused at the end of the current period",
+          tone: "warning"
+        },
+        blockType: null
+      };
+    case "paused":
+      return {
+        badge: { label: "Paused", variant: "warning" },
+        banner: {
+          title: "Subscription paused",
+          description: resumesAt ? `Your subscription is paused and resumes on ${resumesAt}. Your events are still being collected.` : "Your subscription is paused. Your events are still being collected — resume any time to pick up where you left off.",
+          cta: "Resume subscription",
+          tone: "warning"
+        },
+        statusLine: {
+          text: resumesAt ? `Your subscription is paused until ${resumesAt}` : "Your subscription is paused",
+          tone: "warning"
+        },
+        blockType: "paused"
+      };
+    case "past_due":
+      return {
+        badge: { label: "Past due", variant: "warning" },
+        banner: {
+          title: "Payment past due",
+          description: "Your last payment failed. Update your payment method to avoid losing access.",
+          cta: "Update payment",
+          tone: "warning"
+        },
+        statusLine: {
+          text: "Your last payment failed — please update your payment method.",
+          tone: "destructive"
+        },
+        blockType: null
+      };
+    case "unpaid":
+      return {
+        badge: { label: "Free", variant: "secondary" },
+        banner: {
+          title: "Your plan ended",
+          description: `Your last payment did not go through, so your plan ended. ${FREE_PLAN_NOTE}`,
+          cta: "Resubscribe",
+          tone: "warning"
+        },
+        statusLine: {
+          text: `Your subscription is unpaid. ${FREE_PLAN_NOTE}`,
+          tone: "warning"
+        },
+        blockType: null
+      };
+    case "incomplete":
+      return {
+        badge: { label: "Incomplete", variant: "warning" },
+        banner: {
+          title: "Finish setting up your subscription",
+          description: "Your subscription setup is incomplete. Complete checkout to activate it.",
+          cta: "Complete checkout",
+          tone: "warning"
+        },
+        statusLine: {
+          text: "Your subscription setup is incomplete.",
+          tone: "destructive"
+        },
+        blockType: null
+      };
+    case "expired":
+      return {
+        badge: { label: "Free", variant: "secondary" },
+        banner: {
+          title: "Your plan ended",
+          description: `${endsAt ? `Your subscription ended on ${endsAt}. ` : "Your subscription ended. "}${FREE_PLAN_NOTE}`,
+          cta: "Resubscribe",
+          tone: "warning"
+        },
+        statusLine: {
+          text: endsAt ? `Your subscription ended on ${endsAt}. ${FREE_PLAN_NOTE}` : `Your subscription ended. ${FREE_PLAN_NOTE}`,
+          tone: "warning"
+        },
+        blockType: null
+      };
+    default: {
+      const _exhaustive = state;
+      return _exhaustive;
+    }
+  }
+}
+export {
+  formatUtcDay as f,
+  getSubscriptionStateMeta as g
+};
+//# sourceMappingURL=subscription-state-meta-BvFvH09G.js.map

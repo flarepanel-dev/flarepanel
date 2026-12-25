@@ -1,0 +1,1 @@
+import{cm as n,cL as r,eK as a}from"./main-jHaHgP9W.js";function c(t,s){const o=+n(t);return r(t,o+s)}function u(t,s){return c(t,s*a)}function i(t){const s=n(t);return s.setMinutes(0,0,0),s}export{u as a,i as s};

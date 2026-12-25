@@ -1,0 +1,1 @@
+import{aq as r,r as a,fM as c}from"./main-jHaHgP9W.js";function o(t,u){const e=r(),s=e.getQueryCache();return a.useSyncExternalStore(a.useCallback(n=>s.subscribe(c.batchCalls(n)),[s]),()=>e.isFetching(t),()=>e.isFetching(t))}export{o as u};
