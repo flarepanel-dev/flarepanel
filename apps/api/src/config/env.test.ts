@@ -114,6 +114,15 @@ describe('the boot flags main.ts branches on', () => {
     ).toBe(false);
   });
 
+  it('DISABLE_UPDATE_CHECK is off unless it is 1 or true', () => {
+    const disabled = (value?: string) =>
+      loadConfig({ ...base, DISABLE_UPDATE_CHECK: value }).core
+        .updateCheckDisabled;
+    expect(disabled()).toBe(false);
+    expect(disabled('')).toBe(false);
+    expect(disabled('true')).toBe(true);
+  });
+
   it('DISABLE_FAVICON_FETCH is 1 or true, so `false` keeps favicons', () => {
     const disabled = (value?: string) =>
       loadConfig({ ...base, DISABLE_FAVICON_FETCH: value }).core
