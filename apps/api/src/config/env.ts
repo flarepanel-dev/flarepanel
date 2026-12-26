@@ -474,6 +474,7 @@ const rawSchema = z.object({
   POLAR_WEBHOOK_SECRET: optionalString,
   GCS_API_ENDPOINT: optionalString,
   DISABLE_PING: definedIsTrueSchema,
+  DISABLE_UPDATE_CHECK: trueOrOneSchema,
   DISABLE_FAVICON_FETCH: trueOrOneSchema,
 
   KAFKA_CLIENT_ID: stringWithDefault(DEFAULT_KAFKA_CLIENT_ID),
@@ -880,6 +881,7 @@ function deriveCoreConfig(raw: RawEnv): CoreConfig {
         : undefined,
     encryptionKey: raw.ENCRYPTION_KEY,
     pingDisabled: raw.DISABLE_PING,
+    updateCheckDisabled: raw.DISABLE_UPDATE_CHECK,
     faviconFetchDisabled: raw.DISABLE_FAVICON_FETCH,
     logging: {
       level: raw.LOG_LEVEL,

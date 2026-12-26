@@ -22,6 +22,7 @@ import { importRouter } from './modules/import/import.rpc';
 import { insightRouter } from './modules/insight/insight.rpc';
 import { integrationRouter } from './modules/integration/integration.rpc';
 import { mcpOauthRouter } from './modules/mcp/mcp.rpc';
+import { miscRouter } from './modules/misc/misc.rpc';
 import { notificationRouter } from './modules/notification/notification.rpc';
 import { onboardingRouter } from './modules/onboarding/onboarding.rpc';
 import { organizationRouter } from './modules/organization/organization.rpc';
@@ -76,6 +77,7 @@ export const appRouter = createTRPCRouter({
   dashboard: dashboardRouter,
   widget: widgetRouter,
   mcpOauth: mcpOauthRouter,
+  misc: miscRouter,
 });
 
 export type AppRouter = typeof appRouter;

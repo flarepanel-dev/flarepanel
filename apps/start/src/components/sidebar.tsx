@@ -13,6 +13,7 @@ import SidebarOrganizationMenu, {
 } from './sidebar-organization-menu';
 import SidebarProjectMenu from './sidebar-project-menu';
 import { Button } from './ui/button';
+import { UpdateNotice } from './update-notice';
 import { useTRPC } from '@/integrations/trpc/react';
 import { cn } from '@/utils/cn';
 
@@ -127,6 +128,7 @@ export function SidebarContainer({
         </div>
         <div className="relative shrink-0">
           <div className="pointer-events-none absolute right-0 bottom-full left-0 h-8 bg-gradient-to-t from-card to-card/0" />
+          <UpdateNotice />
           <div className="flex items-center gap-0.5 border-border border-t px-3 py-2">
             <FeedbackButton className={cn(SIDEBAR_FOOTER_BUTTON, 'px-2')} />
             <a

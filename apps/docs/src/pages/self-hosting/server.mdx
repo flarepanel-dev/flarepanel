@@ -71,6 +71,9 @@ docker compose --profile proxy up -d
 The `migrate` service applies database changes before the app starts. Back up
 first (below).
 
+Owners and admins see a note in the dashboard's sidebar when a new version is
+out.
+
 ## The images
 
 | Image | Runs |
@@ -125,6 +128,18 @@ keys after a restore.
 
 `restore.sh` stops the app, replaces both databases with the backup and starts
 it again. It asks before it overwrites anything.
+
+## What leaves your server
+
+FlarePanel keeps your analytics on your own infrastructure. A self-hosted install makes these requests of its own accord:
+
+| Request | When | What it contains | Turn it off |
+|---|---|---|---|
+| Update check, to GitHub | Twice a day, while an owner or admin uses the dashboard | Nothing about your install | `DISABLE_UPDATE_CHECK=true` |
+| Usage count, to `api.flarepanel.dev` | Once a day | Your dashboard's address and its total number of events | `DISABLE_PING=true` |
+| Site icons, from public icon services | When a list shows a website | The website's hostname | `DISABLE_FAVICON_FETCH=true` |
+
+Set them in `.env`, then run `docker compose up -d`.
 
 ## Keep events for a limited time
 
