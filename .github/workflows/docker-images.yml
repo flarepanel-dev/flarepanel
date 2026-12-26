@@ -6,7 +6,8 @@ name: Docker images
 #   ghcr.io/flarepanel-dev/flarepanel-api
 #   ghcr.io/flarepanel-dev/flarepanel-dashboard
 #
-# Runs for a version tag (`v1.2.3`) or by hand from `main`. The images are
+# A version tag (`v1.2.3`) publishes `1.2.3`, `1.2` and `latest`. A run by hand
+# from `main` publishes `edge`, for trying changes before a release. The images are
 # built from a clean checkout of this public repository and nothing else: no
 # build secrets, no build arguments. Each platform is built on its own native
 # runner, then joined into one multi-platform tag with a signed build
@@ -132,11 +133,13 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}
+          flavor: latest=false
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha,format=short
-            type=raw,value=latest
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
 
       - name: Join the platforms under the tags
         id: manifest

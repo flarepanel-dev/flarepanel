@@ -1,0 +1,43 @@
+name: Release
+
+# Pushing a version tag (`v1.2.3`) starts three workflows: Docker images,
+# the Cloudflare deploy bundle, and this one, which publishes the GitHub
+# release with the version's notes from CHANGELOG.md.
+#
+# To release: set the version in package.json and in APP_VERSION
+# (apps/start/wrangler*.jsonc), write the notes, merge, then tag `main`.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: ".bun-version"
+
+      - name: Notes from the changelog
+        env:
+          TAG: ${{ github.ref_name }}
+        run: bun scripts/changelog-section.ts "$TAG" > "${RUNNER_TEMP}/notes.md"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "FlarePanel ${TAG#v}" --notes-file "${RUNNER_TEMP}/notes.md"

@@ -1,12 +1,11 @@
 import fs from 'node:fs';
-import https from 'node:https';
+import * as fsPromises from 'node:fs/promises';
 import path, { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-import zlib from 'node:zlib';
 import * as tar from 'tar';
 
 // GeoLite2-City → geo lookups; GeoLite2-ASN → datacenter/hosting detection.
@@ -23,50 +22,25 @@ const editionUrl = (db: string): string => {
 };
 
 async function downloadDb(db: string, dest: string): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    const request = https.get(editionUrl(db), (res) => {
-      if (res.statusCode !== 200) {
-        res.resume();
-        reject(new Error(`Download failed for ${db}: HTTP ${res.statusCode}`));
-        return;
-      }
-
-      const gunzip = zlib.createGunzip();
-      const parser = tar.t();
-      // Each extracted .mmdb write must flush before we report success, or an
-      // early exit can leave a truncated database on disk.
-      const writes: Promise<void>[] = [];
-
-      parser.on('entry', (entry) => {
-        if (entry.path.endsWith('.mmdb')) {
-          const filename = path.join(dest, path.basename(entry.path));
-          const file = fs.createWriteStream(filename);
-          writes.push(
-            new Promise<void>((writeDone, writeFailed) => {
-              file.on('finish', writeDone);
-              file.on('error', writeFailed);
-            })
-          );
-          entry.pipe(file);
-
-          console.log('Saved geo database:', filename);
-        } else {
-          entry.resume();
-        }
-      });
-
-      // pipe() does not forward errors, so each stage needs its own handler.
-      gunzip.on('error', reject);
-      parser.on('error', reject);
-      parser.on('finish', () => {
-        Promise.all(writes).then(() => resolve(), reject);
-      });
-
-      res.pipe(gunzip).pipe(parser as any);
-    });
-
-    request.on('error', reject);
+  const response = await fetch(editionUrl(db));
+  if (!(response.ok && response.body)) {
+    throw new Error(`Download failed for ${db}: HTTP ${response.status}`);
+  }
+  // The archive holds `<edition>_<date>/<edition>.mmdb` next to its licence
+  // files; `strip` drops the dated folder.
+  await tar.extract({
+    input: response.body.pipeThrough(new DecompressionStream('gzip')),
+    fs: fsPromises,
+    cwd: dest,
+    strip: 1,
+    strict: true,
+    filter: (entryPath) => entryPath.endsWith('.mmdb'),
   });
+  const file = path.join(dest, `${db}.mmdb`);
+  if (!fs.existsSync(file)) {
+    throw new Error(`${db}.mmdb was not in the downloaded archive`);
+  }
+  console.log('Saved geo database:', file);
 }
 
 async function main(): Promise<void> {
