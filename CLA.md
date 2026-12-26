@@ -1,6 +1,6 @@
 # FlarePanel Contributor License Agreement
 
-> **Draft.** This text has not been reviewed by a lawyer yet. It must be
+> **Draft, not in use.** Nobody is asked to sign this. This text has not been reviewed by a lawyer yet. It must be
 > reviewed, and the "Project" party below replaced with the legal entity that
 > maintains FlarePanel, before external contributions are accepted.
 

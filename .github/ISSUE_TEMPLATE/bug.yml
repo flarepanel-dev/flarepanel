@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public. Leave out secrets, client secrets, visitor data and private addresses.
+        For a security problem, use [private reporting](https://github.com/flarepanel-dev/flarepanel/security/advisories/new) instead.
+  - type: dropdown
+    id: install
+    attributes:
+      label: Where do you run FlarePanel?
+      options:
+        - flarepanel.dev (hosted)
+        - My own Cloudflare account
+        - My own server (Docker)
+        - Dokploy or another panel
+        - Only an SDK or integration
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The image tag, release, or SDK package and version. On hosted, leave this empty.
+      placeholder: 1.1.0
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Docker: `docker compose logs --tail 100 app dashboard`. Remove anything private first."
+      render: text
