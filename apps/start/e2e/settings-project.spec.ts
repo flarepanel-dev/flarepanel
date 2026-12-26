@@ -1,4 +1,4 @@
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import {
   apiUrl,
@@ -95,6 +95,10 @@ test.beforeEach(async ({ context, baseURL }) => {
   await hideFeedbackPrompt(context, baseURL);
 });
 
+/** The message shown under a form field that did not pass. */
+const fieldErrors = (within: Page | Locator) =>
+  within.locator('[data-slot=field-error]');
+
 test.describe('details', () => {
   test.beforeEach(async () => {
     await resetDetails();
@@ -163,7 +167,7 @@ test.describe('details', () => {
     await expect(page.getByPlaceholder('https://example.com')).toHaveClass(
       /border-destructive/
     );
-    await expect(page.getByText('Issues')).toBeVisible();
+    await expect(fieldErrors(page)).toBeVisible();
     await screenshot(page, 'details-domain-required');
 
     await page.getByPlaceholder('https://example.com').fill('not a url');
@@ -185,7 +189,7 @@ test.describe('details', () => {
     expect((await fetchProject()).name).toBe(project.name);
     // Nothing is saved, but nothing tells the user why either.
     await expect(
-      page.getByText('Issues').or(page.locator('input.border-destructive'))
+      fieldErrors(page).or(page.locator('input.border-destructive'))
     ).toBeVisible({ timeout: 5000 });
   });
 
@@ -606,7 +610,14 @@ test.describe('imports', () => {
   const importButtons = (page: Page) =>
     page.getByRole('button', { name: 'Import Data' });
 
-  const PROVIDERS = ['Umami', 'Mixpanel', 'Amplitude'] as const;
+  const PROVIDERS = [
+    'OpenPanel',
+    'Plausible',
+    'Matomo',
+    'Umami',
+    'Mixpanel',
+    'Amplitude',
+  ] as const;
 
   async function openImport(page: Page, provider: (typeof PROVIDERS)[number]) {
     await importButtons(page).nth(PROVIDERS.indexOf(provider)).click();
@@ -642,26 +653,39 @@ test.describe('imports', () => {
       }
     });
     await gotoHydrated(page, settingsPath('imports'), importButtons);
-    await expect(importButtons(page)).toHaveCount(3);
+    await expect(importButtons(page)).toHaveCount(PROVIDERS.length);
     await expect(page.getByText('No imports yet')).toBeVisible(SLOW_ASSERT);
+
+    // Fields left empty in each form: the client and the project; the file;
+    // the address, the site and the token. The dates count once.
+    for (const [provider, empty] of [
+      ['OpenPanel', 4],
+      ['Plausible', 1],
+      ['Matomo', 4],
+    ] as const) {
+      const dialog = await openImport(page, provider);
+      await dialog.getByRole('button', { name: 'Start Import' }).click();
+      await expect(fieldErrors(dialog)).toHaveCount(empty);
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+    }
 
     const umami = await openImport(page, 'Umami');
     await umami.getByRole('button', { name: 'Start Import' }).click();
-    await expect(umami.getByText('Issues')).toHaveCount(1);
+    await expect(fieldErrors(umami)).toHaveCount(1);
     await umami.getByLabel('File URL').fill('ftp://example.com/export.csv');
     await umami.getByRole('button', { name: 'Start Import' }).click();
-    await expect(umami.getByText('Issues')).toHaveCount(1);
+    await expect(fieldErrors(umami)).toHaveCount(1);
     await umami.getByRole('button', { name: 'Cancel' }).click();
 
     const mixpanel = await openImport(page, 'Mixpanel');
     await mixpanel.getByRole('button', { name: 'Start Import' }).click();
-    await expect(mixpanel.getByText('Issues')).toHaveCount(3);
+    await expect(fieldErrors(mixpanel)).toHaveCount(4);
     await screenshot(page, 'imports-mixpanel-validation');
     await mixpanel.getByRole('button', { name: 'Cancel' }).click();
 
     const amplitude = await openImport(page, 'Amplitude');
     await amplitude.getByRole('button', { name: 'Start Import' }).click();
-    await expect(amplitude.getByText('Issues')).toHaveCount(2);
+    await expect(fieldErrors(amplitude)).toHaveCount(3);
     await amplitude.getByRole('button', { name: 'Cancel' }).click();
 
     expect(created).toEqual([]);
@@ -679,7 +703,7 @@ test.describe('imports', () => {
     await mixpanel.getByRole('button', { name: 'Start Import' }).click();
     await screenshot(page, 'imports-mixpanel-no-date-range');
     // The submit is blocked by the empty range, so the modal has to say so.
-    await expect(mixpanel.getByText('Issues')).toBeVisible({ timeout: 5000 });
+    await expect(fieldErrors(mixpanel)).toBeVisible({ timeout: 5000 });
   });
 
   test('an incomplete project mapping is reported in the Umami modal', async ({
@@ -693,7 +717,7 @@ test.describe('imports', () => {
     await screenshot(page, 'imports-umami-empty-mapping');
     await expect(umami).toBeVisible();
     await expect(
-      umami.getByText('Issues').or(umami.locator('.border-destructive'))
+      fieldErrors(umami).or(umami.locator('.border-destructive'))
     ).toBeVisible({ timeout: 5000 });
   });
 
@@ -720,6 +744,9 @@ test.describe('imports', () => {
       SLOW_ASSERT
     );
 
+    // The note covers the row's end and stays while the pointer is on it.
+    await page.mouse.move(0, 0);
+    await expect(page.getByText('Import retried')).toBeHidden(SLOW_ASSERT);
     await row.getByRole('button', { name: 'Delete' }).click();
     await expect(page.getByText('Import deleted')).toBeVisible(SLOW_ASSERT);
     await expect(page.getByText('No imports yet')).toBeVisible(SLOW_ASSERT);

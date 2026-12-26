@@ -49,12 +49,19 @@ const deps = {
 } as unknown as import('../../services').ServiceDeps;
 
 let insertRawEventsBatch: typeof import('./import.service').insertRawEventsBatch;
+let insertImportBatch: typeof import('./import.service').insertImportBatch;
+let moveImportsToProduction: typeof import('./import.service').moveImportsToProduction;
 let updateImportStatus: typeof import('./import.service').updateImportStatus;
 let createImportService: typeof import('./import.service').createImportService;
 
 beforeAll(async () => {
-  ({ insertRawEventsBatch, updateImportStatus, createImportService } =
-    await import('./import.service'));
+  ({
+    insertImportBatch,
+    insertRawEventsBatch,
+    moveImportsToProduction,
+    updateImportStatus,
+    createImportService,
+  } = await import('./import.service'));
 });
 
 test('insertRawEventsBatch stamps project_id/imported_at and flattens properties', async () => {
@@ -86,6 +93,27 @@ test('insertRawEventsBatch stamps project_id/imported_at and flattens properties
     properties: { 'nested.a': '1' },
   });
   expect(values[0].imported_at).toBeTruthy();
+});
+
+test('an import keeps the amount and the groups of an event', async () => {
+  chInsert.mockClear();
+  await insertImportBatch(
+    deps,
+    [{ name: 'revenue', revenue: 12.6, groups: ['acme'] }, {}] as never,
+    'imp_1'
+  );
+  const [{ values }] = chInsert.mock.calls[0] as [{ values: any[] }];
+  expect(values[0]).toMatchObject({ revenue: 13, groups: ['acme'] });
+  expect(values[1]).toMatchObject({ revenue: 0, groups: [] });
+
+  const command = mock(async (_opts: { query: string }) => undefined);
+  await moveImportsToProduction(
+    { ...deps, ch: { ...deps.ch, command } } as never,
+    'imp_1',
+    '2025-01-01'
+  );
+  const query = command.mock.calls[0]?.[0].query ?? '';
+  expect(query.match(/\brevenue, groups\b/g)).toHaveLength(2);
 });
 
 test('updateImportStatus writes the loading step through both the progress reporter and Postgres', async () => {
