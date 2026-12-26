@@ -69,8 +69,10 @@ docker compose --profile proxy pull
 docker compose --profile proxy up -d
 ```
 
-The `migrate` service applies database changes before the app starts. Back up
-first (below).
+Read the [changelog](https://github.com/flarepanel-dev/flarepanel/blob/main/CHANGELOG.md)
+first: it says when an upgrade needs something from you. Then back up (below).
+The `migrate` service applies database changes before the app starts. To hear
+about new versions, choose **Watch → Custom → Releases** on GitHub.
 
 ## The images
 
@@ -80,9 +82,11 @@ first (below).
 | `ghcr.io/flarepanel-dev/flarepanel-dashboard` | The dashboard |
 
 They are built by this repository's `Docker images` workflow from a clean
-checkout, with no build secrets, and run as a non-root user. `latest` follows
-`main`; a release also gets its version (`1.2.3`, `1.2`). Each image carries a
-signed build record, which you can check with the GitHub CLI:
+checkout, with no build secrets, and run as a non-root user. `latest` is the
+newest [release](https://github.com/flarepanel-dev/flarepanel/releases); each
+release also gets its version (`1.2.3`, `1.2`), and `edge` is a build of `main`
+for trying changes early. Each image carries a signed build record, which you
+can check with the GitHub CLI:
 
 ```bash
 gh attestation verify oci://ghcr.io/flarepanel-dev/flarepanel-api:latest -R flarepanel-dev/flarepanel
