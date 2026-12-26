@@ -53,8 +53,8 @@ jobs:
         run: |
           set -euo pipefail
           out="${RUNNER_TEMP}/bundle"
-          for f in api/wrangler.jsonc api/package.json api/.dev.vars.example api/dist/index.js \
-                   dashboard/wrangler.jsonc dashboard/package.json dashboard/server/index.js README.md; do
+          for f in api/wrangler.jsonc api/package.json api/.dev.vars.example api/dist/index.js api/update.mjs \
+                   dashboard/wrangler.jsonc dashboard/package.json dashboard/server/index.js dashboard/update.mjs README.md; do
             test -s "${out}/${f}" || { echo "missing ${f}"; exit 1; }
           done
           # No local secrets files and no developer machine paths.

@@ -161,6 +161,7 @@ write(
       'FlarePanel API: tracking, the dashboard API, sign-in and background jobs.',
     scripts: {
       deploy: 'wrangler d1 migrations apply DB --remote && wrangler deploy',
+      update: 'node update.mjs',
     },
     devDependencies: { wrangler: wranglerVersion },
     cloudflare: {
@@ -278,7 +279,7 @@ write(
     version: appVersion,
     private: true,
     description: 'FlarePanel dashboard.',
-    scripts: { deploy: 'wrangler deploy' },
+    scripts: { deploy: 'wrangler deploy', update: 'node update.mjs' },
     devDependencies: { wrangler: wranglerVersion },
     cloudflare: {
       label: 'FlarePanel dashboard',
@@ -358,9 +359,24 @@ Add these later by following the [full guide](https://docs.flarepanel.dev/self-h
 
 ## Updating
 
-Each release updates this branch. Copy the new \`api/\` and \`dashboard/\`
-folders into your copies; Workers Builds then redeploys, and the API's deploy
-step applies new database migrations.
+In your copy of the API, then in your copy of the dashboard:
+
+\`\`\`bash
+git pull
+npm run update
+git add -A && git commit -m "Update FlarePanel" && git push
+\`\`\`
+
+\`update\` fetches the newest release and keeps your settings, addresses and
+database ids. The push redeploys, and the API's deploy step applies new database
+migrations. Update the API first.
+
+A copy from version 1.0.0 has no \`update\` yet. Get it once, in each copy:
+
+\`\`\`bash
+curl -fsSO https://raw.githubusercontent.com/flarepanel-dev/flarepanel/cloudflare-deploy/api/update.mjs
+node update.mjs
+\`\`\`
 
 ## Licence
 
@@ -368,5 +384,12 @@ AGPL-3.0, like FlarePanel. Built from
 [flarepanel-dev/flarepanel](https://github.com/flarepanel-dev/flarepanel).
 `
 );
+// Each folder is copied on its own, so each carries the updater.
+for (const folder of [api, dashboard]) {
+  cpSync(
+    join(root, 'scripts/cloudflare-deploy/update.mjs'),
+    join(folder, 'update.mjs')
+  );
+}
 cpSync(join(root, 'LICENSE.md'), join(out, 'LICENSE.md'));
 console.log(`Wrote ${out}`);
