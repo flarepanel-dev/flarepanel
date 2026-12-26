@@ -19,7 +19,7 @@ This release has security fixes. Upgrade if you run 1.0.0.
 - **Owners see every project.** An owner who was limited to selected projects
   gets access to all of the organization's projects.
 - **Read keys cannot import.** `/import/events` now needs a write or root key.
-- Three database migrations run by themselves on the first start. Back up first.
+- Database migrations run by themselves on the first start. Back up first.
 
 ### Security
 
@@ -35,6 +35,12 @@ This release has security fixes. Upgrade if you run 1.0.0.
 
 ### New
 
+- Import your history from OpenPanel, Matomo and Plausible, under a project's
+  **Settings → Imports** ([guide](https://docs.flarepanel.dev/getting-started/import)).
+- The dashboard tells owners and admins when a new version is out. The check
+  sends nothing about your install; `DISABLE_UPDATE_CHECK=true` turns it off.
+- One-click Cloudflare installs update with `npm run update`.
+- Settings for a server with 2 GB of memory (`docker-compose.small.yml`).
 - Delete a person and all their data, from the profile page or the API.
 - The realtime page can be filtered and rearranged.
 - Session replay can record canvas pages, and the dashboard plays them back.
@@ -50,6 +56,8 @@ This release has security fixes. Upgrade if you run 1.0.0.
 
 ### Fixed
 
+- Imports on a Docker server keep the amount of revenue events and the groups of
+  every event.
 - One event with malformed text no longer stops the events behind it from being
   stored, and a retried write stores each event once.
 - Deleting a project removes all of its analytics data.
