@@ -31,6 +31,27 @@ Your workers.dev subdomain is under **Workers & Pages → Settings**. You need t
 
 The one-click build leaves out email (sign-up verification, invitations, password reset), your own domain and JavaScript webhook templates. Add them with the manual steps below.
 
+### Update a one-click install
+
+In your copy of the API, then in your copy of the dashboard:
+
+```bash
+git pull
+npm run update
+git add -A && git commit -m "Update FlarePanel" && git push
+```
+
+`update` fetches the newest release into your copy and keeps your settings, addresses and database ids. It names any storage the release needs that you do not have yet. The push redeploys, and the API's deploy step applies new database migrations. Update the API first.
+
+A copy made from version 1.0.0 has no `update` yet. Get it once, in each copy:
+
+```bash
+curl -fsSO https://raw.githubusercontent.com/flarepanel-dev/flarepanel/cloudflare-deploy/api/update.mjs
+node update.mjs
+```
+
+[Back up](/self-hosting/operations#back-up-and-restore-accounts-and-projects-d1) before you update, and read the release notes.
+
 ## The ready-made build, with wrangler
 
 The same build the buttons deploy, from your terminal. Useful when you would rather not connect GitHub, or want to see each step. Pick your own names; the ones below are examples.
