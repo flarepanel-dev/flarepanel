@@ -33,10 +33,16 @@ line; it is never committed. Commit with your GitHub noreply address
 If a secret was pushed, rotate it first: removing it from history does not
 make it secret again.
 
-## Contributor License Agreement
+## Licence of your contribution
 
-Every contributor signs the [CLA](CLA.md) once. A bot asks on your first pull
-request; reply with the sentence it gives you.
+You keep the copyright to what you contribute. By opening a pull request you
+agree that it is published under the licence of the files it changes: AGPL-3.0
+for the platform, MIT for the client SDKs in `packages/sdks`. There is nothing
+to sign.
+
+[CLA.md](CLA.md) is a draft and not in use.
+
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Local setup
 
