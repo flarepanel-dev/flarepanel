@@ -212,7 +212,7 @@ Cost: one R2 write per chunk (the first million each month are free, then $4.50 
 
 ## Imports and exports
 
-- **Imports** (Umami CSV files, Mixpanel and Amplitude) need the R2 bucket: the source is copied to `imports/<project>/<import>/` and read in short steps, then removed when the import ends. A Mixpanel rate limit pauses the import instead of failing it.
+- **[Imports](/getting-started/import)** need the R2 bucket: the source is copied to `imports/<project>/<import>/` and read in short steps, then removed when the import ends. A Mixpanel rate limit pauses the import instead of failing it.
 - **Exports** to S3, S3-compatible storage (R2, MinIO, Spaces) and Google Cloud Storage run every minute. Raw events are not removed from a project's Durable Object before every running export has uploaded them.
 
 ## Costs

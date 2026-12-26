@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { MS_PER_DAY } from '../../shared/time.constants';
 
-export type ImportProviderId = 'umami' | 'mixpanel' | 'amplitude';
+export type ImportProviderId =
+  | 'openpanel'
+  | 'plausible'
+  | 'matomo'
+  | 'umami'
+  | 'mixpanel'
+  | 'amplitude';
 export type ImportProviderType = 'file' | 'api';
 
 export interface ImportProviderMeta {
@@ -15,6 +21,30 @@ export interface ImportProviderMeta {
 }
 
 export const IMPORT_PROVIDERS: ImportProviderMeta[] = [
+  {
+    id: 'openpanel',
+    name: 'OpenPanel',
+    description: 'Import events and profiles from OpenPanel',
+    logo: '/logos/openpanel.svg',
+    backgroundColor: '#fff',
+    types: ['api'],
+  },
+  {
+    id: 'plausible',
+    name: 'Plausible',
+    description: 'Import daily totals from a Plausible export',
+    logo: '/logos/plausible.svg',
+    backgroundColor: '#fff',
+    types: ['file'],
+  },
+  {
+    id: 'matomo',
+    name: 'Matomo',
+    description: 'Import visits, page views and events from Matomo',
+    logo: '/logos/matomo.svg',
+    backgroundColor: '#fff',
+    types: ['api'],
+  },
   {
     id: 'umami',
     name: 'Umami',
@@ -138,7 +168,40 @@ export const zMixpanelImportConfig = z
   .refine(isImportRangeSupported, IMPORT_RANGE_ISSUE);
 export type IMixpanelImportConfig = z.infer<typeof zMixpanelImportConfig>;
 
+export const OPENPANEL_CLOUD_API_URL = 'https://api.openpanel.dev';
+
+export const zOpenPanelImportConfig = z
+  .object({
+    provider: z.literal('openpanel'),
+    type: z.literal('api'),
+    /** OpenPanel Cloud, or the API address of a self-hosted OpenPanel. */
+    apiUrl: zHttpUrl,
+    clientId: z.string().trim().min(1),
+    clientSecret: z.string().trim().min(1),
+    /** The project's id in OpenPanel. */
+    projectId: z.string().trim().min(1),
+    from: z.iso.date(),
+    to: z.iso.date(),
+  })
+  .refine(isImportRangeSupported, IMPORT_RANGE_ISSUE);
+export type IOpenPanelImportConfig = z.infer<typeof zOpenPanelImportConfig>;
+
+export const zMatomoImportConfig = z
+  .object({
+    provider: z.literal('matomo'),
+    type: z.literal('api'),
+    apiUrl: zHttpUrl,
+    token: z.string().trim().min(1),
+    siteId: z.string().trim().regex(/^\d+$/, 'The site ID is a number'),
+    from: z.iso.date(),
+    to: z.iso.date(),
+  })
+  .refine(isImportRangeSupported, IMPORT_RANGE_ISSUE);
+export type IMatomoImportConfig = z.infer<typeof zMatomoImportConfig>;
+
 export type IImportConfig =
+  | IOpenPanelImportConfig
+  | IMatomoImportConfig
   | IUmamiImportConfig
   | IPlausibleImportConfig
   | IMixpanelImportConfig
@@ -147,8 +210,17 @@ export type IImportConfig =
 export const zCreateImport = z
   .object({
     projectId: z.string().min(1),
-    provider: z.enum(['umami', 'plausible', 'mixpanel', 'amplitude']),
+    provider: z.enum([
+      'openpanel',
+      'plausible',
+      'matomo',
+      'umami',
+      'mixpanel',
+      'amplitude',
+    ]),
     config: z.union([
+      zOpenPanelImportConfig,
+      zMatomoImportConfig,
       zUmamiImportConfig,
       zPlausibleImportConfig,
       zMixpanelImportConfig,

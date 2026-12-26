@@ -9,6 +9,8 @@ import {
 } from '../../ingest/cloudflare/import-store';
 import type { IClickhouseSession } from '../../session/session.service';
 import type { IImportConfig } from '../import.constants';
+import { OpenPanelProvider } from './providers/openpanel';
+import { PlausibleProvider } from './providers/plausible';
 import { UmamiProvider } from './providers/umami';
 import { ndjsonRecords, readZip } from './web-unzip';
 import {
@@ -454,6 +456,138 @@ describe('imports on Workers', () => {
     ).toEqual(['2025-02-01-a', '2025-02-01-b', '2025-02-02-a', '2025-02-02-b']);
     // One session per day (a day apart), each with start and end.
     expect(committed.filter((e) => e.name === 'session_start')).toHaveLength(2);
+  });
+
+  it('writes the visits of a Plausible export, a few at a time', async () => {
+    const visits = 6000;
+    const csv = (text: string) => new TextEncoder().encode(text);
+    const archive = zip([
+      {
+        name: 'imported_visitors_20250110_20250111.csv',
+        data: csv(
+          `"date","visitors","pageviews","bounces","visits","visit_duration"\n"2025-01-10",${visits},${visits},${visits},${visits},0\n"2025-01-11",2,4,0,2,60\n`
+        ),
+        deflate: true,
+      },
+      {
+        name: 'imported_pages_20250110_20250111.csv',
+        data: csv(
+          `"date","hostname","page","visits","visitors","pageviews"\n"2025-01-10","x.io","/",${visits},${visits},${visits}\n"2025-01-11","x.io","/a",2,2,4\n`
+        ),
+        deflate: false,
+      },
+    ]);
+    const config = {
+      provider: 'plausible',
+      type: 'file',
+      fileUrl: 'https://files.example.com/export.zip',
+    } as IImportConfig;
+    const projects = fakeProjects();
+    const files = fakeFiles();
+    const { db, record } = fakeDb(config);
+    const { result, steps } = await runToEnd({
+      deps: {
+        db,
+        eventStore: {
+          importOp: projects.importOp,
+          importFiles: files,
+        } as never,
+        logger: silent,
+      },
+      importId: record.id,
+      createProvider: (projectId, cfg) =>
+        Promise.resolve(
+          new PlausibleProvider(
+            projectId,
+            cfg as never
+          ) as unknown as WorkersImportProvider
+        ),
+      fetchSource: () =>
+        Promise.resolve({
+          status: 200,
+          headers: new Headers(),
+          body: new Blob([archive]).stream(),
+          finalUrl: '',
+          chain: [],
+          close: () => Promise.resolve(),
+        }),
+      // Smaller than one day's line, which must be read whole.
+      sliceBytes: 40,
+    });
+
+    expect(result.done).toBe(true);
+    expect(steps.at(-1)).toBe('completed');
+    const views = (projects.appended.get('p1') ?? []).filter(
+      (event) => event.name === 'screen_view'
+    );
+    expect(views.filter((event) => event.path === '/')).toHaveLength(visits);
+    expect(views.filter((event) => event.path === '/a')).toHaveLength(4);
+    expect(projects.logged.get('p1')).toHaveLength(visits + 2);
+    expect(files.keys()).toEqual([]);
+  });
+
+  it('copies OpenPanel days page by page, sessions and amounts kept', async () => {
+    const config = {
+      provider: 'openpanel',
+      type: 'api',
+      apiUrl: 'https://api.openpanel.dev',
+      clientId: 'client',
+      clientSecret: 'secret',
+      projectId: 'source',
+      from: '2025-01-01',
+      to: '2025-01-02',
+    } as IImportConfig;
+    const fetchPage = (url: string) => {
+      const query = new URL(url).searchParams;
+      const day = query.get('start')?.slice(0, 10);
+      const page = Number(query.get('page'));
+      const event = {
+        id: crypto.randomUUID(),
+        name: page === 1 ? 'screen_view' : 'revenue',
+        createdAt: `${day}T10:0${page}:00.000Z`,
+        deviceId: 'dev',
+        profileId: 'dev',
+        sessionId: `session-${day}`,
+        revenue: page === 1 ? 0 : 4900,
+      };
+      return Promise.resolve({
+        status: 200,
+        headers: new Headers(),
+        body: Buffer.from(
+          JSON.stringify({ meta: { pages: 2 }, data: [event] })
+        ),
+        finalUrl: url,
+        chain: [],
+      });
+    };
+    const projects = fakeProjects();
+    const files = fakeFiles();
+    const { db, record } = fakeDb(config);
+    const { result } = await runToEnd({
+      deps: {
+        db,
+        eventStore: {
+          importOp: projects.importOp,
+          importFiles: files,
+        } as never,
+        logger: silent,
+      },
+      importId: record.id,
+      createProvider: (projectId, cfg) =>
+        Promise.resolve(
+          new OpenPanelProvider(projectId, cfg as never, undefined, {
+            fetchPage: fetchPage as never,
+          }) as unknown as WorkersImportProvider
+        ),
+    });
+    expect(result.done).toBe(true);
+    const sessions = projects.logged.get('p1') ?? [];
+    expect(sessions.map((session) => session.id).sort()).toEqual([
+      'session-2025-01-01',
+      'session-2025-01-02',
+    ]);
+    expect(sessions.map((session) => session.revenue)).toEqual([4900, 4900]);
+    expect(files.keys()).toEqual([]);
   });
 });
 
