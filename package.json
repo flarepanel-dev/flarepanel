@@ -47,7 +47,7 @@
     "embla-carousel": "8.0.0-rc22",
     "express": "4.22.3",
     "h3": "1.15.11",
-    "nuxt": "4.2.2",
+    "nuxt": "4.6.4",
     "react-native": "0.73.6",
     "expo-application": "5.3.1",
     "expo-constants": "15.4.5",
@@ -97,7 +97,7 @@
   "dependencies": {
     "@hyperdx/node-opentelemetry": "catalog:",
     "dotenv-cli": "7.3.0",
-    "semver": "7.6.0",
+    "semver": "7.8.6",
     "typescript": "catalog:"
   },
   "devDependencies": {

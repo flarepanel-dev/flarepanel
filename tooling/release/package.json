@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "openai": "7.25.0",
-    "semver": "7.6.0"
+    "semver": "7.8.6"
   },
   "devDependencies": {
     "@flarepanel/tsconfig": "workspace:*",
