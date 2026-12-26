@@ -3,6 +3,9 @@ contact_links:
   - name: Report a security problem
     url: https://github.com/flarepanel-dev/flarepanel/security/advisories/new
     about: Private. Please do not open a public issue for it.
+  - name: Ask a question
+    url: https://github.com/flarepanel-dev/flarepanel/discussions/categories/q-a
+    about: Help with an install, or anything that is not a bug.
   - name: Documentation
     url: https://docs.flarepanel.dev
     about: Install guides, SDKs and what works today.
