@@ -45,6 +45,10 @@ export interface WorkersImportProvider {
   streamProfiles?(): AsyncGenerator<unknown>;
   transformProfile?(raw: unknown): IClickhouseProfile | null;
   fetchDayExport?(day: string): Promise<Response | null>;
+  /** Plausible: an archive of daily totals, and one day's events from it. */
+  maxArchiveBytes?: number;
+  readDays?(archive: Uint8Array): Promise<unknown[]>;
+  dayEvents?(day: unknown): Generator<unknown>;
 }
 
 export interface WorkersImportStep {
@@ -55,6 +59,7 @@ export interface WorkersImportStep {
 
 type Position =
   | { k: 'csv'; key: string; offset: number; size: number; header: string[] }
+  | { k: 'totals'; key: string; offset: number; size: number; skip: number }
   | { k: 'day'; day: string; key?: string; offset?: number; size?: number }
   | { k: 'profiles'; skip: number };
 
@@ -63,6 +68,7 @@ const SLICE_BYTES = 2 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 2_000_000_000;
 const MAX_RECORD_BYTES = 1024 * 1024;
 const PROFILE_BATCH = 2000;
+const TOTALS_BATCH = 5000;
 const SESSIONS_ROWS = 20_000;
 const COMMIT_ROWS = 5000;
 const LOG_ROWS = 2000;
@@ -317,7 +323,7 @@ export async function runWorkersImportStep(
       return;
     }
     const position = JSON.parse(source) as Position;
-    if (position.k === 'csv') {
+    if (position.k === 'csv' || position.k === 'totals') {
       return `${Math.round((100 * position.offset) / Math.max(1, position.size))}%`;
     }
     return position.k === 'day' ? position.day : 'profiles';
@@ -329,7 +335,13 @@ export async function runWorkersImportStep(
       ? (JSON.parse(state.source) as Position)
       : null;
     if (config.type === 'file') {
-      return position?.k === 'csv' ? csvSlice(position) : copyFile();
+      if (position?.k === 'totals') {
+        return totalsSlice(position);
+      }
+      if (position?.k === 'csv') {
+        return csvSlice(position);
+      }
+      return provider.readDays ? copyTotals() : copyFile();
     }
     if (!position) {
       return stage(null, { k: 'day', day: config.from }, [], false);
@@ -344,6 +356,72 @@ export async function runWorkersImportStep(
       return downloadDay(position);
     }
     return daySlice(position);
+  }
+
+  /** Plausible: the archive's days into R2, one JSON line each. */
+  async function copyTotals(): Promise<ImportState> {
+    if (!('fileUrl' in config && provider.readDays)) {
+      throw new Error('This import has no file');
+    }
+    const maxBytes = provider.maxArchiveBytes ?? MAX_RECORD_BYTES;
+    const remote = await fetchSource(config.fileUrl, { timeoutMs: 30_000 });
+    if (!(remote.status >= 200 && remote.status < 300 && remote.body)) {
+      await remote.close();
+      throw new Error('Failed to fetch remote file');
+    }
+    const rawKey = `${prefix}source.zip`;
+    const size = await files.put(rawKey, remote.body, maxBytes);
+    await remote.close();
+    const days = await provider.readDays(
+      await files.readRange(rawKey, 0, size)
+    );
+    await files.removePrefix(rawKey);
+    const key = `${prefix}days.jsonl`;
+    const lines = new Blob(days.map((day) => `${JSON.stringify(day)}\n`));
+    await files.put(key, lines.stream(), MAX_SOURCE_BYTES);
+    return stage(
+      null,
+      { k: 'totals', key, offset: 0, size: lines.size, skip: 0 },
+      [],
+      lines.size === 0
+    );
+  }
+
+  /** The next events of the day at `offset`; `skip` of them are staged. */
+  async function totalsSlice(
+    position: Extract<Position, { k: 'totals' }>
+  ): Promise<ImportState> {
+    const { key, offset, size, skip } = position;
+    let length = sliceBytes;
+    let bytes = await files.readRange(key, offset, length);
+    let end = bytes.indexOf(NEWLINE);
+    // A day with many pages is one long line.
+    while (end < 0 && offset + bytes.length < size) {
+      length *= 2;
+      bytes = await files.readRange(key, offset, length);
+      end = bytes.indexOf(NEWLINE);
+    }
+    const day = JSON.parse(
+      decoder.decode(end < 0 ? bytes : bytes.subarray(0, end))
+    );
+    const events: IClickhouseEvent[] = [];
+    let seen = 0;
+    let more = false;
+    for (const raw of provider.dayEvents?.(day) ?? []) {
+      if (events.length >= TOTALS_BATCH) {
+        more = true;
+        break;
+      }
+      seen++;
+      if (seen > skip) {
+        events.push(provider.transformEvent(raw));
+      }
+    }
+    const next = end < 0 ? size : offset + end + 1;
+    const to: Position = more
+      ? { ...position, skip: seen }
+      : { ...position, offset: next, skip: 0 };
+    return stage(position, to, events, !more && next >= size);
   }
 
   /** Umami: the remote file into R2, gunzipped; then the header row. */

@@ -1,12 +1,19 @@
 import type {
   IAmplitudeImportConfig,
   IImportConfig,
+  IMatomoImportConfig,
   IMixpanelImportConfig,
+  IOpenPanelImportConfig,
+  IPlausibleImportConfig,
   IUmamiImportConfig,
 } from '@flarepanel/core/modules/import/import.constants';
 import {
+  OPENPANEL_CLOUD_API_URL,
   zAmplitudeImportConfig,
+  zMatomoImportConfig,
   zMixpanelImportConfig,
+  zOpenPanelImportConfig,
+  zPlausibleImportConfig,
   zUmamiImportConfig,
 } from '@flarepanel/core/modules/import/import.constants';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -32,7 +39,7 @@ import { useAppParams } from '@/hooks/use-app-params';
 import { useTRPC } from '@/integrations/trpc/react';
 import { cn } from '@/lib/utils';
 
-type Provider = 'umami' | 'plausible' | 'mixpanel' | 'amplitude';
+type Provider = IImportConfig['provider'];
 
 interface AddImportProps {
   provider: Provider;
@@ -43,6 +50,224 @@ interface AddImportProps {
 type UmamiFormData = z.infer<typeof zUmamiImportConfig>;
 type MixpanelFormData = z.infer<typeof zMixpanelImportConfig>;
 type AmplitudeFormData = z.infer<typeof zAmplitudeImportConfig>;
+
+interface ImportFormProps<T extends IImportConfig> {
+  onSubmit: (config: T) => void;
+  isPending: boolean;
+}
+
+function DateRangeField({
+  from,
+  to,
+  error,
+  onChange,
+}: {
+  from: string;
+  to: string;
+  error?: string;
+  onChange: (range: { from: string; to: string }) => void;
+}) {
+  const picked = Boolean(from && to);
+  return (
+    <WithLabel
+      error={error}
+      info={picked ? undefined : 'Select the date range for importing data'}
+      label="Date Range"
+    >
+      <Button
+        className={cn(
+          'w-full justify-start text-left font-normal',
+          !picked && 'text-muted-foreground'
+        )}
+        onClick={() =>
+          pushModal('DateRangerPicker', {
+            startDate: from ? new Date(from) : undefined,
+            endDate: to ? new Date(to) : undefined,
+            onChange: ({ startDate, endDate }) =>
+              onChange({
+                from: format(startDate, 'yyyy-MM-dd'),
+                to: format(endDate, 'yyyy-MM-dd'),
+              }),
+          })
+        }
+        type="button"
+        variant="outline"
+      >
+        <CalendarIcon className="mr-2 h-4 w-4" />
+        {picked
+          ? `${format(new Date(from), 'LLL dd, y')} - ${format(new Date(to), 'LLL dd, y')}`
+          : 'Pick a date range'}
+      </Button>
+    </WithLabel>
+  );
+}
+
+function FormActions({ isPending }: { isPending: boolean }) {
+  return (
+    <div className="flex justify-between">
+      <Button onClick={() => popModal()} type="button" variant="outline">
+        Cancel
+      </Button>
+      <Button disabled={isPending} type="submit">
+        {isPending ? 'Starting...' : 'Start Import'}
+      </Button>
+    </div>
+  );
+}
+
+function OpenPanelImport({
+  onSubmit,
+  isPending,
+}: ImportFormProps<IOpenPanelImportConfig>) {
+  const form = useForm<IOpenPanelImportConfig>({
+    resolver: zodResolver(zOpenPanelImportConfig),
+    defaultValues: {
+      provider: 'openpanel',
+      type: 'api',
+      apiUrl: OPENPANEL_CLOUD_API_URL,
+      clientId: '',
+      clientSecret: '',
+      projectId: '',
+      from: '',
+      to: '',
+    },
+  });
+  const { errors } = form.formState;
+
+  return (
+    <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+      <div className="space-y-4 py-4">
+        <InputWithLabel
+          error={errors.apiUrl?.message}
+          info="Self-hosted OpenPanel: enter the address of its API. It must be reachable from the internet."
+          label="API URL"
+          placeholder={OPENPANEL_CLOUD_API_URL}
+          {...form.register('apiUrl')}
+        />
+        <InputWithLabel
+          error={errors.projectId?.message}
+          info="In OpenPanel under the project's Settings."
+          label="Project ID"
+          placeholder="Your OpenPanel project ID"
+          {...form.register('projectId')}
+        />
+        <InputWithLabel
+          error={errors.clientId?.message}
+          info="Create a client of type read in OpenPanel under Settings → Clients."
+          label="Client ID"
+          placeholder="Your OpenPanel client ID"
+          {...form.register('clientId')}
+        />
+        <InputWithLabel
+          error={errors.clientSecret?.message}
+          label="Client Secret"
+          placeholder="Your OpenPanel client secret"
+          type="password"
+          {...form.register('clientSecret')}
+        />
+        <DateRangeField
+          error={errors.from?.message ?? errors.to?.message}
+          from={form.watch('from')}
+          onChange={({ from, to }) => {
+            form.setValue('from', from);
+            form.setValue('to', to, { shouldValidate: true });
+          }}
+          to={form.watch('to')}
+        />
+      </div>
+      <FormActions isPending={isPending} />
+    </form>
+  );
+}
+
+function MatomoImport({
+  onSubmit,
+  isPending,
+}: ImportFormProps<IMatomoImportConfig>) {
+  const form = useForm<IMatomoImportConfig>({
+    resolver: zodResolver(zMatomoImportConfig),
+    defaultValues: {
+      provider: 'matomo',
+      type: 'api',
+      apiUrl: '',
+      token: '',
+      siteId: '',
+      from: '',
+      to: '',
+    },
+  });
+  const { errors } = form.formState;
+
+  return (
+    <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+      <div className="space-y-4 py-4">
+        <InputWithLabel
+          error={errors.apiUrl?.message}
+          info="The address you open Matomo at. It must be reachable from the internet."
+          label="Matomo URL"
+          placeholder="https://matomo.example.com"
+          {...form.register('apiUrl')}
+        />
+        <InputWithLabel
+          error={errors.siteId?.message}
+          info="In Matomo under Administration → Websites → Manage."
+          label="Site ID"
+          placeholder="1"
+          {...form.register('siteId')}
+        />
+        <InputWithLabel
+          error={errors.token?.message}
+          info="Create one in Matomo under Administration → Personal → Security. View access to the site is enough."
+          label="Auth Token"
+          placeholder="Your Matomo auth token"
+          type="password"
+          {...form.register('token')}
+        />
+        <DateRangeField
+          error={errors.from?.message ?? errors.to?.message}
+          from={form.watch('from')}
+          onChange={({ from, to }) => {
+            form.setValue('from', from);
+            form.setValue('to', to, { shouldValidate: true });
+          }}
+          to={form.watch('to')}
+        />
+      </div>
+      <FormActions isPending={isPending} />
+    </form>
+  );
+}
+
+function PlausibleImport({
+  onSubmit,
+  isPending,
+}: ImportFormProps<IPlausibleImportConfig>) {
+  const form = useForm<IPlausibleImportConfig>({
+    resolver: zodResolver(zPlausibleImportConfig),
+    defaultValues: { provider: 'plausible', type: 'file', fileUrl: '' },
+  });
+
+  return (
+    <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+      <div className="space-y-4 py-4">
+        <InputWithLabel
+          error={form.formState.errors.fileUrl?.message}
+          info="A publicly accessible URL to the ZIP file from Plausible: Site Settings → Imports & Exports → Export."
+          label="File URL"
+          placeholder="https://example.com/plausible-export.zip"
+          {...form.register('fileUrl')}
+        />
+        <p className="text-muted-foreground text-sm">
+          Plausible exports daily totals, not single visits. Your daily numbers
+          and their split by page, source, country and device are kept. Reports
+          that combine two of these, such as pages by country, are estimates for
+          the imported days.
+        </p>
+      </div>
+      <FormActions isPending={isPending} />
+    </form>
+  );
+}
 
 interface UmamiImportProps {
   onSubmit: (config: IUmamiImportConfig) => void;
@@ -101,6 +326,11 @@ function UmamiImport({
           setValue={form.setValue}
           watch={form.watch}
         />
+        {form.formState.errors.projectMapper && (
+          <p className="text-destructive text-sm" data-slot="field-error">
+            Fill in both sides of every mapping.
+          </p>
+        )}
       </div>
 
       <div className="flex justify-between">
@@ -121,12 +351,7 @@ interface MixpanelImportProps {
   organizationId: string;
 }
 
-function MixpanelImport({
-  onSubmit,
-  isPending,
-  organizationId,
-}: MixpanelImportProps) {
-  const trpc = useTRPC();
+function MixpanelImport({ onSubmit, isPending }: MixpanelImportProps) {
   const form = useForm<MixpanelFormData>({
     resolver: zodResolver(zMixpanelImportConfig),
     defaultValues: {
@@ -139,23 +364,6 @@ function MixpanelImport({
       to: '',
     },
   });
-
-  const handleDateRangeSelect = () => {
-    pushModal('DateRangerPicker', {
-      startDate: form.getValues('from')
-        ? new Date(form.getValues('from'))
-        : undefined,
-      endDate: form.getValues('to')
-        ? new Date(form.getValues('to'))
-        : undefined,
-      onChange: ({ startDate, endDate }) => {
-        form.setValue('from', format(startDate, 'yyyy-MM-dd'));
-        form.setValue('to', format(endDate, 'yyyy-MM-dd'));
-        form.trigger('from');
-        form.trigger('to');
-      },
-    });
-  };
 
   const handleSubmit = form.handleSubmit((data) => {
     onSubmit(data);
@@ -186,35 +394,18 @@ function MixpanelImport({
           {...form.register('projectId')}
         />
 
-        <WithLabel
-          info={
-            form.getValues('from') && form.getValues('to')
-              ? undefined
-              : 'Select the date range for importing data'
+        <DateRangeField
+          error={
+            form.formState.errors.from?.message ??
+            form.formState.errors.to?.message
           }
-          label="Date Range"
-        >
-          <Button
-            className={cn(
-              'w-full justify-start text-left font-normal',
-              !(form.getValues('from') && form.getValues('to')) &&
-                'text-muted-foreground'
-            )}
-            onClick={handleDateRangeSelect}
-            type="button"
-            variant="outline"
-          >
-            <CalendarIcon className="mr-2 h-4 w-4" />
-            {form.getValues('from') && form.getValues('to') ? (
-              <>
-                {format(new Date(form.getValues('from')), 'LLL dd, y')} -{' '}
-                {format(new Date(form.getValues('to')), 'LLL dd, y')}
-              </>
-            ) : (
-              <span>Pick a date range</span>
-            )}
-          </Button>
-        </WithLabel>
+          from={form.watch('from')}
+          onChange={({ from, to }) => {
+            form.setValue('from', from);
+            form.setValue('to', to, { shouldValidate: true });
+          }}
+          to={form.watch('to')}
+        />
 
         <InputWithLabel
           error={form.formState.errors.mapScreenViewProperty?.message}
@@ -277,23 +468,6 @@ function AmplitudeImport({ onSubmit, isPending }: AmplitudeImportProps) {
     },
   });
 
-  const handleDateRangeSelect = () => {
-    pushModal('DateRangerPicker', {
-      startDate: form.getValues('from')
-        ? new Date(form.getValues('from'))
-        : undefined,
-      endDate: form.getValues('to')
-        ? new Date(form.getValues('to'))
-        : undefined,
-      onChange: ({ startDate, endDate }) => {
-        form.setValue('from', format(startDate, 'yyyy-MM-dd'));
-        form.setValue('to', format(endDate, 'yyyy-MM-dd'));
-        form.trigger('from');
-        form.trigger('to');
-      },
-    });
-  };
-
   const handleSubmit = form.handleSubmit((data) => {
     onSubmit(data);
   });
@@ -317,35 +491,18 @@ function AmplitudeImport({ onSubmit, isPending }: AmplitudeImportProps) {
           {...form.register('secretKey')}
         />
 
-        <WithLabel
-          info={
-            form.getValues('from') && form.getValues('to')
-              ? undefined
-              : 'Select the date range for importing data'
+        <DateRangeField
+          error={
+            form.formState.errors.from?.message ??
+            form.formState.errors.to?.message
           }
-          label="Date Range"
-        >
-          <Button
-            className={cn(
-              'w-full justify-start text-left font-normal',
-              !(form.getValues('from') && form.getValues('to')) &&
-                'text-muted-foreground'
-            )}
-            onClick={handleDateRangeSelect}
-            type="button"
-            variant="outline"
-          >
-            <CalendarIcon className="mr-2 h-4 w-4" />
-            {form.getValues('from') && form.getValues('to') ? (
-              <>
-                {format(new Date(form.getValues('from')), 'LLL dd, y')} -{' '}
-                {format(new Date(form.getValues('to')), 'LLL dd, y')}
-              </>
-            ) : (
-              <span>Pick a date range</span>
-            )}
-          </Button>
-        </WithLabel>
+          from={form.watch('from')}
+          onChange={({ from, to }) => {
+            form.setValue('from', from);
+            form.setValue('to', to, { shouldValidate: true });
+          }}
+          to={form.watch('to')}
+        />
 
         <InputWithLabel
           error={form.formState.errors.mapScreenViewProperty?.message}
@@ -421,6 +578,27 @@ export default function AddImport({ provider, name }: AddImportProps) {
   return (
     <ModalContent>
       <ModalHeader title={`Import from ${name}`} />
+
+      {provider === 'openpanel' && (
+        <OpenPanelImport
+          isPending={createImport.isPending}
+          onSubmit={handleImportSubmit}
+        />
+      )}
+
+      {provider === 'matomo' && (
+        <MatomoImport
+          isPending={createImport.isPending}
+          onSubmit={handleImportSubmit}
+        />
+      )}
+
+      {provider === 'plausible' && (
+        <PlausibleImport
+          isPending={createImport.isPending}
+          onSubmit={handleImportSubmit}
+        />
+      )}
 
       {provider === 'umami' && (
         <UmamiImport

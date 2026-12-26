@@ -58,6 +58,10 @@ export default defineConfig({
           link: '/getting-started/openpanel',
         },
         {
+          text: 'Import your history',
+          link: '/getting-started/import',
+        },
+        {
           text: 'Coming from Cloudflare Web Analytics',
           link: '/getting-started/cloudflare-web-analytics',
         },

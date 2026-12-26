@@ -162,7 +162,11 @@ export function buildImportedSession(
     exit_path: last.path ?? '',
     screen_view_count: screenViews,
     event_count: ordered.length - screenViews,
-    revenue: 0,
+    revenue: ordered.reduce(
+      (sum, event) =>
+        event.name === 'revenue' ? sum + (event.revenue ?? 0) : sum,
+      0
+    ),
     duration,
     country: first.country ?? '',
     region: first.region ?? '',

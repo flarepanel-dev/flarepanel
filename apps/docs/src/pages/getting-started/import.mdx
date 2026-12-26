@@ -1,0 +1,69 @@
+---
+# Ask AI and feedback need a server; this site is static.
+showAskAi: false
+showFeedback: false
+title: Import your history
+description: 'Bring your history into FlarePanel from OpenPanel, Plausible, Matomo, Umami, Mixpanel or Amplitude, and see what each one can and cannot carry over.'
+---
+
+# Import your history
+
+Open a project's **Settings → Imports**, choose the tool you come from, and start the import. It runs in the background, and the page shows its progress. You can keep tracking while it runs.
+
+Import each period once, and end it the day before you started tracking with FlarePanel. A period that is imported twice, or tracked by both, is counted twice.
+
+| From | You need | What you get |
+|---|---|---|
+| OpenPanel | Project ID and a `read` client | Every event, visit and person |
+| Matomo | Address, site ID and an auth token | Every visit with its page views, events, goals and orders |
+| Plausible | The export ZIP at a URL | Daily totals (see [below](#plausible)) |
+| Umami | The export CSV at a URL | Every visit and event |
+| Mixpanel | Service account and project ID | Every event and person |
+| Amplitude | API key and secret key | Every event and person |
+
+FlarePanel reads from the tool over the internet, so its address or the file's URL must be public. Your own server's `localhost` or a private network address is refused.
+
+## OpenPanel
+
+This works for OpenPanel Cloud and for a self-hosted OpenPanel.
+
+1. In OpenPanel, open the project's **Settings → Clients** and create a client of type **read**. Copy its ID and secret.
+2. Copy the project ID from the project's settings.
+3. In FlarePanel, choose **OpenPanel** and enter them with the dates. For a self-hosted OpenPanel, change the **API URL** to the address of its API.
+
+Events keep their properties, amounts, groups and visits. People keep their name, email and properties. Dashboards, reports, funnels, cohorts, session recordings and the names of groups are not part of the import.
+
+Then [point your SDK at FlarePanel](/getting-started/openpanel).
+
+## Matomo
+
+1. In Matomo, open **Administration → Personal → Security** and create an auth token. A user with **view** access to the site is enough.
+2. Find the site ID under **Administration → Websites → Manage**.
+3. In FlarePanel, choose **Matomo** and enter the address you open Matomo at, the site ID, the token and the dates.
+
+Matomo deletes old visits when it is set up to (**Administration → Privacy → Anonymize data**). Only visits it still has can be imported, even when its reports go back further.
+
+Orders become revenue. A goal becomes an event with the goal's name, and its value is a property, so an order that is also a goal is not counted twice. Crashes, heatmaps, session recordings and form analytics are left out.
+
+## Plausible
+
+1. In Plausible, open **Site Settings → Imports & Exports** and export your data. You get a ZIP file.
+2. Put it at a URL FlarePanel can read, such as a bucket link that expires.
+3. In FlarePanel, choose **Plausible** and enter the URL.
+
+Plausible exports totals per day, not visits. FlarePanel writes visits that add up to those totals, which means:
+
+- **Kept:** visitors, visits, page views, bounces and time on site per day, and each day's split by page, source, campaign, country, region, device, browser and operating system. Custom events keep their number.
+- **Estimated:** anything that combines two of those, such as pages by country, and the order of pages within a visit. Do not use funnels, user flows or retention for the imported days.
+- **Longer periods:** Plausible counts visitors per day, so a person who came on two days counts as two visitors.
+- **Left out:** cities and custom event properties.
+
+On Cloudflare the ZIP can be up to 10 MB. Export a shorter period if yours is larger.
+
+## Umami
+
+Enter the URL of your exported CSV file, and choose which FlarePanel project each Umami website goes to.
+
+## Mixpanel and Amplitude
+
+Enter the credentials, the dates and the data center your project uses. **Screen View Property** is the property that holds the name of the screen, if you track an app.

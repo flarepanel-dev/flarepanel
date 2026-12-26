@@ -135,12 +135,11 @@ export const op = new FlarePanel({
         <li>Server SDKs with a client secret: same headers.</li>
       </ul>
 
-      <h2>What does not carry over</h2>
+      <h2>Your history</h2>
       <p>
-        Your existing OpenPanel data is not imported. FlarePanel starts counting
-        from the first event it receives, and your OpenPanel history stays where
-        it is. If you have history in Umami, Mixpanel or Amplitude, FlarePanel
-        can import it under a project’s <strong>Settings → Imports</strong>.
+        Import your OpenPanel events and people under a project’s{' '}
+        <strong>Settings → Imports</strong>, with the project ID and a client of
+        type read. Dashboards, reports and session recordings do not carry over.
       </p>
 
       <h2>What to check after switching</h2>

@@ -126,6 +126,33 @@ test('list never returns provider credentials or a presigned query string', asyn
           projectMapper: [],
         },
       },
+      {
+        id: 'imp_4',
+        projectId: 'proj_1',
+        config: {
+          provider: 'openpanel',
+          type: 'api',
+          apiUrl: 'https://name:url-password@api.openpanel.dev',
+          clientId: 'client-id',
+          clientSecret: 'op-secret',
+          projectId: 'source',
+          from: '2025-01-01',
+          to: '2025-01-31',
+        },
+      },
+      {
+        id: 'imp_5',
+        projectId: 'proj_1',
+        config: {
+          provider: 'matomo',
+          type: 'api',
+          apiUrl: 'https://matomo.example.com/index.php?token_auth=url-token',
+          token: 'matomo-token',
+          siteId: '1',
+          from: '2025-01-01',
+          to: '2025-01-31',
+        },
+      },
     ])
   );
   const t = memberCaller({ db: { import: { findMany } } });
@@ -135,7 +162,16 @@ test('list never returns provider credentials or a presigned query string', asyn
 
   expect(findMany).toHaveBeenCalledTimes(1);
   const serialized = JSON.stringify(imports);
-  for (const secret of ['svc-account', 'svc-secret', 'amp-key', 'amp-secret']) {
+  for (const secret of [
+    'svc-account',
+    'svc-secret',
+    'amp-key',
+    'amp-secret',
+    'op-secret',
+    'url-password',
+    'matomo-token',
+    'url-token',
+  ]) {
     expect(serialized).not.toContain(secret);
   }
   expect(imports[2]?.config).toMatchObject({

@@ -51,6 +51,9 @@ export async function insertImportBatch(
   const now = formatClickhouseDate(new Date());
   const rows = events.map((event) => ({
     ...event,
+    // The column holds whole cents; a file can hold anything.
+    revenue: Math.max(0, Math.round(event.revenue ?? 0)),
+    groups: event.groups ?? [],
     import_id: importId,
     import_status: 'pending',
     imported_at: event.imported_at || now,
@@ -127,7 +130,7 @@ export async function generateGapBasedSessionIds(
         session_id, path, origin, referrer, referrer_name, referrer_type,
         duration, properties, created_at, country, city, region,
         longitude, latitude, os, os_version, browser, browser_version,
-        device, brand, model, imported_at
+        device, brand, model, imported_at, revenue, groups
       FROM ${TABLE_NAMES.events_imports}
       WHERE import_id = {importId:String}
         AND session_id = ''
@@ -476,14 +479,15 @@ export async function moveImportsToProduction(
       session_id, path, origin, referrer, referrer_name, referrer_type,
       duration, properties, created_at, country, city, region,
       longitude, latitude, os, os_version, browser, browser_version,
-      device, brand, model, imported_at, inserted_at
+      device, brand, model, imported_at, revenue, groups, inserted_at
     )
     SELECT
       id, name, sdk_name, sdk_version, device_id, profile_id, project_id,
       session_id, path, origin, referrer, referrer_name, referrer_type,
       duration, properties, created_at, country, city, region,
       longitude, latitude, os, os_version, browser, browser_version,
-      device, brand, model, imported_at, now64(3) AS inserted_at
+      device, brand, model, imported_at, revenue, groups,
+      now64(3) AS inserted_at
     FROM ${TABLE_NAMES.events_imports}
     WHERE ${whereClause}
     ORDER BY created_at ASC
@@ -560,7 +564,7 @@ export async function backfillSessionsToProduction(
         argMaxIf(e.origin, e.created_at, e.name = 'session_end' OR e.name = 'screen_view') as exit_origin,
         argMaxIf(e.path, e.created_at, e.name = 'session_end' OR e.name = 'screen_view') as exit_path,
         countIf(e.name = 'screen_view') as screen_view_count,
-        0 as revenue,
+        sumIf(e.revenue, e.name = 'revenue') as revenue,
         countIf(e.name != 'screen_view' AND e.name != 'session_start' AND e.name != 'session_end') as event_count,
         sumIf(e.duration, name = 'session_end') AS duration,
         argMinIf(e.country, e.created_at, e.name = 'session_start') as country,
@@ -812,6 +816,18 @@ export async function createImportProvider(
   jobLogger: Logger
 ): Promise<RunnableProvider> {
   switch (config.provider) {
+    case 'openpanel': {
+      const { OpenPanelProvider } = await import('./src/providers/openpanel');
+      return new OpenPanelProvider(projectId, config, jobLogger);
+    }
+    case 'matomo': {
+      const { MatomoProvider } = await import('./src/providers/matomo');
+      return new MatomoProvider(projectId, config, jobLogger);
+    }
+    case 'plausible': {
+      const { PlausibleProvider } = await import('./src/providers/plausible');
+      return new PlausibleProvider(projectId, config, jobLogger);
+    }
     case 'umami': {
       const { UmamiProvider } = await import('./src/providers/umami');
       return new UmamiProvider(projectId, config, jobLogger);
@@ -1163,6 +1179,14 @@ export async function insertRawEventsBatch(
 /** Provider credentials are write-only: the worker needs them, a project reader does not. */
 function toPublicImportConfig(config: IImportConfig) {
   switch (config.provider) {
+    case 'openpanel': {
+      const { clientSecret: _clientSecret, ...rest } = config;
+      return { ...rest, apiUrl: stripUrlCredentials(config.apiUrl) };
+    }
+    case 'matomo': {
+      const { token: _token, ...rest } = config;
+      return { ...rest, apiUrl: stripUrlCredentials(config.apiUrl) };
+    }
     case 'amplitude': {
       const { apiKey: _apiKey, secretKey: _secretKey, ...rest } = config;
       return rest;
