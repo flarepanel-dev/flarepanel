@@ -149,6 +149,19 @@ describe('OpenPanelProvider', () => {
     ).rejects.toThrow('Check the address');
   });
 
+  test('stops at an empty page, whatever page count the server claims', async () => {
+    const source = server([
+      page([event()], 1_000_000),
+      page([], 1_000_000),
+      page([]),
+    ]);
+    const events = await collect(
+      new OpenPanelProvider('p1', config, undefined, source.network)
+    );
+    expect(events).toHaveLength(1);
+    expect(source.calls).toHaveLength(3);
+  });
+
   test('gives a day as JSON lines', async () => {
     const source = server([page([event({ id: 'a' }), event({ id: 'b' })])]);
     const provider = new OpenPanelProvider(

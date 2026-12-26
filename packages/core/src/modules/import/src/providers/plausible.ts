@@ -31,6 +31,15 @@ import { readZip } from '../web-unzip';
 const MAX_ARCHIVE_BYTES = isWorkersRuntime()
   ? 10 * 1024 * 1024
   : 200 * 1024 * 1024;
+/** All tables together. Parsed rows take several times their size in memory. */
+const MAX_UNPACKED_BYTES = isWorkersRuntime()
+  ? 15 * 1024 * 1024
+  : 200 * 1024 * 1024;
+/**
+ * The totals are numbers in a file anybody can write, and each one becomes
+ * that many events. Far above a real site's day, far below an endless import.
+ */
+const MAX_DAY_EVENTS = 2_000_000;
 const DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
 const SECONDS_PER_DAY = 24 * 60 * 60;
 const LONGEST_VISIT_SECONDS = 4 * 60 * 60;
@@ -100,9 +109,11 @@ const value = (row: Record<string, string> | undefined, column: string) => {
 
 /** Reads the archive into days, oldest first. */
 export async function readPlausibleArchive(
-  archive: Uint8Array
+  archive: Uint8Array,
+  maxUnpackedBytes = MAX_UNPACKED_BYTES
 ): Promise<PlausibleDay[]> {
   const days = new Map<string, PlausibleDay>();
+  let bytesLeft = maxUnpackedBytes;
   let found = false;
   for (const entry of readZip(archive)) {
     const table = entry.name.match(TABLE_FILE)?.[1] as Table | undefined;
@@ -110,7 +121,9 @@ export async function readPlausibleArchive(
       continue;
     }
     found = true;
-    const rows = parse(Buffer.from(await entry.read()), {
+    const content = await entry.read(bytesLeft);
+    bytesLeft -= content.length;
+    const rows = parse(Buffer.from(content), {
       columns: true,
       bom: true,
       skip_empty_lines: true,
@@ -185,6 +198,15 @@ export function* expandPlausibleDay(
   const visits = count(totals, 'visits');
   if (visits === 0) {
     return;
+  }
+  const events = (day.custom_events ?? []).reduce(
+    (sum, row) => sum + count(row, 'events'),
+    0
+  );
+  if (visits + count(totals, 'pageviews') + events > MAX_DAY_EVENTS) {
+    throw new Error(
+      `${day.date} has more than ${MAX_DAY_EVENTS} visits, page views and events, which is more than an import can hold`
+    );
   }
   const visitors = Math.min(visits, count(totals, 'visitors') || visits);
   const views = count(totals, 'pageviews');

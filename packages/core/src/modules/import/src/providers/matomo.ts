@@ -202,15 +202,17 @@ export class MatomoProvider extends BaseImportProvider<MatomoRawEvent> {
     for (let offset = 0; ; offset += VISITS_PER_PAGE) {
       const visits = await this.page(day, offset);
       this.logger?.info({ day, offset, visits: visits.length }, 'Read visits');
-      // Matomo can leave visits out of a page, so only an empty one is the end.
-      if (visits.length === 0) {
-        return;
-      }
+      // Matomo can leave visits out of a page, so a short one is not the end.
+      const before = seen.size;
       for (const { actionDetails, ...visit } of visits) {
         if (!seen.has(visit.idVisit)) {
           seen.add(visit.idVisit);
           yield* visitEvents(visit, actionDetails);
         }
+      }
+      // Empty, or a server that answers every page with the same visits.
+      if (seen.size === before) {
+        return;
       }
     }
   }

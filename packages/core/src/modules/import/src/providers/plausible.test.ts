@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { deflateRawSync } from 'node:zlib';
 import {
   expandPlausibleDay,
   type PlausibleDay,
   PlausibleProvider,
+  readPlausibleArchive,
 } from './plausible';
 
 const provider = new PlausibleProvider('p1', {
@@ -164,5 +166,57 @@ describe('PlausibleProvider', () => {
       country: '',
     });
     expect([...expandPlausibleDay({ date: '2025-01-12' })]).toEqual([]);
+  });
+
+  test('refuses a day no site has, before it writes one event', () => {
+    for (const totals of [
+      { visits: '1', pageviews: '1000000000000' },
+      { visits: '1000000000000', pageviews: '1' },
+    ]) {
+      expect(() =>
+        expandPlausibleDay({ date: '2025-01-13', visitors: [totals] }).next()
+      ).toThrow('more than an import can hold');
+    }
+    expect(() =>
+      expandPlausibleDay({
+        date: '2025-01-13',
+        visitors: [{ visits: '1', pageviews: '1' }],
+        custom_events: [{ name: 'x', events: '1000000000000' }],
+      }).next()
+    ).toThrow('more than an import can hold');
+  });
+
+  test('stops unpacking a small ZIP that grows without end', async () => {
+    const name = 'imported_pages.csv';
+    const text = Buffer.from(`date,page\n${'0'.repeat(500_000)}`);
+    const packed = deflateRawSync(text);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04_03_4b_50, 0);
+    local.writeUInt16LE(8, 8);
+    local.writeUInt32LE(packed.length, 18);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02_01_4b_50, 0);
+    central.writeUInt16LE(8, 10);
+    central.writeUInt32LE(packed.length, 20);
+    central.writeUInt16LE(name.length, 28);
+    const end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06_05_4b_50, 0);
+    end.writeUInt16LE(1, 10);
+    end.writeUInt32LE(30 + name.length + packed.length, 16);
+    const archive = new Uint8Array(
+      Buffer.concat([
+        local,
+        Buffer.from(name),
+        packed,
+        central,
+        Buffer.from(name),
+        end,
+      ])
+    );
+    expect(archive.length).toBeLessThan(2000);
+    await expect(readPlausibleArchive(archive, 100_000)).rejects.toThrow(
+      'too large once it is unpacked'
+    );
   });
 });

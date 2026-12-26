@@ -13,17 +13,44 @@ const EOCD_MAX_SEARCH = 22 + 0xff_ff;
 
 export interface ZipEntry {
   name: string;
-  read(): Promise<Uint8Array>;
+  /** Unpacks the file; throws once it grows past `maxBytes`. */
+  read(maxBytes?: number): Promise<Uint8Array>;
+}
+
+/** A small archive can unpack to more than the memory there is. */
+async function readWithin(
+  stream: ReadableStream<Uint8Array>,
+  maxBytes: number
+): Promise<Uint8Array> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = stream.getReader();
+  for (let next = await reader.read(); !next.done; next = await reader.read()) {
+    size += next.value.length;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new Error('The file is too large once it is unpacked');
+    }
+    chunks.push(next.value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
 }
 
 async function pipeThrough(
   bytes: Uint8Array,
-  format: 'gzip' | 'deflate-raw'
+  format: 'gzip' | 'deflate-raw',
+  maxBytes = Number.POSITIVE_INFINITY
 ): Promise<Uint8Array> {
   const stream = new Blob([bytes as Uint8Array<ArrayBuffer>])
     .stream()
     .pipeThrough(new DecompressionStream(format));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  return readWithin(stream as ReadableStream<Uint8Array>, maxBytes);
 }
 
 export function isGzip(bytes: Uint8Array): boolean {
@@ -71,7 +98,7 @@ export function readZip(bytes: Uint8Array): ZipEntry[] {
     }
     entries.push({
       name,
-      read: async () => {
+      read: async (maxBytes) => {
         if (view.getUint32(localOffset, true) !== LOCAL_SIGNATURE) {
           throw new Error(`Corrupt ZIP entry ${name}`);
         }
@@ -82,10 +109,13 @@ export function readZip(bytes: Uint8Array): ZipEntry[] {
           view.getUint16(localOffset + 28, true);
         const data = bytes.subarray(start, start + compressedSize);
         if (method === STORED) {
+          if (maxBytes !== undefined && data.length > maxBytes) {
+            throw new Error('The file is too large once it is unpacked');
+          }
           return data;
         }
         if (method === DEFLATED) {
-          return pipeThrough(data, 'deflate-raw');
+          return pipeThrough(data, 'deflate-raw', maxBytes);
         }
         throw new Error(`Unsupported ZIP compression method ${method}`);
       },

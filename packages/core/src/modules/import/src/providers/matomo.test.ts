@@ -109,6 +109,16 @@ describe('MatomoProvider', () => {
     expect(source.bodies[0]?.get('idSite')).toBe('3');
   });
 
+  test('stops when the server repeats the same visits', async () => {
+    const { source } = await collect([
+      [visit()],
+      [visit()],
+      [visit()],
+      [visit()],
+    ]);
+    expect(source.urls).toHaveLength(2);
+  });
+
   test('turns a visit into events in UTC', async () => {
     const { events, provider } = await collect([[visit()]]);
     expect(events.every((raw) => provider.validate(raw))).toBe(true);

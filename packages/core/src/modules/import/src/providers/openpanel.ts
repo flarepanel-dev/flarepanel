@@ -18,6 +18,8 @@ import { type FetchJsonOptions, fetchJson, jsonLines } from '../fetch-json';
 
 /** The export API's own maximum. */
 const PAGE_SIZE = 1000;
+/** Ten million events a day; the page count is the other server's word. */
+const MAX_PAGES_PER_DAY = 10_000;
 /** Columns the export leaves out unless they are asked for. */
 const INCLUDES = [
   'properties',
@@ -143,7 +145,10 @@ export class OpenPanelProvider extends BaseImportProvider<OpenPanelRawEvent> {
     let pages = 1;
     for (let page = 1; page <= pages; page++) {
       const result = await this.page(`${day}T00:00:00.000Z`, end, page);
-      pages = result.meta.pages;
+      pages = Math.min(result.meta.pages, MAX_PAGES_PER_DAY);
+      if (result.data.length === 0) {
+        return;
+      }
       this.logger?.info({ day, page, pages }, 'Read OpenPanel export page');
       for (const raw of result.data) {
         const event = raw as OpenPanelRawEvent;
