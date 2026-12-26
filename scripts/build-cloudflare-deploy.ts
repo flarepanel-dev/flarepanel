@@ -45,8 +45,7 @@ const wranglerVersion = String(
     .devDependencies?.wrangler ?? 'latest'
 ).replace(/^[\^~]/, '');
 const appVersion = String(
-  JSON.parse(readFileSync(join(root, 'apps/start/package.json'), 'utf8'))
-    .version ?? '1.0.0'
+  JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version
 );
 
 function stripJsonComments(text: string): string {

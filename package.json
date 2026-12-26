@@ -1,9 +1,9 @@
 {
   "name": "@flarepanel/root",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "private": true,
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "author": "Carl-Gerhard Lindesvärd",
   "engines": {
     "bun": ">=1.4.4",
