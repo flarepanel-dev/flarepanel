@@ -1,0 +1,37 @@
+name: Self-hosting help
+description: Installing, upgrading or running your own FlarePanel
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The guides: [Cloudflare](https://docs.flarepanel.dev/self-hosting/deploy) · [your own server](https://docs.flarepanel.dev/self-hosting/server).
+        This repository is public: leave out secrets and the contents of your `.env`.
+  - type: dropdown
+    id: install
+    attributes:
+      label: Which install?
+      options:
+        - Cloudflare, with the deploy buttons
+        - Cloudflare, with wrangler
+        - Docker on my own server
+        - Dokploy or another panel
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: 1.1.0
+  - type: textarea
+    id: question
+    attributes:
+      label: What did you do, and where did it stop?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "Docker: `docker compose ps` and `docker compose logs --tail 100`. Remove anything private first."
+      render: text
