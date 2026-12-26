@@ -15,6 +15,8 @@ one side only: see [What differs](#what-differs).
 
 - A Linux server with Docker and the Compose plugin, 4 GB of memory or more
   (ClickHouse and Redpanda take most of it) and a disk sized for your events.
+  With the [small server settings](#a-small-server), 2 GB is enough for a few
+  small sites.
 - Two hostnames pointing at the server, one for the dashboard and one for the
   API, for example `analytics.example.com` and `api.analytics.example.com`.
 
@@ -52,6 +54,21 @@ invitation.
 Leave out `--profile proxy`. The dashboard then listens on `127.0.0.1:3300`
 and the API on `127.0.0.1:3333`; point your proxy at them. The API serves
 WebSockets under `/live/`, so the proxy must pass upgrade requests through.
+
+### A small server
+
+On a server with 2 GB of memory, add this line to `.env` before you start:
+
+```bash
+COMPOSE_FILE=docker-compose.yml:docker-compose.small.yml
+```
+
+It gives each service a memory limit and ClickHouse smaller caches. Add 2 GB of
+swap too, so a short peak slows the server down instead of stopping a service.
+In our test the services used about 900 MB together with 2 million events
+stored, and took 6,000 events in five seconds. Reports over a long period are
+slower. If one fails with a memory error, choose a shorter period, or a server
+with 4 GB and take the line out again.
 
 ## Point your SDKs at it
 

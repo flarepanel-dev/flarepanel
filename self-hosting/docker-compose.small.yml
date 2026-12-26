@@ -1,0 +1,38 @@
+# Settings for a server with 2 GB of memory. Turn them on in .env:
+#
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.small.yml
+#
+# Every container gets a limit, so one busy service cannot take the memory of
+# the others. A limit is a ceiling, not what the service normally uses.
+
+services:
+  redis:
+    mem_limit: 96m
+
+  clickhouse:
+    mem_limit: 900m
+    volumes:
+      - ./clickhouse/small.xml:/etc/clickhouse-server/config.d/small.xml:ro
+      - ./clickhouse/small-users.xml:/etc/clickhouse-server/users.d/small.xml:ro
+
+  redpanda:
+    mem_limit: 450m
+    # The same as in docker-compose.yml, except for the memory.
+    command:
+      - redpanda
+      - start
+      - --kafka-addr=internal://0.0.0.0:9092
+      - --advertise-kafka-addr=internal://redpanda:9092
+      - --rpc-addr=0.0.0.0:33145
+      - --advertise-rpc-addr=redpanda:33145
+      - --smp=1
+      - --memory=320M
+      - --reserve-memory=0M
+      - --mode=dev-container
+      - --default-log-level=warn
+
+  app:
+    mem_limit: 512m
+
+  dashboard:
+    mem_limit: 256m
