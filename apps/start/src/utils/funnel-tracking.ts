@@ -13,6 +13,7 @@ import { op } from '@/utils/op';
  * onboarding_dashboard_opened. Everything else explains the gaps.
  */
 export type FunnelEvent =
+  | 'demo_signup_clicked'
   | 'auth_page_viewed'
   | 'auth_provider_clicked'
   | 'auth_form_invalid'
