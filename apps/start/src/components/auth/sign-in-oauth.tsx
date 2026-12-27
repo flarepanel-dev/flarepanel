@@ -76,6 +76,11 @@ export function SignInOAuth({
           provider,
           callbackURL: dashboardUrl,
           errorCallbackURL: `${dashboardUrl}/login`,
+          // Only an account created just now lands here, so the next page can
+          // report the sign-up. An invited person goes to their workspace.
+          newUserCallbackURL: inviteId
+            ? undefined
+            : `${dashboardUrl}/onboarding/project?signup=${provider}`,
           additionalData: inviteId ? { inviteId } : undefined,
         })
       ),

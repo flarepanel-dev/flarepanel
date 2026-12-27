@@ -44,6 +44,8 @@ import { isSignedIn } from '@/utils/route-session';
 
 const validateSearch = z.object({
   inviteId: z.string().optional(),
+  /** Set by the Google or GitHub sign-up that just created the account. */
+  signup: z.enum(['google', 'github']).optional().catch(undefined),
 });
 export const Route = createFileRoute('/_steps/onboarding/project')({
   component: Component,
@@ -123,6 +125,7 @@ function Component() {
     trpc.organization.list.queryOptions(undefined, { initialData: [] })
   );
   const navigate = useNavigate();
+  const { signup } = Route.useSearch();
   const secondsOnStep = useSecondsOnStep();
   const mutation = useMutation(
     trpc.onboarding.project.mutationOptions({
@@ -194,6 +197,25 @@ function Component() {
   const [showWorkspaceSettings, setShowWorkspaceSettings] = useState(false);
   const [showCorsInput, setShowCorsInput] = useState(false);
   const autoOrigin = useRef<string | null>(null);
+
+  // Reported once: the parameter goes, so a reload is not a second sign-up.
+  const signupReported = useRef(false);
+  useEffect(() => {
+    if (!signup || signupReported.current) {
+      return;
+    }
+    signupReported.current = true;
+    trackFunnel('auth_signup_succeeded', {
+      provider: signup,
+      hasInvite: false,
+      verificationRequired: false,
+    });
+    navigate({
+      to: '/onboarding/project',
+      search: (previous) => ({ ...previous, signup: undefined }),
+      replace: true,
+    });
+  }, [signup, navigate]);
 
   useEffect(() => {
     trackFunnel('onboarding_project_viewed', { hasWorkspaces });

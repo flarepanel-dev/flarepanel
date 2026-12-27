@@ -19,7 +19,10 @@ import OverviewTopSources from '@/components/overview/overview-top-sources';
 import OverviewUserJourney from '@/components/overview/overview-user-journey';
 import OverviewWeeklyTrends from '@/components/overview/overview-weekly-trends';
 import { PageHeader } from '@/components/page-header';
-import { DemoShareBanner } from '@/components/share/demo-share-banner';
+import {
+  DemoShareBanner,
+  DemoShareEnd,
+} from '@/components/share/demo-share-banner';
 import { useTRPC } from '@/integrations/trpc/react';
 
 const shareSearchSchema = z.object({
@@ -141,6 +144,7 @@ function RouteComponent() {
           <OverviewUserJourney projectId={projectId} shareId={shareId} />
         </LazyComponent>
       </div>
+      <DemoShareEnd shareId={shareId} />
     </div>
   );
 }
