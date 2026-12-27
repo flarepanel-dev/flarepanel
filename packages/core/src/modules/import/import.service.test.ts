@@ -199,3 +199,37 @@ test('ImportService.enqueue adds the import job onto the import queue', async ()
     },
   ]);
 });
+
+test('a completed import drops its credentials, a failed one keeps them for a retry', async () => {
+  importUpdate.mockClear();
+  const config = {
+    provider: 'matomo',
+    type: 'api',
+    apiUrl: 'https://matomo.example.com',
+    token: 'enc:sealed',
+    siteId: '1',
+    from: '2025-01-01',
+    to: '2025-01-31',
+  };
+  const withRecord = {
+    ...deps,
+    db: {
+      import: { update: importUpdate, findUnique: async () => ({ config }) },
+    },
+  } as unknown as typeof deps;
+  const progress = { updateProgress: () => undefined };
+
+  await updateImportStatus(withRecord, stubLogger(), progress, 'imp_1', {
+    step: 'completed',
+  });
+  await updateImportStatus(withRecord, stubLogger(), progress, 'imp_1', {
+    step: 'failed',
+    errorMessage: 'boom',
+  });
+
+  const [completed, failed] = importUpdate.mock.calls.map(
+    ([{ data }]) => data as { config?: unknown }
+  );
+  expect(completed?.config).toEqual({ ...config, token: '' });
+  expect(failed).not.toHaveProperty('config');
+});

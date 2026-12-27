@@ -1,4 +1,5 @@
 import { expect, mock, test } from 'bun:test';
+import { testCoreConfig } from '../../../test/config-fixture';
 import { stubHttpCtx } from '../../../test/rpc-fixtures';
 import { makeTrpcContext } from '../../rpc/base';
 import { TRPCForbiddenError } from '../../rpc/errors';
@@ -200,6 +201,61 @@ test('create refuses an Umami mapping into a project the caller cannot write', a
     userId: 'user_1',
     projectId: 'proj_other',
     level: 'write',
+  });
+  expect(create).not.toHaveBeenCalled();
+});
+
+const MATOMO = {
+  provider: 'matomo' as const,
+  type: 'api' as const,
+  apiUrl: 'https://matomo.example.com',
+  token: 'matomo-token',
+  siteId: '1',
+  from: '2025-01-01',
+  to: '2025-01-31',
+};
+
+function createCaller(encryptionKey: string | undefined) {
+  const create = mock(({ data }: { data: Record<string, unknown> }) =>
+    Promise.resolve({ id: 'imp_1', ...data })
+  );
+  const t = memberCaller({
+    config: { ...testCoreConfig(), encryptionKey },
+    services: {
+      auth: { requireProjectAccess: () => Promise.resolve({ level: 'write' }) },
+      import: { enqueue: () => Promise.resolve('job_1') },
+    },
+    db: {
+      import: { create, update: () => Promise.resolve({}) },
+      organization: { findFirst: () => Promise.resolve({ isActive: true }) },
+    },
+  });
+  return { create, caller: t.caller };
+}
+
+test('create stores the credential encrypted', async () => {
+  const { create, caller } = createCaller('ab'.repeat(32));
+  await (await caller()).create({
+    projectId: 'proj_1',
+    provider: 'matomo',
+    config: MATOMO,
+  });
+  const stored = JSON.stringify(create.mock.calls[0]?.[0]);
+  expect(stored).not.toContain('matomo-token');
+  expect(stored).toContain('enc:');
+});
+
+test('create refuses a credential when the server has no usable key', async () => {
+  const { create, caller } = createCaller('ab'.repeat(16));
+  await expect(
+    (await caller()).create({
+      projectId: 'proj_1',
+      provider: 'matomo',
+      config: MATOMO,
+    })
+  ).rejects.toMatchObject({
+    code: 'BAD_REQUEST',
+    message: expect.stringContaining('ENCRYPTION_KEY'),
   });
   expect(create).not.toHaveBeenCalled();
 });

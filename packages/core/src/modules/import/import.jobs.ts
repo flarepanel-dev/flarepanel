@@ -8,6 +8,7 @@
 import { z } from 'zod';
 import { defineJob } from '../../jobs/define';
 import { createImportProvider, updateImportStatus } from './import.service';
+import { openImportConfig } from './src/credentials';
 import {
   runWorkersImportStep,
   type WorkersImportProvider,
@@ -29,7 +30,7 @@ export const importQueueJobs = {
           createProvider: async (projectId, config) =>
             (await createImportProvider(
               projectId,
-              config,
+              openImportConfig(ctx.config.encryptionKey, config),
               logger
             )) as unknown as WorkersImportProvider,
           progress: (options) =>
