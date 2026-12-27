@@ -15,6 +15,7 @@ import { getReplicatedTableName, TABLE_NAMES } from '../../shared/ch-tables';
 import type { IClickhouseEvent } from '../event/event.service';
 import type { IClickhouseProfile } from '../profile/profile.service';
 import type { IImportConfig } from './import.constants';
+import { openImportConfig, withoutImportSecrets } from './src/credentials';
 
 const DEFAULT_BATCH_SIZE = 5000;
 const SESSION_BATCH_SIZE = 5000;
@@ -757,6 +758,18 @@ export async function updateImportStatus(
 
   await progress.updateProgress(data);
 
+  // A completed import never runs again, so the keys to the other tool go. A
+  // failed one keeps them, encrypted, for a retry.
+  if (options.step === 'completed') {
+    const record = await db.import.findUnique({
+      where: { id: importId },
+      select: { config: true },
+    });
+    if (record) {
+      data.config = withoutImportSecrets(record.config);
+    }
+  }
+
   await db.import.update({
     where: { id: importId },
     data,
@@ -874,7 +887,7 @@ export async function runImportJob(
 
   const providerInstance = await createImportProvider(
     record.projectId,
-    record.config,
+    openImportConfig(deps.config.encryptionKey, record.config),
     jobLogger
   );
   const shouldGenerateSessionIds = providerInstance.shouldGenerateSessionIds();

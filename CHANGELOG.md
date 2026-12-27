@@ -19,6 +19,9 @@ This release has security fixes. Upgrade if you run 1.0.0.
 - **Owners see every project.** An owner who was limited to selected projects
   gets access to all of the organization's projects.
 - **Read keys cannot import.** `/import/events` now needs a write or root key.
+- **Check the length of `ENCRYPTION_KEY`.** It must be 64 hexadecimal characters
+  (`openssl rand -hex 32`). The first Dokploy template made one of 32, which
+  cannot store any key. Imports that need a key or token now ask for a valid one.
 - Database migrations run by themselves on the first start. Back up first.
 
 ### Security
@@ -32,6 +35,8 @@ This release has security fixes. Upgrade if you run 1.0.0.
 - Passwords and tokens in page addresses are kept out of logs and stored events.
 - The Astro package escapes values in its inline scripts (`@flarepanel/astro` 1.6.2).
 - Packages with known vulnerabilities are updated, the sign-in library included.
+- Keys for the tool you import from are stored encrypted, and deleted once the
+  import completes. A failed import keeps them for a retry until you delete it.
 
 ### New
 

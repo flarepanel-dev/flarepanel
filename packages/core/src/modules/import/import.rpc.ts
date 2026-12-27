@@ -4,12 +4,27 @@
 import { z } from 'zod';
 import { createTRPCRouter, protectedProcedure } from '../../rpc/base';
 import { TRPCBadRequestError, TRPCNotFoundError } from '../../rpc/errors';
-import { zCreateImport } from './import.constants';
+import { type IImportConfig, zCreateImport } from './import.constants';
 import {
   requireMappedProjectsWriteAccess,
   toPublicImport,
 } from './import.service';
+import { sealImportConfig } from './src/credentials';
 import { importPrefix } from './src/workers-import';
+
+/** Throws a readable error instead of storing a credential as plain text. */
+function sealForStorage(
+  encryptionKey: string | undefined,
+  config: IImportConfig
+): IImportConfig {
+  try {
+    return sealImportConfig(encryptionKey, config);
+  } catch {
+    throw new TRPCBadRequestError(
+      'This server cannot store credentials: ENCRYPTION_KEY must be 64 hexadecimal characters. Create one with "openssl rand -hex 32".'
+    );
+  }
+}
 
 export const importRouter = createTRPCRouter({
   list: protectedProcedure
@@ -64,7 +79,7 @@ export const importRouter = createTRPCRouter({
       const importRecord = await db.import.create({
         data: {
           projectId: input.projectId,
-          config: input.config,
+          config: sealForStorage(ctx.config.encryptionKey, input.config),
           status: 'pending',
         },
       });
@@ -140,12 +155,17 @@ export const importRouter = createTRPCRouter({
         throw new Error('Only failed imports can be retried');
       }
 
+      // Imports stored before 1.1.0 are encrypted from here on.
+      const config = sealForStorage(
+        ctx.config.encryptionKey,
+        importRecord.config
+      );
       const jobId = await ctx.services.import.enqueue(importRecord.id);
 
       return toPublicImport(
         await db.import.update({
           where: { id: importRecord.id },
-          data: { jobId, status: 'pending', errorMessage: null },
+          data: { jobId, status: 'pending', errorMessage: null, config },
         })
       );
     }),
