@@ -1,0 +1,1 @@
+import{be as s,j as o}from"./main-BCr1-6Cp.js";import{R as i}from"./ReportInterval-CAEkHD2b.js";function l(){const{interval:e,setInterval:t,range:r,startDate:a,endDate:n}=s();return o.jsx(i,{chartType:"linear",endDate:n,interval:e,onChange:t,range:r,startDate:a})}export{l as O};
