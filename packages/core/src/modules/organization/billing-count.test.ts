@@ -72,8 +72,9 @@ describe('getOrganizationBillingEventsCount', () => {
 
   it('counts a plan over its billing period', async () => {
     const { deps: d, countEvents } = deps();
-    const start = new Date('2026-11-27T11:20:00Z');
-    const end = new Date('2026-12-27T11:20:00Z');
+    // Around today: a period that is over counts as the Free plan.
+    const start = new Date(Date.now() - 15 * 86_400_000);
+    const end = new Date(Date.now() + 15 * 86_400_000);
     await getOrganizationBillingEventsCount(d, {
       subscriptionStatus: 'active',
       subscriptionCurrentPeriodStart: start,
