@@ -71,8 +71,9 @@ export function ClosingCta() {
             Start with 3,000 free events a month.
           </h2>
           <p className="mt-5 max-w-[56ch] text-[16px] text-muted leading-[1.6]">
-            No card and every feature. Move to a paid plan when you grow, or
-            take the same code to your own Cloudflare account.
+            No card, and every feature except history imports. Move to a paid
+            plan when you grow, or take the same code to your own Cloudflare
+            account.
           </p>
         </div>
         <div className="flex flex-col gap-4 lg:items-end">

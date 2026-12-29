@@ -28,7 +28,8 @@ export default function FeaturesPage() {
             <p className="max-w-[52ch] text-[16px] text-muted leading-[1.6] sm:text-[17px] lg:pb-2">
               Web and product analytics, plus the part most tools miss: the AI
               crawlers that read your site and what AI answers say about you.
-              Every feature is in every plan, including Free.
+              Every feature is in every plan, with one exception: importing old
+              data needs the free trial or a paid plan.
             </p>
           </div>
 
@@ -129,7 +130,7 @@ export default function FeaturesPage() {
                 Free for 3,000 events a month
               </h2>
               <p className="mt-1.5 text-[15px] text-muted">
-                Every feature, no card. Paid plans from $1.{' '}
+                Free for 3,000 events a month, no card. Paid plans from $1.{' '}
                 <Link
                   className="text-ember underline underline-offset-2"
                   href="/pricing"

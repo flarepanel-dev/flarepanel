@@ -326,7 +326,7 @@ export default function BillingPlanPicker({
           <p className="text-muted-foreground text-sm">
             {recurringInterval === 'year'
               ? 'Pay for 10 months, get 12.'
-              : 'Every feature is in every plan. You only pick a volume.'}
+              : 'Every feature is in every paid plan. You only pick a volume.'}
           </p>
         </div>
       </div>
@@ -366,7 +366,7 @@ export default function BillingPlanPicker({
               </span>
               <span className="block text-muted-foreground text-xs">
                 {onFree
-                  ? 'Every feature, no card. Resets on the 1st of each month (UTC).'
+                  ? 'Every feature except history imports, no card. Resets on the 1st of each month (UTC).'
                   : 'No card, nothing to pick: the workspace moves here when the trial or a paid plan ends.'}
               </span>
             </span>

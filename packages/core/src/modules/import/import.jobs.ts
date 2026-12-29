@@ -27,6 +27,7 @@ export const importQueueJobs = {
         const step = await runWorkersImportStep({
           deps: { db: ctx.db, eventStore: ctx.eventStore, logger },
           importId: payload.importId,
+          selfHosted: ctx.config.selfHosted,
           createProvider: async (projectId, config) =>
             (await createImportProvider(
               projectId,

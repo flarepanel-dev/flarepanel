@@ -1,6 +1,10 @@
 import { IMPORT_PROVIDERS } from '@flarepanel/core/modules/import/import.constants';
+import {
+  canImportHistory,
+  TRIAL_IMPORT_EVENTS_LIMIT,
+} from '@flarepanel/payments/subscription-state';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { formatDistanceToNow } from 'date-fns';
 import {
   CheckCircleIcon,
@@ -40,7 +44,7 @@ export const Route = createFileRoute(
 });
 
 function ImportsSettings() {
-  const { projectId } = useAppParams();
+  const { projectId, organizationId } = useAppParams();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
 
@@ -53,6 +57,11 @@ function ImportsSettings() {
     )
   );
   const imports = importsQuery.data ?? [];
+  const { data: organization } = useQuery(
+    trpc.organization.get.queryOptions({ organizationId })
+  );
+  const state = organization?.subscriptionState;
+  const canImport = !state || canImportHistory(state);
 
   const deleteImport = useMutation(
     trpc.import.delete.mutationOptions({
@@ -141,6 +150,7 @@ function ImportsSettings() {
             >
               <IntegrationCardFooter className="row justify-end">
                 <Button
+                  disabled={!canImport}
                   onClick={() => handleProviderSelect(provider)}
                   variant="ghost"
                 >
@@ -151,6 +161,25 @@ function ImportsSettings() {
             </IntegrationCard>
           ))}
         </div>
+        {state === 'trialing' && (
+          <p className="mt-4 text-muted-foreground text-sm">
+            On the free trial, this workspace can hold up to{' '}
+            {TRIAL_IMPORT_EVENTS_LIMIT.toLocaleString()} events after an import.
+            Start with your most recent months.
+          </p>
+        )}
+        {!canImport && (
+          <p className="mt-4 text-muted-foreground text-sm">
+            Importing your history needs a paid plan.{' '}
+            <Link
+              className="text-foreground underline underline-offset-4"
+              params={{ organizationId }}
+              to="/$organizationId/billing"
+            >
+              Choose a plan
+            </Link>
+          </p>
+        )}
       </div>
 
       <div>

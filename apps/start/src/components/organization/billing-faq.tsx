@@ -10,7 +10,7 @@ const questions = [
   {
     question: 'Is there a free plan?',
     answer: [
-      'Yes. The Free plan includes 3,000 events a month with every feature and no card. Every new account starts with a 30-day free trial of up to 100,000 events, then moves to the Free plan unless it chooses a paid one.',
+      'Yes. The Free plan includes 3,000 events a month with every feature except history imports, and no card. Every new account starts with a 30-day free trial of up to 100,000 events, then moves to the Free plan unless it chooses a paid one.',
       'Over 3,000 events in a month, new events wait for the 1st of the next month (UTC). Paid plans start at $1 a month.',
     ],
   },

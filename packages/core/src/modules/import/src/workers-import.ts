@@ -10,6 +10,11 @@
 // 3. Commit: staged events go into the project's event store in time order.
 // 4. Sessions are logged for the Sessions page; staging and R2 copies removed.
 
+import {
+  hasPaidAccess,
+  subscriptionStateAt,
+  TRIAL_IMPORT_EVENTS_LIMIT,
+} from '@flarepanel/payments/subscription-state';
 import { safeFetchStream } from '@flarepanel/shared/server';
 import { parse } from 'csv-parse/sync';
 import type { Logger } from '../../../logger';
@@ -135,6 +140,8 @@ function normalizedProfile(
 export interface WorkersImportInput {
   deps: Pick<ServiceDeps, 'db' | 'eventStore'> & { logger: Logger };
   importId: string;
+  /** Self-hosted: no size limit. */
+  selfHosted: boolean;
   createProvider: (
     projectId: string,
     config: IImportConfig
@@ -250,11 +257,13 @@ export async function runWorkersImportStep(
 
   const provider = await input.createProvider(projectId, config);
   const started = now();
+  let room: number | undefined;
   try {
     while (now() - started < STEP_WALL_MS) {
       const home = await call({ kind: 'state', importId });
       if (!home.sourceDone) {
         const state = await sourceStep();
+        await refuseTooLarge(state);
         await input.progress({
           step: 'loading',
           processedEvents: state.staged,
@@ -316,6 +325,46 @@ export async function runWorkersImportStep(
         error instanceof Error ? error.message : 'The import failed',
     });
     return { done: true };
+  }
+
+  /** On the trial, an import ends at the size limit; nothing is kept. */
+  async function refuseTooLarge(home: ImportState): Promise<void> {
+    room ??= await freeRoom();
+    let staged = home.staged;
+    for (const target of others) {
+      staged += (await callOn(target, { kind: 'state', importId })).staged;
+    }
+    if (staged > room) {
+      const limit = TRIAL_IMPORT_EVENTS_LIMIT.toLocaleString('en-US');
+      throw new Error(
+        `On the free trial, a workspace can hold up to ${limit} events after an import, and this one goes over it. Import a shorter period, or choose a plan first. Nothing was imported.`
+      );
+    }
+  }
+
+  /** Events this import may add; no limit on a paid plan or self-hosted. */
+  async function freeRoom(): Promise<number> {
+    if (input.selfHosted) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const organization = await deps.db.organization.findFirst({
+      where: { projects: { some: { id: projectId } } },
+      include: { projects: { select: { id: true } } },
+    });
+    if (
+      !organization ||
+      hasPaidAccess(subscriptionStateAt(organization, new Date(now())))
+    ) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const counts = await Promise.all(
+      organization.projects.map((project) =>
+        store.countEvents(project.id, new Date(0), new Date(now()))
+      )
+    );
+    return (
+      TRIAL_IMPORT_EVENTS_LIMIT - counts.reduce((sum, count) => sum + count, 0)
+    );
   }
 
   function progressLabel(source: string | null): string | undefined {

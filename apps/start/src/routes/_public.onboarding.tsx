@@ -102,7 +102,7 @@ function Component() {
     : '/login';
   const description = isSelfHosted
     ? 'Set up your account on this FlarePanel instance.'
-    : 'Start your 30-day free trial. No credit card required.';
+    : 'Free for 3,000 events a month, and up to 100,000 in your first 30 days. No credit card.';
 
   if (sentTo) {
     return (

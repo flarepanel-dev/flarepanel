@@ -78,7 +78,7 @@ const index = [
   '',
   '## Pricing in one line',
   '',
-  `Free plan: ${free} events a month, every feature, no card. Paid plans from ${formatPrice(PLANS[0].monthly)} a month for ${PLANS[0].events.toLocaleString('en-US')} events. Self-hosting is free.`,
+  `Free plan: ${free} events a month, every feature except history imports, no card. Paid plans from ${formatPrice(PLANS[0].monthly)} a month for ${PLANS[0].events.toLocaleString('en-US')} events. Self-hosting is free.`,
   '',
   '## Get started',
   '',
@@ -102,7 +102,7 @@ const features = [
   ...header(
     'FlarePanel features',
     `${site.url}/features`,
-    'Every FlarePanel feature. Every feature is in every plan, including the Free plan.'
+    'Every FlarePanel feature. Every feature is in every plan, except history imports, which need the free trial or a paid plan.'
   ),
 ];
 for (const group of FEATURE_GROUPS) {
@@ -121,11 +121,11 @@ const pricing = [
   ...header(
     'FlarePanel pricing',
     `${site.url}/pricing`,
-    `A Free plan with ${free} events a month, paid plans by monthly events from ${formatPrice(PLANS[0].monthly)}, every feature in every plan.`
+    `A Free plan with ${free} events a month, paid plans by monthly events from ${formatPrice(PLANS[0].monthly)}, every feature in every paid plan.`
   ),
   '## Free plan',
   '',
-  `- ${free} events a month, every feature, no credit card.`,
+  `- ${free} events a month, every feature except history imports, no credit card.`,
   '- Over the limit, new events are not recorded until the 1st of the next month (UTC), or until an upgrade.',
   '',
   '## Paid plans',

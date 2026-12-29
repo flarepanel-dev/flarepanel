@@ -42,7 +42,8 @@ const JSON_LD = {
         {
           '@type': 'Offer',
           name: 'Free plan',
-          description: '3,000 events a month, every feature, no card',
+          description:
+            '3,000 events a month, every feature except history imports, no card',
           price: '0',
           priceCurrency: 'USD',
           url: `${site.url}/pricing`,

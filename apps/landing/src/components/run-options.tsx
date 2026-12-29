@@ -9,7 +9,7 @@ const OPTIONS = [
     live: true,
     body: 'We run it for you. Create an account, add a project, paste the SDK snippet.',
     points: [
-      '3,000 events a month free, every feature',
+      '3,000 events a month free, every feature except history imports',
       'Nothing to install or keep running',
       'Paid plans by volume, from $1 a month',
     ],

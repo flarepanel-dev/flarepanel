@@ -8,6 +8,7 @@ export const meta: PostMeta = {
   description:
     'FlarePanel speaks the OpenPanel tracking protocol, so switching is mostly a new client ID and API URL. Here is how to switch the SDK, the script tag and server tracking, and what to check afterwards.',
   date: '2026-11-24',
+  updated: '2026-12-29',
   author: 'FlarePanel team',
   tags: ['Guides'],
 };
@@ -139,7 +140,9 @@ export const op = new FlarePanel({
       <p>
         Import your OpenPanel events and people under a project’s{' '}
         <strong>Settings → Imports</strong>, with the project ID and a client of
-        type read. Dashboards, reports and session recordings do not carry over.
+        type read. On the hosted service, imports are part of the free trial and
+        of paid plans. Dashboards, reports and session recordings do not carry
+        over.
       </p>
 
       <h2>What to check after switching</h2>
@@ -172,8 +175,7 @@ export const op = new FlarePanel({
           stay under that.
         </li>
         <li>
-          <strong>Feature coverage.</strong> FlarePanel is in early access.
-          Check{' '}
+          <strong>Feature coverage.</strong> Check{' '}
           <A href="https://docs.flarepanel.dev/getting-started/status">
             What works today
           </A>{' '}

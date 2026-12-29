@@ -18,7 +18,7 @@ import {
 } from '@flarepanel/core/modules/import/import.constants';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { CalendarIcon } from 'lucide-react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -81,8 +81,8 @@ function DateRangeField({
         )}
         onClick={() =>
           pushModal('DateRangerPicker', {
-            startDate: from ? new Date(from) : undefined,
-            endDate: to ? new Date(to) : undefined,
+            startDate: from ? parseISO(from) : undefined,
+            endDate: to ? parseISO(to) : undefined,
             onChange: ({ startDate, endDate }) =>
               onChange({
                 from: format(startDate, 'yyyy-MM-dd'),
@@ -95,7 +95,7 @@ function DateRangeField({
       >
         <CalendarIcon className="mr-2 h-4 w-4" />
         {picked
-          ? `${format(new Date(from), 'LLL dd, y')} - ${format(new Date(to), 'LLL dd, y')}`
+          ? `${format(parseISO(from), 'LLL dd, y')} - ${format(parseISO(to), 'LLL dd, y')}`
           : 'Pick a date range'}
       </Button>
     </WithLabel>

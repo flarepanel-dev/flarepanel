@@ -9,6 +9,7 @@ export const meta: PostMeta = {
   description:
     'FlarePanel is open-source web and product analytics built entirely on Cloudflare Workers, Durable Objects, D1, R2 and Queues. Here is what it is, what works today and how to start.',
   date: '2026-11-26',
+  updated: '2026-12-29',
   author: 'FlarePanel team',
   tags: ['Announcement'],
 };
@@ -24,7 +25,7 @@ export default function Post() {
         databases for you to run.
       </p>
       <p>
-        Today we are opening it up: the hosted service is in early access at{' '}
+        Today we are opening it up: anyone can sign up for the hosted service at{' '}
         <A href="https://dashboard.flarepanel.dev/onboarding">
           dashboard.flarepanel.dev
         </A>
@@ -90,7 +91,7 @@ export default function Post() {
 
       <h2>What works today</h2>
       <p>
-        FlarePanel is in early access, and we keep an honest list in{' '}
+        We keep an honest list of every part and its limits in{' '}
         <A href="https://docs.flarepanel.dev/getting-started/status">
           What works today
         </A>
@@ -130,16 +131,20 @@ export default function Post() {
           .
         </li>
         <li>
-          Imports from Umami, Mixpanel and Amplitude, and exports to S3,
-          S3-compatible storage and Google Cloud Storage.
+          <A href="https://docs.flarepanel.dev/getting-started/import">
+            Imports
+          </A>{' '}
+          from OpenPanel, Matomo, Plausible, Umami, Mixpanel and Amplitude, and
+          exports to S3, S3-compatible storage and Google Cloud Storage.
         </li>
       </ul>
 
-      <h3>What to expect from early access</h3>
+      <h3>Limits to know</h3>
       <ul>
         <li>
-          Existing OpenPanel data is not imported. You start a FlarePanel
-          project fresh.
+          Plausible only exports daily totals, so reports that combine two of
+          them, such as pages by country, are estimates for imported days.
+          Session recordings are not imported from any tool.
         </li>
         <li>
           Reports older than 90 days read the R2 archive, up to 3,000 archive
@@ -151,8 +156,8 @@ export default function Post() {
           organization.
         </li>
         <li>
-          Self-hosting is a manual deploy guide today. A one-command setup is
-          planned, and the guide itself warns of rough edges.
+          Self-hosting on Cloudflare takes two deploy buttons, one for the API
+          and one for the dashboard, and you set a few values yourself.
         </li>
       </ul>
 
@@ -163,16 +168,18 @@ export default function Post() {
       </p>
       <p>
         <strong>Hosted</strong> at flarepanel.dev is priced by monthly events,
-        with every feature in every plan and a 30-day trial. You get an email at
-        80% of your plan’s events and never an overage charge. The plans are on
-        the <A href="/pricing">pricing page</A>.
+        with every feature in every paid plan. It is free for 3,000 events a
+        month with no card, and new accounts start with a 30-day trial of up to
+        100,000 events. You get an email at 80% of your plan’s events and never
+        an overage charge. The plans are on the{' '}
+        <A href="/pricing">pricing page</A>.
       </p>
       <p>
         <strong>Self-hosted</strong> puts everything in your own Cloudflare
         account, so your events never leave it and you pay Cloudflare directly
         for what you use. It has no event limits and no billing pages. You need
-        a Cloudflare account on the Workers Paid plan, which is what self-hosting
-        is tested on, plus a domain on Cloudflare DNS. Follow{' '}
+        a Cloudflare account on the Workers Paid plan, which is what
+        self-hosting is tested on, plus a domain on Cloudflare DNS. Follow{' '}
         <A href="https://docs.flarepanel.dev/self-hosting/deploy">
           Deploy to Cloudflare
         </A>
@@ -221,7 +228,7 @@ export default function Post() {
       <h2>Try it</h2>
       <p>
         <A href="https://dashboard.flarepanel.dev/onboarding">
-          Create a free early-access account
+          Create a free account
         </A>{' '}
         and send your first event, or start with the{' '}
         <A href="https://docs.flarepanel.dev/getting-started/quickstart">

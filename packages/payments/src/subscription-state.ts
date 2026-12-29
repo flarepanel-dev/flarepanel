@@ -27,6 +27,12 @@ export type SubscriptionState =
  */
 export const FREE_PLAN_EVENTS_PER_MONTH = 3000;
 
+/**
+ * Events a workspace on the free trial may hold after an import, over all its
+ * projects. Paid plans have no limit; the Free plan cannot import.
+ */
+export const TRIAL_IMPORT_EVENTS_LIMIT = 100_000;
+
 /** Start of the UTC calendar month that contains `date`. */
 export function startOfUtcMonth(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
@@ -54,6 +60,24 @@ const FREE_ALLOWANCE_STATES: ReadonlySet<SubscriptionState> = new Set([
 
 export function hasFreeAllowance(state: SubscriptionState): boolean {
   return FREE_ALLOWANCE_STATES.has(state);
+}
+
+const PAID_STATES: ReadonlySet<SubscriptionState> = new Set([
+  'self_hosted',
+  'active',
+  'canceling',
+  'pausing',
+  'past_due',
+]);
+
+/** Paid for (or self-hosted): imports have no size limit. */
+export function hasPaidAccess(state: SubscriptionState): boolean {
+  return PAID_STATES.has(state);
+}
+
+/** Imports are part of the trial and of paid plans, not of the Free plan. */
+export function canImportHistory(state: SubscriptionState): boolean {
+  return state === 'trialing' || hasPaidAccess(state);
 }
 
 /** The raw columns that decide whether the free allowance applies. */

@@ -444,7 +444,7 @@ export default function Billing({ organization }: Props) {
               <p className="text-muted-foreground">
                 {free.paused
                   ? `This month's ${number.format(free.limit)} events are used, so new events are not recorded until ${formatUtcDay(free.resetsAt)}. Everything collected so far stays. Upgrade to keep collecting.`
-                  : `The Free plan includes ${number.format(free.limit)} events a month with every feature. Upgrade any time for more events.`}
+                  : `The Free plan includes ${number.format(free.limit)} events a month with every feature except history imports. Upgrade any time for more events.`}
               </p>
               {planEnded && renderStatus()}
             </>

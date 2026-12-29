@@ -254,7 +254,7 @@ const headline = 'Your users, your traffic, your Cloudflare.';
 const sub =
   'Open-source web and product analytics that runs entirely on Cloudflare.';
 await png(
-  og(headline, sub, 'flarepanel.dev · open source · early access'),
+  og(headline, sub, 'flarepanel.dev · open source · free to start'),
   1200,
   630,
   'apps/landing/public/og.png',

@@ -215,7 +215,19 @@ const MATOMO = {
   to: '2025-01-31',
 };
 
-function createCaller(encryptionKey: string | undefined) {
+const PAID = {
+  id: 'org_1',
+  subscriptionStatus: 'active',
+  subscriptionEndsAt: null,
+  subscriptionCanceledAt: null,
+  subscriptionPauseAtPeriodEnd: false,
+};
+
+function createCaller(
+  encryptionKey: string | undefined,
+  organization: unknown = PAID,
+  running: unknown = null
+) {
   const create = mock(({ data }: { data: Record<string, unknown> }) =>
     Promise.resolve({ id: 'imp_1', ...data })
   );
@@ -226,8 +238,12 @@ function createCaller(encryptionKey: string | undefined) {
       import: { enqueue: () => Promise.resolve('job_1') },
     },
     db: {
-      import: { create, update: () => Promise.resolve({}) },
-      organization: { findFirst: () => Promise.resolve({ isActive: true }) },
+      import: {
+        create,
+        update: () => Promise.resolve({}),
+        findFirst: () => Promise.resolve(running),
+      },
+      organization: { findFirst: () => Promise.resolve(organization) },
     },
   });
   return { create, caller: t.caller };
@@ -258,4 +274,60 @@ test('create refuses a credential when the server has no usable key', async () =
     message: expect.stringContaining('ENCRYPTION_KEY'),
   });
   expect(create).not.toHaveBeenCalled();
+});
+
+const IMPORT_INPUT = {
+  projectId: 'proj_1',
+  provider: 'matomo' as const,
+  config: MATOMO,
+};
+
+test('create accepts an import on the trial, one at a time', async () => {
+  const trial = {
+    ...PAID,
+    subscriptionStatus: 'trialing',
+    subscriptionEndsAt: new Date(Date.now() + 86_400_000),
+  };
+  const first = createCaller('ab'.repeat(32), trial);
+  await (await first.caller()).create(IMPORT_INPUT);
+  expect(first.create).toHaveBeenCalledTimes(1);
+
+  const second = createCaller('ab'.repeat(32), trial, { id: 'imp_0' });
+  await expect(
+    (await second.caller()).create(IMPORT_INPUT)
+  ).rejects.toMatchObject({
+    code: 'BAD_REQUEST',
+    message: expect.stringContaining('still running'),
+  });
+  expect(second.create).not.toHaveBeenCalled();
+});
+
+for (const [name, status] of [
+  ['an ended trial', 'trialing'],
+  ['an ended plan', 'canceled'],
+] as const) {
+  test(`create refuses an import on the Free plan after ${name}`, async () => {
+    const free = createCaller('ab'.repeat(32), {
+      ...PAID,
+      subscriptionStatus: status,
+      subscriptionEndsAt: new Date(Date.now() - 86_400_000),
+    });
+    await expect(
+      (await free.caller()).create(IMPORT_INPUT)
+    ).rejects.toMatchObject({
+      code: 'BAD_REQUEST',
+      message: expect.stringContaining('needs a paid plan'),
+    });
+    expect(free.create).not.toHaveBeenCalled();
+  });
+}
+
+test('create accepts an import on a plan that ends later', async () => {
+  const canceling = createCaller('ab'.repeat(32), {
+    ...PAID,
+    subscriptionCanceledAt: new Date(),
+    subscriptionEndsAt: new Date(Date.now() + 86_400_000),
+  });
+  await (await canceling.caller()).create(IMPORT_INPUT);
+  expect(canceling.create).toHaveBeenCalledTimes(1);
 });

@@ -126,7 +126,7 @@ function fakeFiles(): ImportFileStore & { keys(): string[] } {
   };
 }
 
-function fakeDb(config: IImportConfig) {
+function fakeDb(config: IImportConfig, organization: unknown = null) {
   const record = {
     id: 'imp-1',
     projectId: 'p1',
@@ -139,6 +139,7 @@ function fakeDb(config: IImportConfig) {
       import: {
         findUnique: () => Promise.resolve(record),
       },
+      organization: { findFirst: () => Promise.resolve(organization) },
     } as never,
   };
 }
@@ -280,6 +281,7 @@ describe('imports on Workers', () => {
         logger: silent,
       },
       importId: record.id,
+      selfHosted: false,
       createProvider: (projectId, cfg) =>
         Promise.resolve(
           new UmamiProvider(
@@ -384,6 +386,7 @@ describe('imports on Workers', () => {
         logger: silent,
       },
       importId: record.id,
+      selfHosted: false,
       createProvider: () => Promise.resolve(provider),
       sliceBytes: 120,
     };
@@ -447,6 +450,7 @@ describe('imports on Workers', () => {
         logger: silent,
       },
       importId: record.id,
+      selfHosted: false,
       createProvider: () => Promise.resolve(provider),
     });
     expect(result.done).toBe(true);
@@ -456,6 +460,99 @@ describe('imports on Workers', () => {
     ).toEqual(['2025-02-01-a', '2025-02-01-b', '2025-02-02-a', '2025-02-02-b']);
     // One session per day (a day apart), each with start and end.
     expect(committed.filter((e) => e.name === 'session_start')).toHaveLength(2);
+  });
+
+  async function importDay(status: string, stored: number) {
+    const events = 10;
+    const config = {
+      provider: 'mixpanel',
+      type: 'api',
+      from: '2025-01-10',
+      to: '2025-01-10',
+    } as IImportConfig;
+    const projects = fakeProjects();
+    const files = fakeFiles();
+    const { db, record } = fakeDb(config, {
+      subscriptionStatus: status,
+      subscriptionEndsAt: new Date(Date.now() + 86_400_000),
+      subscriptionCanceledAt: null,
+      subscriptionPauseAtPeriodEnd: false,
+      projects: [{ id: 'p1' }, { id: 'p2' }],
+    });
+    let errorMessage = '';
+    const steps: string[] = [];
+    for (let index = 0; index < 50; index++) {
+      const { done } = await runWorkersImportStep({
+        deps: {
+          db,
+          eventStore: {
+            importOp: projects.importOp,
+            importFiles: files,
+            // Half of what the workspace holds is in its other project.
+            countEvents: () => Promise.resolve(stored / 2),
+          } as never,
+          logger: silent,
+        },
+        importId: record.id,
+        selfHosted: false,
+        createProvider: () =>
+          Promise.resolve({
+            validate: () => true,
+            transformEvent: (raw) =>
+              ({
+                id: String((raw as { id: number }).id),
+                name: 'purchase',
+                device_id: 'd',
+                session_id: '',
+                project_id: 'p1',
+                created_at: '2025-01-10 10:00:00.000',
+              }) as unknown as IClickhouseEvent,
+            fetchDayExport: () =>
+              Promise.resolve(
+                new Response(
+                  Array.from({ length: events }, (_, id) =>
+                    JSON.stringify({ id })
+                  ).join('\n')
+                )
+              ),
+          } satisfies WorkersImportProvider),
+        progress: (progress) => {
+          steps.push(progress.step);
+          if (progress.step === 'failed') {
+            errorMessage = progress.errorMessage;
+          }
+          return Promise.resolve();
+        },
+      });
+      if (done) {
+        break;
+      }
+    }
+    return {
+      last: steps.at(-1),
+      errorMessage,
+      kept: projects.appended.get('p1')?.length ?? 0,
+      staged: projects.storeOf('p1').state(record.id).staged,
+      files: files.keys(),
+    };
+  }
+
+  it('imports on a trial up to the size limit', async () => {
+    const result = await importDay('trialing', 99_990);
+    expect(result.last).toBe('completed');
+    expect(result.kept).toBeGreaterThanOrEqual(10);
+  });
+
+  it('keeps nothing of a trial import over the size limit', async () => {
+    const result = await importDay('trialing', 99_992);
+    expect(result.last).toBe('failed');
+    expect(result.errorMessage).toContain('100,000 events');
+    expect(result).toMatchObject({ kept: 0, staged: 0, files: [] });
+  });
+
+  it('has no size limit on a paid plan', async () => {
+    const result = await importDay('active', 5_000_000);
+    expect(result.last).toBe('completed');
   });
 
   it('writes the visits of a Plausible export, a few at a time', async () => {
@@ -495,6 +592,7 @@ describe('imports on Workers', () => {
         logger: silent,
       },
       importId: record.id,
+      selfHosted: false,
       createProvider: (projectId, cfg) =>
         Promise.resolve(
           new PlausibleProvider(
@@ -573,6 +671,7 @@ describe('imports on Workers', () => {
         logger: silent,
       },
       importId: record.id,
+      selfHosted: false,
       createProvider: (projectId, cfg) =>
         Promise.resolve(
           new OpenPanelProvider(projectId, cfg as never, undefined, {

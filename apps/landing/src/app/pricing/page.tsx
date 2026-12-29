@@ -22,7 +22,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = pageMetadata({
   title: 'FlarePanel pricing: free plan, then pay per event',
   description:
-    'A free plan with 3,000 events a month, paid plans from $1 a month for 5,000 events, every feature in every plan, and a 30-day free trial.',
+    'A free plan with 3,000 events a month, paid plans from $1 a month for 5,000 events, every feature in every paid plan, and a 30-day free trial.',
   path: '/pricing',
   alternateTypes: { 'text/markdown': '/pricing.md' },
 });
@@ -53,7 +53,7 @@ const QUESTIONS = [
   },
   {
     q: 'Is there a free plan?',
-    a: `Yes. The Free plan includes ${FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events a month with every feature, and no credit card. Every account starts with a ${TRIAL_DAYS}-day free trial of up to ${formatEvents(TRIAL_EVENTS)} events; after it, a workspace without a paid plan moves to the Free plan. If a month goes over ${FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events, new events are not recorded until the 1st of the next month (UTC). Paid plans start at $1 a month.`,
+    a: `Yes. The Free plan includes ${FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events a month with every feature except history imports, and no credit card. Every account starts with a ${TRIAL_DAYS}-day free trial of up to ${formatEvents(TRIAL_EVENTS)} events; after it, a workspace without a paid plan moves to the Free plan. If a month goes over ${FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events, new events are not recorded until the 1st of the next month (UTC). Paid plans start at $1 a month.`,
   },
   {
     q: 'What happens if I go over my plan?',
@@ -127,8 +127,9 @@ export default function PricingPage() {
                 </div>
                 <p className="mt-2 max-w-[60ch] text-[15px] text-soft leading-[1.6]">
                   {FREE_EVENTS_PER_MONTH.toLocaleString('en-US')} events a
-                  month, every feature, no card. Over that, new events wait for
-                  the 1st of the next month, or for an upgrade.
+                  month, every feature except history imports, no card. Over
+                  that, new events wait for the 1st of the next month, or for an
+                  upgrade.
                 </p>
               </div>
               <a
@@ -318,8 +319,8 @@ export default function PricingPage() {
                 Every plan, side by side.
               </h2>
               <p className="max-w-[46ch] text-[16px] text-muted leading-[1.6] lg:pb-1.5">
-                Every plan has every feature. The only difference is how many
-                events you send each month. Over 50M?{' '}
+                Every paid plan has every feature. The only difference is how
+                many events you send each month. Over 50M?{' '}
                 <TextLink href="mailto:hello@flarepanel.dev">
                   Ask for a custom plan
                 </TextLink>

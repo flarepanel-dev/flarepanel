@@ -98,11 +98,11 @@ export interface Comparison {
 export const FLAREPANEL: Record<RowKey, Fact> = {
   price: {
     value: '$1 a month',
-    note: '5,000 events; every feature on every plan',
+    note: '5,000 events; every feature on every paid plan',
   },
   free: {
     value: true,
-    note: '3,000 events a month, every feature',
+    note: '3,000 events a month, every feature except history imports',
   },
   cookies: { value: 'None', note: 'No cookies or persistent visitor ids' },
   license: { value: 'AGPL-3.0', note: 'SDKs MIT' },
@@ -223,7 +223,7 @@ export const COMPARISONS: Comparison[] = [
       },
       {
         q: 'How is pricing different?',
-        a: 'PostHog has a $0 base and bills per event after the first 1M. FlarePanel has fixed monthly plans by event volume, from $1 a month for 5,000 events, with every feature on every plan.',
+        a: 'PostHog has a $0 base and bills per event after the first 1M. FlarePanel has fixed monthly plans by event volume, from $1 a month for 5,000 events, with every feature on every paid plan.',
       },
     ],
   },

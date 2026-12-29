@@ -145,7 +145,7 @@ export default function Post() {
       <h2>Hosted or on your own Cloudflare account</h2>
       <p>
         You can use FlarePanel Cloud, from $1 a month for 5,000 events with
-        every feature on every plan, or deploy it to your own Cloudflare
+        every feature on every paid plan, or deploy it to your own Cloudflare
         account. Self-hosted, there are no database servers to run: no
         ClickHouse, no Postgres, no Redis. The{' '}
         <A href="https://docs.flarepanel.dev/self-hosting/deploy">
